@@ -687,7 +687,7 @@
   // 集點與兌換規則（數字都從後端來，後端改了這裡自動跟著變；還沒讀到時用預設值）
   function ruleNums() {
     var r = state.rules || {}, p = packInfo();
-    return { per: r.perCorrect || 1, cap: r.dailyCap || 50, lim: r.dailyTimeLimit || 75, time: p[0][2], money: p[1][2] };
+    return { per: r.perCorrect || 1, cap: r.dailyCap || 50, lim: r.dailyTimeLimit || 75, fix: r.fixBonus != null ? r.fixBonus : 1, time: p[0][2], money: p[1][2] };
   }
   function rulesHtml() {
     var n = ruleNums(), lim = n.lim;
@@ -696,6 +696,7 @@
       '<li>答對 1 題得幾點，看這份測驗的<b>答對率</b>（測驗做完會自動加，四捨五入成整數）：' + tiersText(true) + '</li>' +
       '<li>同一份測驗，<b>每天只有第一次</b>會加點，重做不再加</li>' +
       '<li>每天最多賺 <b>' + n.cap + ' 點</b></li>' +
+      '<li>✏️ <b>測驗後的訂正</b>：送出成績後有錯題，要按「訂正錯誤」把錯的題目重新作答，直到全對才能離開；訂正時答對<b>不另外加點</b>（點數只算第一次作答），錯題<b>全部訂正完成再補送 ' + n.fix + ' 點</b>（同一份測驗每天一次，不算在每天上限內）</li>' +
       '<li>🔥 <b>連續學習紅利</b>：每天至少完成一份測驗（英文測驗、國家地理閱讀、圖解單字、段考題庫、美式生活館都算），連續第 2 天 <b>+' + streakBonusOf(2) + '</b>、第 3 天 <b>+' + streakBonusOf(3) + '</b>、第 4 天 <b>+' + streakBonusOf(4) + '</b>，第 5 天起<b>每天 +' + streakBonusOf(5) + '</b>（不算在每天上限內）；中斷一天就從第 1 天重新算</li></ul>' +
       '<div class="pts-rs">怎麼兌換</div><ul>' +
       '<li><b>' + n.time.points + ' 點</b> = ' + esc(n.time.label) + (lim ? '（每天最多換 <b>' + lim + ' 分鐘</b>）' : '') + '</li>' +
