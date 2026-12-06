@@ -57,6 +57,8 @@
     '.pg-rec .s{font-weight:800;white-space:nowrap}' +
     '.pg-rec .s.ok{color:#2F6B4A}.pg-rec .s.mid{color:#B07A12}.pg-rec .s.bad{color:#B23A2A}' +
     '.pg-rec.fix{font-size:13px;color:#2F6B4A}' +
+    '.pg-rec .w{display:block;margin-top:3px;font-size:12.5px;color:#B23A2A;line-height:1.6}' +
+    '.pg-rec .w i{font-style:normal;color:#D9B7AE;margin:0 3px}' +
     '@media (max-width:640px){.pg-row{grid-template-columns:1fr;gap:6px}.pg-num{text-align:left}.pg-card{padding:16px 14px}}';
   document.head.appendChild(css);
 
@@ -115,13 +117,14 @@
       var f = findItem(r[1], r[2]), pct = r[4] ? Math.round(r[3] / r[4] * 100) : 0;
       h += '<div class="pg-rec"><span class="t">' + esc(r[0].slice(11, 16)) + '</span><span>' +
         (f ? f.hub.icon + ' <a href="' + esc(f.it.u) + '">' + esc(f.it.t) + '</a>' : esc(r[1])) +
-        '<small>' + esc(r[2] || '') + '</small></span>' +
+        '<small>' + esc(r[2] || '') + '</small>' +
+        (r[5] ? '<span class="w">✗ 答錯：' + r[5].split('｜').map(esc).join('<i>｜</i>') + '</span>' : '') + '</span>' +
         '<span class="s ' + (pct >= 80 ? 'ok' : pct >= 60 ? 'mid' : 'bad') + '">' + r[3] + ' / ' + r[4] + '（' + pct + '%）</span></div>';
     });
     fx.slice().reverse().forEach(function (f) {
       h += '<div class="pg-rec fix"><span class="t">' + esc(f[0].slice(11, 16)) + '</span><span>✅ 錯題全部訂正完成：' + esc((findItem(f[1], '') || { it: { t: f[1] } }).it.t) + '</span><span></span></div>';
     });
-    h += '</div><p class="pg-note" style="color:#8A7A5C">分數是每份測驗<b>第一次送出</b>的成績（訂正不另外算）；點表格上的日期或數字看那一天的明細。紀錄從 ' + esc(hd.from) + ' 起。</p></div>';
+    h += '</div><p class="pg-note" style="color:#8A7A5C">分數是每份測驗<b>第一次送出</b>的成績（訂正不另外算）；紅字是第一次答錯的字或題目（2026-12-06 起的單字、文法、聽力、寫作測驗和圖解單字才有）；點表格上的日期或數字看那一天的明細。紀錄從 ' + esc(hd.from) + ' 起。</p></div>';
     return h;
   }
   function loadHist(name) {

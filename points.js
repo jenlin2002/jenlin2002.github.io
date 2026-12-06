@@ -840,6 +840,7 @@
   // ---------- 賺點 ----------
   function doEarn(name, o, retried) {
     var params = { action: 'earn', name: name, label: o.label || '', mode: o.mode || '', correct: Math.max(0, Math.round(o.correct || 0)), total: Math.round(o.total) };
+    if (o.wrong) params.wrong = String(o.wrong).slice(0, 400);   // 第一次答錯的字／題目（首頁「每日紀錄」看，2026-12-06）
     if (o.kind) params.kind = o.kind;   // 'fix-bonus'：段考題庫錯題全部訂正完成的補送點數
     var attempt = function (n) {
       return call(params).catch(function (err) {
