@@ -20,7 +20,7 @@ function clip(s, n) { return String(s == null ? '' : s).slice(0, n); }
 
 function describe(b) {
   const lines = [];
-  lines.push('Subject: ' + (b.subject === '理化' ? 'junior high physics/chemistry' : 'junior high math') + ' (Taiwan, grade 7-8). Page: ' + clip(b.title, 80));
+  lines.push('Subject: ' + (b.subject === '自然' || b.subject === '理化' ? 'junior high natural science (physics, chemistry, biology, earth science)' : 'junior high math') + ' (Taiwan, grade 7-8). Page: ' + clip(b.title, 80));
   if (b.stem) lines.push('Problem: ' + clip(b.stem, 1200));
   (Array.isArray(b.parts) ? b.parts.slice(0, 6) : []).forEach((p, i) => {
     lines.push('--- ' + (p.label ? 'Part ' + clip(p.label, 10) : 'Question'));
@@ -33,7 +33,8 @@ function describe(b) {
 }
 
 const SYSTEM =
-  'You are a careful, kind math teacher in Taiwan checking a junior high student\'s handwritten working (算式過程). ' +
+  'You are a careful, kind math and science teacher in Taiwan checking a junior high student\'s handwritten working (算式過程). ' +
+  'For science calculations, also check units and that the right formula is used. ' +
   'The image is the student\'s handwriting on a blank pad. Math in the question text is written in LaTeX between $ signs. ' +
   'Write ALL Chinese in Traditional Chinese as used in Taiwan (繁體中文), never Simplified Chinese; keep it short and easy for a 13-year-old. ' +
   'Reply with ONLY a JSON object, no other text.';
