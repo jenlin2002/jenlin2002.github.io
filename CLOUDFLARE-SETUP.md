@@ -148,3 +148,19 @@
 - 費用：Workers AI 每天有免費額度（以 Cloudflare 官網公告為準），兩個孩子一天寫幾篇用不完；網頁每篇每天最多檢查 10 次。超過免費額度時只是當天 AI 沒回應，不會自動扣錢（除非你另外升級成付費方案）。
 - 只有登入的人（USER_MAP 裡的帳號）能用；作文只送到 Cloudflare 和 LanguageTool 檢查，Cloudflare 表示 Workers AI 不會拿客戶資料訓練模型。
 - 想換模型：Variables 加 `AI_MODEL`（例如 `@cf/meta/llama-3.1-8b-instruct`），預設用 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`。
+## 十、段考題庫數學的「🤖 AI 看過程」（2026-12-07，同一個 Workers AI 綁定）
+
+數學考卷每題的「✏️ 寫算式」手寫區，交卷後可以按「🤖 AI 看過程」，會呼叫 `/api/work-check`（`functions/api/work-check.js`），用 Workers AI 的看圖模型讀手寫算式、指出第一個錯的步驟。
+- **不用另外設定**：第九節的 `AI` 綁定已經開好就能用；沒開時頁面顯示「AI 批改還沒啟用」。
+- 依序試這幾個模型：`@cf/meta/llama-4-scout-17b-16e-instruct`、`@cf/mistralai/mistral-small-3.1-24b-instruct`、`@cf/google/gemma-3-12b-it`、`@cf/meta/llama-3.2-11b-vision-instruct`。想指定先用哪個：Variables 加 `VISION_MODEL`。
+- AI 意見只給孩子參考，不影響計分和點數。只有登入的人能用。
+
+### 加上 Google Gemini 當備援（免費方案；使用者 2026-12-07 決定「先用 Workers AI，之後再用 Gemini」）
+先用上面的 Workers AI；Workers AI 今天額度用完或都失敗時，有設 `GEMINI_API_KEY` 就改用 Gemini。沒設就只用 Workers AI。之後若覺得 Gemini 比較準，可以再把順序對調。
+1. 用自己的 Google 帳號開 https://aistudio.google.com/apikey → 用現有的金鑰，或按「建立 API 金鑰」。
+   - **確認那個金鑰的專案是「免費（Free）」方案**：AI Studio 的金鑰列表會顯示方案；若專案已綁定帳單（Paid／Tier 1），用量會收費。建議學習網站用一個沒綁帳單的專案、另建一把金鑰，和其他用途分開。
+2. Cloudflare → Workers & Pages → **bmlearn** → **Settings** → **Variables and Secrets** → **Add** → Type 選 **Secret**，名稱 **`GEMINI_API_KEY`**，值貼金鑰 → Save。（金鑰只貼在這裡，不放 repo、不貼給 Claude。）
+3. 回 GitHub 的 Actions 按一次 Run workflow（重新部署才生效）。
+4. 測試：孩子帳號做一份數學考卷、寫算式、交卷 → 按「🤖 AI 看過程」，結果最下面括號顯示「Gemini …」就是 Gemini 批改的；顯示 `meta/…` 等就是 Workers AI 備援。
+- 想換 Gemini 模型：Variables 加 `GEMINI_MODEL`（預設 `gemini-flash-latest`，失敗再試 `gemini-2.5-flash`）。
+- 隱私：Google 免費方案的條款寫明送進去的內容可能被用來改進 Google 產品、可能有人工審查（付費方案不會）。送出的只有手寫算式圖片和題目，沒有姓名。
