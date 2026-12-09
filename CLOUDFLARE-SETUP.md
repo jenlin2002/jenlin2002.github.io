@@ -164,3 +164,8 @@
 4. 測試：孩子帳號做一份數學考卷、寫算式、交卷 → 按「🤖 AI 看過程」，結果最下面括號顯示「Gemini …」就是 Gemini 批改的；顯示 `meta/…` 等就是 Workers AI 備援。
 - 想換 Gemini 模型：Variables 加 `GEMINI_MODEL`（預設 `gemini-flash-latest`，失敗再試 `gemini-2.5-flash`）。
 - 隱私：Google 免費方案的條款寫明送進去的內容可能被用來改進 Google 產品、可能有人工審查（付費方案不會）。送出的只有手寫算式圖片和題目，沒有姓名。
+
+### 國文手寫練習：AI 認字（/api/char-check，2026-12-09）
+- textbook-review 的「✍️ 手寫練習」國字題，按對答案時送手寫圖來認字。用同一把 Secret `GEMINI_API_KEY`，不用另外設定。
+- 順序：Gemini 輕量模型（gemini-flash-lite-latest → gemini-2.5-flash-lite → gemini-2.5-flash，各模型免費額度分開，429 換下一個）→ Workers AI 備援。可選 Variables `GEMINI_CHAR_MODEL` 指定先用的模型。
+- 不把正確答案給 AI，只請它照樣認字；比對在頁面做。只有登入的人能用。
