@@ -178,7 +178,7 @@
       anaSet[a.f] = null;
       fetch(a.f, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { anaSet[a.f] = j; render(); }, function () { anaSet[a.f] = false; render(); });
     });
-    if (!sets.length || anaRows[name] || anaMsg[name] === '') return;
+    if (!sets.length || anaRows[name] || anaMsg[name] !== undefined) return;   // 讀過（成功或失敗）就不再重讀，失敗訊息才看得到
     anaMsg[name] = '';
     Points.call({ action: 'examrows', name: name, token: toks[name] }).then(function (d) {
       if (d && d.ok) { anaRows[name] = d.rows; anaMsg[name] = null; }
