@@ -85,7 +85,10 @@
     if (histMsg[kid]) return '<div class="pg-card">' + histMsg[kid] + '</div>';
     if (!hd) return '<div class="pg-card">讀取每日紀錄中…</div>';
     var byDay = {}, fixDay = {}, cnt = {};
-    hd.rows.forEach(function (r) {
+    // 段考題庫「交卷」那筆（2026-12-11）：同一天後來有「送出成績」就不重複算；沒有的話標「還沒訂正完」
+    var sent = {};
+    hd.rows.forEach(function (r) { if (!/交卷$/.test(r[2])) sent[r[0].slice(0, 10) + '|' + r[1]] = 1; });
+    hd.rows.filter(function (r) { return !(/交卷$/.test(r[2]) && sent[r[0].slice(0, 10) + '|' + r[1]]); }).forEach(function (r) {
       var s = r[0].slice(0, 10), f = findItem(r[1], r[2]), k = (f ? f.hub.id : '?') + '|' + s;
       (byDay[s] = byDay[s] || []).push(r);
       cnt[k] = (cnt[k] || 0) + 1;
@@ -117,7 +120,7 @@
       var f = findItem(r[1], r[2]), pct = r[4] ? Math.round(r[3] / r[4] * 100) : 0;
       h += '<div class="pg-rec"><span class="t">' + esc(r[0].slice(11, 16)) + '</span><span>' +
         (f ? f.hub.icon + ' <a href="' + esc(f.it.u) + '">' + esc(f.it.t) + '</a>' : esc(r[1])) +
-        '<small>' + esc(r[2] || '') + '</small>' +
+        '<small>' + esc(r[2] || '') + (/交卷$/.test(r[2]) ? '（還沒訂正完、沒按「送出成績」，點數還沒記）' : '') + '</small>' +
         (r[5] ? '<span class="w">✗ 答錯：' + r[5].split('｜').map(esc).join('<i>｜</i>') + '</span>' : '') + '</span>' +
         '<span class="s ' + (pct >= 80 ? 'ok' : pct >= 60 ? 'mid' : 'bad') + '">' + r[3] + ' / ' + r[4] + '（' + pct + '%）</span></div>';
     });

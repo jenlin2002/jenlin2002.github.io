@@ -881,6 +881,16 @@
       return doEarn(name, o, false);
     });
   };
+  // 只記「測驗紀錄」、不給點（2026-12-11）：段考題庫「交卷」時用，首頁每日紀錄才看得到還沒訂正完的測驗。
+  // 不跳 PIN 關卡：這台裝置沒有本人的憑證就不記（之後「送出成績」的 earn 會再問 PIN）。
+  API.log = function (o) {
+    o = o || {};
+    var name = String(o.name || curName() || '').trim().toUpperCase(), tok = tokenOf(name);
+    if (!name || !tok || !(o.total > 0)) return Promise.resolve(null);
+    var params = { action: 'logquiz', name: name, token: tok, label: o.label || '', mode: o.mode || '', correct: Math.max(0, Math.round(o.correct || 0)), total: Math.round(o.total) };
+    if (o.wrong) params.wrong = String(o.wrong).slice(0, 400);
+    return call(params).catch(function () { return null; });
+  };
   API.open = open;
 
   // ---------- 啟動 ----------
