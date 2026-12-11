@@ -178,7 +178,12 @@
     { kid: 'BRANDEN', id: 'hanlin-chinese-g8-1', t: '國文' },
     { kid: 'BRANDEN', id: 'hanlin-g8-1', t: '英語' },
     { kid: 'BRANDEN', id: 'hanlin-math-g8-1', t: '數學' },
-    { kid: 'BRANDEN', id: 'hanlin-nature-g8-1', t: '自然' }];
+    { kid: 'BRANDEN', id: 'hanlin-nature-g8-1', t: '自然' },
+    { kid: 'MELISSA', id: 'hanlin-chinese-g7-1', t: '國文' },
+    { kid: 'MELISSA', id: 'hanlin-g7-1', t: '英語' },
+    { kid: 'MELISSA', id: 'hanlin-math-g7-1', t: '數學' },
+    { kid: 'MELISSA', id: 'hanlin-nature-g7-1', t: '自然' },
+    { kid: 'MELISSA', id: 'hanlin-social-g7-1', t: '社會' }];
   ANA.forEach(function (a) { a.f = '/exam-bank/analysis/' + a.id + '.json'; });
   var anaSet = {}, anaRows = {}, anaMsg = {}, anaSubj = '', anaRange = 'all', anaOpen = {}, anaPt = '', anaCur = {};
   function anaLoad(name) {
@@ -229,7 +234,7 @@
   }
   function renderAna() {
     var sets = ANA.filter(function (a) { return a.kid === kid; });
-    if (!sets.length) return '<div class="pg-card">MELISSA 的錯題分析製作中。</div>';
+    if (!sets.length) return '<div class="pg-card">這位還沒有錯題分析。</div>';
     if (anaMsg[kid]) return '<div class="pg-card">' + anaMsg[kid] + '</div>';
     var rows = anaRows[kid];
     if (!rows) return '<div class="pg-card">讀取錯題分析中…</div>';
