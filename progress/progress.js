@@ -62,6 +62,9 @@
     '.an-bar2{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}' +
     '.an-bar2 button{border:1px solid #E3D6B8;background:#fff;color:#5B4B30;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}' +
     '.an-bar2 button.on{background:#2F6B4A;border-color:#2F6B4A;color:#fff;font-weight:700}' +
+    '.an-sets{padding-bottom:10px;border-bottom:1px dashed #E3D6B8}' +
+    '.an-sets button{font-size:15px;padding:6px 14px;font-weight:700}' +
+    '.an-sets button small{font-weight:400;font-size:11.5px;margin-left:5px;opacity:.75}' +
     '.an-sum{font-size:14px;margin:0 0 10px}' +
     '.an-top{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}' +
     '.an-top a{font-size:12.5px;padding:4px 9px;border-radius:8px;background:#FBE3DD;border:1px solid #E7B3A7;color:#8A2E1F;text-decoration:none;cursor:pointer}' +
@@ -169,8 +172,15 @@
   // ---------- 錯題分析（2026-12-11）：段考題庫每題歸到「課 → 節 → 重點」，看哪裡常錯 ----------
   // 題目分類：/exam-bank/analysis/<資料夾>.json（exam-bank tools/analysis/tag.py 產生）；
   // 每題對錯：點數後端 action=examrows（讀段考成績試算表裡每次「交卷」的每一題）。
-  var ANA = [{ kid: 'BRANDEN', f: '/exam-bank/analysis/kangxuan-social-g8-1.json', folder: 'kangxuan-social-g8-1' }];
-  var anaSet = {}, anaRows = {}, anaMsg = {}, anaSubj = '', anaRange = 'all', anaOpen = {}, anaPt = '';
+  // 每個孩子的科目（2026-12-12 加國文、英語、數學、自然；國英數自用 tools/analysis/tag2.py 產生）
+  var ANA = [
+    { kid: 'BRANDEN', id: 'kangxuan-social-g8-1', t: '社會' },
+    { kid: 'BRANDEN', id: 'hanlin-chinese-g8-1', t: '國文' },
+    { kid: 'BRANDEN', id: 'hanlin-g8-1', t: '英語' },
+    { kid: 'BRANDEN', id: 'hanlin-math-g8-1', t: '數學' },
+    { kid: 'BRANDEN', id: 'hanlin-nature-g8-1', t: '自然' }];
+  ANA.forEach(function (a) { a.f = '/exam-bank/analysis/' + a.id + '.json'; });
+  var anaSet = {}, anaRows = {}, anaMsg = {}, anaSubj = '', anaRange = 'all', anaOpen = {}, anaPt = '', anaCur = {};
   function anaLoad(name) {
     var sets = ANA.filter(function (a) { return a.kid === name; });
     sets.forEach(function (a) {
@@ -196,27 +206,48 @@
     var r = Math.round(w / n * 100);
     return '<div class="an-r"><i><b style="width:' + Math.max(r, 2) + '%;background:' + pctCls(r) + '"></b></i><span style="color:' + pctCls(r) + '">' + r + '%</span></div>';
   }
-  function renderAna() {
-    var sets = ANA.filter(function (a) { return a.kid === kid; });
-    if (!sets.length) return '<div class="pg-card">目前只有 BRANDEN 的「康軒社會 八上」段考題庫做了錯題分析，其他科目、MELISSA 的七年級製作中。</div>';
-    if (anaMsg[kid]) return '<div class="pg-card">' + anaMsg[kid] + '</div>';
-    var set = anaSet[sets[0].f], rows = anaRows[kid];
-    if (set === false) return '<div class="pg-card">讀不到題目分類資料。</div>';
-    if (!set || !rows) return '<div class="pg-card">讀取錯題分析中…</div>';
-    // 考卷名稱（地理第7回＋卷別）→ 檔案，用來連回考卷
+  // 一份段考紀錄 → 這個科目的哪份考卷、哪個重點：先用「考試名稱＋卷別」找考卷（英語、數學都叫「第7回」，卷別不同：A卷／數學A卷），
+  // 再用「考卷｜大題｜題號」找重點，找不到才用題目前 40 字。
+  function anaMap(set, rows) {
+    if (set._rows === rows) return set._map;
     var fileOf = {};
     Object.keys(set.tests).forEach(function (f) {
-      var lb = set.tests[f].t.split(/\s*-\s*/)[0], m = /([a-z]?)\.html$/.exec(f.replace(/^[a-z]+\d+/, ''));
-      fileOf[lb + '|' + ({ '': 'A', b: 'B', c: 'C' }[m ? m[1] : ''] || 'A')] = f;
+      var t = set.tests[f];
+      if (t.e) { fileOf[t.e + '|' + t.v] = f; return; }
+      var lb = t.t.split(/\s*-\s*/)[0], m = /([a-z]?)\.html$/.exec(f.replace(/^[a-z]+\d+/, ''));
+      fileOf[lb + '|' + ({ '': 'A', b: 'B', c: 'C' }[m ? m[1] : ''] || 'A') + '卷'] = f;
     });
+    var out = [];
+    rows.forEach(function (r) {
+      var f = fileOf[String(r[1]).replace(/（只考上次錯題）$/, '') + '|' + r[2]];
+      if (!f) return;
+      var pid = (set.k && set.k[f + '|' + String(r[3]).replace(/\s+/g, '').slice(0, 20) + '|' + r[4]]) || set.q[r[5]];
+      if (pid) out.push({ r: r, f: f, pid: pid });
+    });
+    set._rows = rows; set._map = out;
+    return out;
+  }
+  function renderAna() {
+    var sets = ANA.filter(function (a) { return a.kid === kid; });
+    if (!sets.length) return '<div class="pg-card">MELISSA 的錯題分析製作中。</div>';
+    if (anaMsg[kid]) return '<div class="pg-card">' + anaMsg[kid] + '</div>';
+    var rows = anaRows[kid];
+    if (!rows) return '<div class="pg-card">讀取錯題分析中…</div>';
+    var cur = sets.filter(function (a) { return a.id === anaCur[kid]; })[0] || sets[0];
+    var hs = '<div class="an-bar2 an-sets">' + sets.map(function (a) {
+      var s = anaSet[a.f], n = s ? anaMap(s, rows).length : 0;
+      return '<button type="button" data-aset="' + a.id + '" class="' + (a === cur ? 'on' : '') + '">' + a.t + (s ? '<small>' + (n ? n + ' 題' : '還沒做') + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+    var set = anaSet[cur.f];
+    if (set === false) return '<div class="pg-card">' + hs + '讀不到題目分類資料。</div>';
+    if (!set) return '<div class="pg-card">' + hs + '讀取錯題分析中…</div>';
     var since = '';
     if (anaRange !== 'all') { var d0 = new Date(); d0.setDate(d0.getDate() - (+anaRange)); since = ymd(d0); }
     var st = {}, all = { n: 0, w: 0 }, tests = {};
     function add(id, ok, day) { var o = st[id] || (st[id] = { n: 0, w: 0, days: {} }); o.n++; if (!ok) o.w++; var dd = o.days[day] || (o.days[day] = [0, 0]); dd[0]++; if (!ok) dd[1]++; }
     var hits = {};   // 重點 → 作答紀錄
-    rows.forEach(function (r) {
-      var pid = set.q[r[5]];
-      if (!pid) return;
+    anaMap(set, rows).forEach(function (x) {
+      var r = x.r, pid = x.pid;
       var day = r[0].slice(0, 10);
       if (since && day < since) return;
       var sj = pid.split('-')[0];
@@ -225,19 +256,20 @@
       add(pid, ok, day); add(lid, ok, day); add(sj, ok, day);
       all.n++; if (!ok) all.w++;
       tests[r[1] + '|' + r[2]] = 1;
-      (hits[pid] = hits[pid] || []).push(r);
+      (hits[pid] = hits[pid] || []).push(x);
     });
-    var h = '<div class="pg-card"><div class="pg-grp" style="margin-top:0">🔍 ' + esc(set.name) + '　段考題庫錯題分析</div>';
-    h += '<div class="an-bar2">' + [['', '全部'], ['geo', '地理'], ['hist', '歷史'], ['civ', '公民']].map(function (x) {
+    var h = '<div class="pg-card">' + hs + '<div class="pg-grp" style="margin-top:6px">🔍 ' + esc(set.name) + '　段考題庫錯題分析</div>';
+    var subs = set.tree.length > 1 ? [['', '全部']].concat(set.tree.map(function (g) { return [g.id, g.t.replace(/^(第\d章)\s.*$/, '$1')]; })) : [];
+    h += '<div class="an-bar2">' + subs.map(function (x) {
       return '<button type="button" data-asubj="' + x[0] + '" class="' + (anaSubj === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
-    }).join('') + '<span style="width:12px"></span>' + [['all', '全部時間'], ['30', '最近 30 天'], ['7', '最近 7 天']].map(function (x) {
+    }).join('') + (subs.length ? '<span style="width:12px"></span>' : '') + [['all', '全部時間'], ['30', '最近 30 天'], ['7', '最近 7 天']].map(function (x) {
       return '<button type="button" data-arange="' + x[0] + '" class="' + (anaRange === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
     }).join('') + '</div>';
-    if (!all.n) return h + '<p>這段時間還沒有做過' + (anaSubj ? '這一科' : '') + '的段考題庫（康軒社會八上）。</p></div>';
+    if (!all.n) return h + '<p>這段時間還沒有交卷過' + (anaSubj ? '這個範圍' : '') + '的段考題庫（' + esc(set.name) + '）。交卷後這裡就會出現。</p></div>';
     h += '<p class="an-sum">做過 <b>' + Object.keys(tests).length + '</b> 份考卷、作答 <b>' + all.n + '</b> 題次，答錯 <b style="color:#B23A2A">' + all.w + '</b> 題次（錯誤率 <b>' + Math.round(all.w / all.n * 100) + '%</b>）</p>';
     // 最常錯的重點（至少做過 3 題）
     var names = {}, order = [];
-    set.tree.forEach(function (g) { g.l.forEach(function (l) { l.s.forEach(function (s) { s.p.forEach(function (p) { names[p.id] = g.t + ' ' + l.t.split(' ')[0] + ' › ' + p.t; order.push(p.id); }); }); }); });
+    set.tree.forEach(function (g) { g.l.forEach(function (l) { l.s.forEach(function (s) { s.p.forEach(function (p) { names[p.id] = (set.tree.length > 1 ? g.t.replace(/^(第\d章)\s.*$/, '$1') + ' ' : '') + (/^(Unit \d+|第\S+課|語文常識\S+|自學選文\S+|[\d-]+|第\d章|\S+)/.exec(l.t) || [''])[0] + ' › ' + p.t; order.push(p.id); }); }); }); });
     var weak = order.filter(function (id) { return !/-x$/.test(id) && st[id] && st[id].n >= 3 && st[id].w; })
       .sort(function (a, b) { return st[b].w / st[b].n - st[a].w / st[a].n || st[b].w - st[a].w; }).slice(0, 8);
     if (weak.length) h += '<div class="pg-grp">🔥 最常錯的重點<small>（至少做過 3 題，點了看題目）</small></div><div class="an-top">' + weak.map(function (id) {
@@ -265,11 +297,11 @@
             var po = st[p.id] || { n: 0, w: 0, days: {} };
             h += '<tr class="p' + (anaPt === p.id ? ' on' : '') + '" data-apt="' + p.id + '"><td>' + esc(p.t) + '</td><td class="n">' + (po.n ? po.w + '／' + po.n : '') + '</td><td>' + rateCell(po.n, po.w) + '</td><td class="n an-tr">' + trend(po) + '</td></tr>';
             if (anaPt === p.id) {
-              var list = (hits[p.id] || []).slice().sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
-              h += '<tr><td colspan="4"><div class="an-det"><h5>' + esc(names[p.id]) + '　作答紀錄（新的在上面）</h5>' + (list.length ? list.map(function (r) {
-                var f = fileOf[r[1] + '|' + String(r[2]).replace(/卷$/, '')];
+              var list = (hits[p.id] || []).slice().sort(function (a, b) { return a.r[0] < b.r[0] ? 1 : -1; });
+              h += '<tr><td colspan="4"><div class="an-det"><h5>' + esc(names[p.id]) + '　作答紀錄（新的在上面）</h5>' + (list.length ? list.map(function (x) {
+                var r = x.r, f = x.f;
                 return '<div><span>' + esc(r[0].slice(5, 16).replace(' ', '　')) + '</span><span class="' + (r[6] ? 'o">✓' : 'x">✗') + '</span><span>' +
-                  esc(r[5]) + '…<small>' + (f ? '<a href="/exam-bank/' + esc(set.id) + '/' + esc(f) + '">' + esc(r[1] + ' ' + r[2]) + '</a>' : esc(r[1] + ' ' + r[2])) + '　' + esc(r[3]) + ' 第 ' + esc(r[4]) + ' 題</small></span></div>';
+                  (String(r[5]).length > 3 ? esc(r[5]) + '…' : '（題組第 ' + esc(r[4]) + ' 格）') + '<small>' + (f ? '<a href="/exam-bank/' + esc(set.id) + '/' + esc(f) + '">' + esc(r[1] + ' ' + r[2]) + '</a>' : esc(r[1] + ' ' + r[2])) + '　' + esc(r[3]) + ' 第 ' + esc(r[4]) + ' 題</small></span></div>';
               }).join('') : '<p style="margin:0;color:#8A7A5C">這段時間沒有做到這個重點的題目。</p>') + '</div></td></tr>';
             }
           });
@@ -347,9 +379,10 @@
     if (b) { kid = b.dataset.kid; render(); return; }
     var tb = e.target.closest('[data-tab]');
     if (tb) { tab = tb.dataset.tab; render(); return; }
-    var an = e.target.closest('[data-asubj],[data-arange],[data-alesson],[data-apt]');
+    var an = e.target.closest('[data-aset],[data-asubj],[data-arange],[data-alesson],[data-apt]');
     if (an) {
-      if (an.dataset.asubj !== undefined) anaSubj = an.dataset.asubj;
+      if (an.dataset.aset) { anaCur[kid] = an.dataset.aset; anaSubj = ''; anaPt = ''; }
+      else if (an.dataset.asubj !== undefined) anaSubj = an.dataset.asubj;
       else if (an.dataset.arange) anaRange = an.dataset.arange;
       else if (an.dataset.alesson) { var lo = an.dataset.alesson; anaOpen[lo] = !(anaOpen[lo] || (anaPt && anaPt.indexOf(lo + '-') === 0)); if (!anaOpen[lo] && anaPt.indexOf(lo + '-') === 0) anaPt = ''; }
       else { anaPt = anaPt === an.dataset.apt ? '' : an.dataset.apt; if (anaPt) anaSubj = anaSubj && anaPt.indexOf(anaSubj + '-') !== 0 ? '' : anaSubj; }
