@@ -198,13 +198,19 @@ for d in sorted(os.listdir(EB)):
                      'MELISSA' if m.group(3) == '7' else 'BRANDEN')
 for d, (nm, kid) in FOLDER.items():
     units = {}   # 同一回的 A／B／C 卷（testN、testNb、testNc）算一個單元，做任一卷就算做過
-    for f in sorted(glob.glob(os.path.join(EB, d, 'test*.html')), key=lambda x: (int(re.search(r'test(\d+)', x).group(1)), x)):
+    # 社會科的檔名是 geoN／histN／civN（地理、歷史、公民，2026-12-11 補上；原本只掃 testN，社會卷都不在進度表）
+    ORD = {'test': 0, 'geo': 1, 'hist': 2, 'civ': 3}
+    fs = []
+    for f in glob.glob(os.path.join(EB, d, '*.html')):
+        n = re.match(r'(test|geo|hist|civ)(\d+)([a-z]?)\.html$', os.path.basename(f))
+        if n:
+            fs.append(((ORD[n.group(1)], int(n.group(2))), n.group(3), f))
+    for key, suf, f in sorted(fs):
         ti = title_of(f)
-        n = re.match(r'test(\d+)([a-z]?)\.html$', os.path.basename(f))
-        if not ti or not n:
+        if not ti:
             continue
-        u = units.setdefault(int(n.group(1)), {'p': [], 't': '', 'u': '/exam-bank/' + ('' if d == '.' else d + '/') + os.path.basename(f)})
-        if not n.group(2) or not u['t']:
+        u = units.setdefault(key, {'p': [], 't': '', 'u': '/exam-bank/' + ('' if d == '.' else d + '/') + os.path.basename(f)})
+        if not suf or not u['t']:
             u['t'] = re.sub(r'（[A-Z]卷）$', '', ti).replace('段考題庫｜', '')
         if ti not in u['p']:
             u['p'].append(ti)
