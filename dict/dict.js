@@ -119,6 +119,8 @@
 
   // ---------- 測驗中不能查 ----------
   function visible(el) { return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length)); }
+  // 頁面有 [data-dict-quiz-only] 的話只擋那一區（看影片學英文、圖解單字：測驗以外的地方隨時可以查）；沒有就擋整頁
+  function inQuiz(el) { var only = document.querySelector('[data-dict-quiz-only]'); return !only || only.contains(el); }
   function blocked(el) {
     if (!el) return false;
     try {
@@ -127,13 +129,14 @@
       // 段考題庫（sync.js）：還沒送出成績（訂正中可以查）
       if (document.getElementById('examSubmitBtn') && !document.body.classList.contains('exam-locked') && !document.querySelector('.q.fixing')) return true;
       // 國中文法／國中2000字測驗（gquiz.js）：作答中
-      if (document.querySelector('[data-act="submit"]')) return true;
+      // 頁面有 [data-dict-quiz-only] 的話只擋那一區（看影片學英文：字幕、單字表隨時可以查）
+      if (document.querySelector('[data-act="submit"]') && inQuiz(el)) return true;
       // 英文測驗系統每週測驗（eqfix.js）：這一題還沒按「送出成績」
       var nb = document.getElementById('nextBtn');
       if (nb && nb.dataset.fkStage === 'pick' && el.closest('#quizCard')) return true;
       // 圖解單字（topic.html）：測驗分頁還沒送出
       var go = document.getElementById('go');
-      if (go && visible(go) && /送出(成績|訂正)/.test(go.textContent) && el.closest('#panel, main, body')) return true;
+      if (go && visible(go) && /送出(成績|訂正)/.test(go.textContent) && inQuiz(el)) return true;
       // 國家地理閱讀、我的字卡小測驗（fixkit.js）：還沒送出的那一份
       var kits = (window.FixKit && FixKit.kits) || [];
       for (var j = 0; j < kits.length; j++) if (kits[j].status === 'open' && kits[j].box && kits[j].box.contains(el)) return true;
