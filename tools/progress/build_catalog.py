@@ -149,6 +149,14 @@ for f in sorted(glob.glob(os.path.join(EQ, 'writing', 'u[0-9][0-9]-quiz.html')))
     items.append(item(gq_label(f), ti + ' 造句練習', '/english-quiz/writing/' + os.path.basename(f)))
 hubs.append({'id': 'writing', 'name': '寫作', 'icon': '🖋️', 'url': '/english-quiz/writing/', 'groups': [{'name': '寫作園地', 'items': items}]})
 
+# ---------- 看影片學英文 ----------
+items = []
+for f in sorted(glob.glob(os.path.join(EQ, 'watch', 'v[0-9][0-9].html'))):
+    ti = title_of(f).split('｜')[-1]
+    items.append(item(gq_label(f), '🎬 ' + ti, '/english-quiz/watch/' + os.path.basename(f)))
+if items:
+    hubs.append({'id': 'watch', 'name': '看影片', 'icon': '🎬', 'url': '/english-quiz/watch/', 'groups': [{'name': '看影片學英文', 'items': items}]})
+
 # ---------- 美式生活館 ----------
 LF = os.path.join(ROOT, 'daily_life_listening')
 cat = rd(os.path.join(LF, 'catalog.js'))
