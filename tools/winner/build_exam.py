@@ -12,7 +12,7 @@ import importlib, io, json, os, re, sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = '20261213b'
+V = '20261213c'
 
 
 def F(a, b):
@@ -79,7 +79,7 @@ def tools(k):
 
 
 CHK = ('<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button>'
-       '<span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>')
+       '<span class="legend">有按「🔎 辨識整理」並確認過，AI 照那幾行文字逐行批改；沒有的話，直接看手寫區（或最後一張照片）。</span><div class="chk-out" hidden></div></div>')
 
 
 def qtext(q_html, opts, ans, work):
