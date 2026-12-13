@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>贏家習作練習｜訂正與錯誤分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* 贏家習作練習（2026-12-13）：School Hub 第 03 張卡片；樣式照 /school/ */
+  :root{ --bg:#1B3A2F; --bg2:#163026; --paper:#F7F3E8; --yellow:#E8B94A; --green:#7FB69A; --red:#D97A6C; --brown:#B08B5A; --blue:#8FB3D9; --line:#2A4A3C; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--paper); font-family:'Noto Sans TC', sans-serif; min-height:100vh; }
+  header{ position:relative; padding:50px 24px 30px; text-align:center; border-bottom:1px solid var(--line); }
+  .home-link{ position:absolute; top:16px; left:16px; color:#C9D3CB; text-decoration:none; font-size:13px; font-weight:600;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; }
+  .home-link:hover{ border-color:var(--yellow); color:#fff; }
+  #ptsHome{ position:absolute; top:14px; right:16px; z-index:50; }
+  #ptsHome .pts-banner:not(.compact){ display:none; }
+  .eyebrow{ font-family:'Space Mono', monospace; font-size:12px; letter-spacing:4px; color:var(--yellow); font-weight:700; margin-bottom:8px; }
+  h1{ font-family:'Kalam', cursive; font-size:32px; margin-bottom:8px; }
+  .sub{ font-size:14px; color:#9AA89C; }
+  @media (max-width:640px){ header{ padding-top:62px; } h1{ font-size:26px; } }
+  main{ max-width:1000px; margin:0 auto; padding:36px 20px 80px; }
+  .who{ display:flex; align-items:center; gap:10px; margin:10px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .who h2{ font-family:'Space Mono', monospace; font-size:15px; letter-spacing:2px; }
+  .who .grade{ font-size:12px; color:#9AA89C; }
+  .who.b h2{ color:var(--blue); } .who.m h2{ color:var(--red); }
+  .exam{ background:rgba(232,185,74,.08); border-left:4px solid var(--yellow); border-radius:10px; padding:10px 14px; margin:0 0 14px; }
+  .exam-t{ font-weight:900; color:var(--yellow); font-size:15px; margin-bottom:2px; }
+  .exam-d{ font-size:12.5px; color:#C9D3CB; line-height:1.7; }
+  .exam-d a{ color:var(--green); text-decoration:none; border-bottom:1px dotted var(--green); margin-right:8px; white-space:nowrap; }
+  .lk{ font-size:12px; color:var(--green); margin-top:-4px; margin-bottom:10px; }
+  .subj{ font-size:14px; color:var(--yellow); margin:4px 0 10px; }
+  .grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; margin-bottom:22px; }
+  @media (max-width:640px){ .grid{ grid-template-columns:1fr; } }
+  a.card{ display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--line); border-radius:16px;
+    padding:20px; text-decoration:none; color:var(--paper); transition:transform .15s, border-color .15s; }
+  a.card:hover{ transform:translateY(-3px); border-color:var(--yellow); }
+  .date{ font-family:'Space Mono', monospace; font-size:12px; color:var(--yellow); margin-bottom:6px; }
+  .ct{ font-size:17px; font-weight:700; margin-bottom:6px; }
+  .cd{ font-size:12.5px; color:#9AA89C; line-height:1.6; flex-grow:1; margin-bottom:12px; }
+  .tag{ align-self:flex-start; font-family:'Space Mono', monospace; font-size:11px; padding:3px 10px; border-radius:12px; background:rgba(176,139,90,.18); color:var(--brown); }
+  .empty{ background:var(--bg2); border:1px dashed var(--line); border-radius:16px; padding:22px; font-size:13px; color:#9AA89C; line-height:1.7; margin-bottom:36px; }
+  footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="/school/">← School Hub</a>
+  <div id="ptsHome"></div>
+  <div class="eyebrow">WINNER PRACTICE</div>
+  <h1>贏家習作練習｜訂正與錯誤分析</h1>
+  <div class="sub">學校的贏家練習卷、平時考、作業：逐題訂正、寫出錯在哪裡，找出常犯的錯</div>
+</header>
+<main>
+  <div class="who b"><h2>BRANDEN</h2><span class="grade">八年級</span></div>
+  <div class="exam">
+    <div class="exam-t">第三次段考</div>
+    <div class="exam-d">範圍和「課本習作重點複習」的第三次段考相同：自然第 5 章溫度與熱、第 6 章物質的基本結構；數學第 4 章一元二次方程式、第 5 章統計。
+      <a href="/textbook-review/#/s/g8_nature">📖 八年級自然課本習作</a> <a href="/textbook-review/#/s/g8_math">📖 八年級數學課本習作</a></div>
+  </div>
+  <h3 class="subj">🔬 自然</h3>
+  <div class="grid">
+    <a class="card" href="branden-science-20261211.html">
+      <div class="date">2026-12-10 ～ 12-11</div>
+      <div class="ct">5-1～5-3 溫標、熱量與比熱</div>
+      <div class="lk">對應課本習作 5-1、5-2、5-3</div>
+      <div class="cd">週考 10、加強輔導第 11 回：每題正解、錯在哪裡，最後整理 4 種常犯的錯（圖的斜率、熱平衡、H＝m×s×ΔT、熔點沸點）。</div>
+      <span class="tag">2 份 · 錯 19 處</span>
+    </a>
+  </div>
+  <h3 class="subj">📐 數學</h3>
+  <div class="grid">
+    <a class="card" href="branden-math-20261211.html">
+      <div class="date">2026-12-11</div>
+      <div class="ct">4-1 因式分解解一元二次方程式</div>
+      <div class="lk">對應課本習作 4-1</div>
+      <div class="cd">第 11 次平時考、輔導卷 2：每題正解、錯在哪裡，最後整理 5 種常犯的錯（右邊不是 0 不能拆、正負號、同乘要乘到每一項、參數要代回去）。</div>
+      <span class="tag">2 份 · 錯 23 處</span>
+    </a>
+  </div>
+
+  <div class="who m"><h2>MELISSA</h2><span class="grade">七年級</span></div>
+  <div class="empty">還沒有資料。把 MELISSA 的贏家練習卷或考卷拍照給 Claude，就會依段考、科目（自然、數學…）整理成訂正頁放在這裡，並和課本習作重點複習的同一課互相連結。</div>
+</main>
+<footer>照片裡的題目只用來訂正，答案與錯誤原因是本站整理的；看不清楚的字跡會註明。</footer>
+<script src="/points.js?v=20261129a"></script>
+<script>if (window.Points) Points.mount(document.getElementById('ptsHome'), { compact: true });</script>
+<script src="/dict/dict.js?v=20261118a" defer></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDEN 自然 訂正｜自然 5-1～5-2 溫標與熱量</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#1B3A2F; --bg2:#163026; --paper:#F7F3E8; --yellow:#E8B94A; --green:#7FB69A; --red:#D97A6C; --brown:#B08B5A; --blue:#8FB3D9; --line:#2A4A3C; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--paper); font-family:'Noto Sans TC', sans-serif; line-height:1.65; }
+  header{ position:relative; padding:50px 24px 26px; text-align:center; border-bottom:1px solid var(--line); }
+  .home-link{ position:absolute; top:16px; left:16px; color:#C9D3CB; text-decoration:none; font-size:13px; font-weight:600;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; }
+  .home-link:hover{ border-color:var(--yellow); color:#fff; }
+  #ptsHome{ position:absolute; top:14px; right:16px; z-index:50; }
+  #ptsHome .pts-banner:not(.compact){ display:none; }
+  .eyebrow{ font-family:'Space Mono', monospace; font-size:12px; letter-spacing:4px; color:var(--blue); font-weight:700; margin-bottom:8px; }
+  h1{ font-size:24px; font-weight:900; margin-bottom:6px; }
+  .sub{ font-size:13.5px; color:#9AA89C; }
+  @media (max-width:640px){ header{ padding-top:62px; } h1{ font-size:20px; } }
+  main{ max-width:1000px; margin:0 auto; padding:24px 16px 80px; }
+  .bar{ position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .bar button{ font:inherit; font-size:13px; background:var(--bg2); color:var(--paper); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .bar button.on{ border-color:var(--yellow); color:var(--yellow); }
+  .bar a{ font-size:13px; color:#C9D3CB; text-decoration:none; border-bottom:1px dotted #5B6B60; }
+  .bar .hint{ font-size:12px; color:#9AA89C; }
+  h2{ font-size:18px; margin:30px 0 4px; color:var(--yellow); }
+  .meta{ font-size:12.5px; color:#9AA89C; margin-bottom:10px; }
+  .wrapT{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; background:var(--bg2); border-radius:12px; overflow:hidden; }
+  th, td{ padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th{ font-size:12px; color:var(--green); font-weight:700; background:#13291F; white-space:nowrap; }
+  td:nth-child(1){ white-space:nowrap; color:var(--blue); font-weight:700; }
+  td.mine{ color:var(--red); white-space:nowrap; }
+  td.ok{ color:var(--green); font-weight:700; }
+  td.why{ min-width:280px; }
+  .note{ font-size:13px; color:#C9D3CB; margin-top:8px; }
+  body.hide .ans{ filter:blur(6px); cursor:pointer; user-select:none; }
+  body.hide .ans.peek{ filter:none; }
+  .sum{ background:var(--bg2); border:1px solid var(--line); border-left:4px solid var(--yellow); border-radius:12px; padding:16px 18px; margin-top:12px; }
+  .sum li{ margin:0 0 10px 20px; font-size:14.5px; }
+  .sum li ul li{ margin:4px 0 0 18px; font-size:13.5px; color:#C9D3CB; }
+  .sum b{ color:var(--yellow); }
+  .tb{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; color:#C9D3CB; background:rgba(232,185,74,.08); border-left:4px solid var(--yellow); border-radius:10px; padding:10px 12px; margin:6px 0 4px; }
+  .tb a{ color:var(--paper); text-decoration:none; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:4px 11px; font-size:12.5px; }
+  .tb a:hover{ border-color:var(--yellow); }
+  footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html">← 贏家習作練習</a>
+  <div id="ptsHome"></div>
+  <div class="eyebrow">BRANDEN · 第三次段考 · 自然 · 2026-12-10～12-11</div>
+  <h1>自然 5-1～5-2 溫標與熱量 訂正</h1>
+  <div class="sub">自然週考 10、加強輔導第 11 回逐題重算：錯的題目、正解和錯在哪裡；最後整理常犯的錯</div>
+</header>
+<main>
+  <div class="bar">
+    <button type="button" id="hideBtn">🙈 遮住正解和原因（先自己重算）</button>
+    <span class="hint">遮住時點一下格子可以偷看</span>
+    <a href="#s1">週考 10</a><a href="#s2">加強輔導第 11 回</a><a href="#sum">常犯的錯</a><a href="branden-math-20261211.html">→ 看數學訂正</a>
+  </div>
+  <div class="tb"><b>📖 對應課本習作（第三次段考）：</b><a href="/textbook-review/#/l/g8_nature/main/5-1">5-1 溫度與溫度計</a><a href="/textbook-review/#/l/g8_nature/main/5-2">5-2 熱量</a><a href="/textbook-review/#/l/g8_nature/main/5-3">5-3 比熱</a></div>
+
+  <h2 id="s1">自然 週考 10（5-1～5-2 溫標＋熱量）</h2>
+  <div class="meta">2026-12-10 課堂週考・單選題錯 8 題</div>
+  <div class="wrapT"><table>
+    <tr><th>題號</th><th>BRANDEN 選</th><th>正解</th><th>錯在哪裡</th></tr>
+    <tr><td>2</td><td class="mine">D (900)</td><td class="ok ans">A (100)</td><td class="why ans">把兩個熱量加起來了。熱平衡時「放出的熱＝吸收的熱＋散失的熱」，所以 H＝500－400＝100。</td></tr>
+    <tr><td>4</td><td class="mine">B</td><td class="ok ans">D</td><td class="why ans">熱量是「傳過去的能量」，不是物體「含有」的東西。1 卡是 1 克水溫度<b>下降</b> 1°C 放出（或上升 1°C 吸收）的熱，(C) 的「上升時放出」是錯的。</td></tr>
+    <tr><td>5</td><td class="mine">C</td><td class="ok ans">B</td><td class="why ans">沒有比較水銀的凝固點。水銀在 −38.87°C 就結冰了，到 −42°C 不能用，只能用酒精溫度計。</td></tr>
+    <tr><td>7</td><td class="mine">D</td><td class="ok ans">A</td><td class="why ans">以為水越多吸的熱越多。同一個熱源加熱同樣的時間，給的熱一樣多，所以 20g 和 80g 都吸收 1000 卡，只是溫度上升不一樣。</td></tr>
+    <tr><td>9</td><td class="mine">B</td><td class="ok ans">C</td><td class="why ans">圖看反了。同一個熱源下，<b>線越陡＝質量越小</b>，m₁ 比較陡，所以 m₁＜m₂。</td></tr>
+    <tr><td>13</td><td class="mine">C</td><td class="ok ans">A</td><td class="why ans">混合後的溫度一定在最低溫和最高溫之間。要得到 50°C，一定要有比 50°C 低的水，也要有比 50°C 高的水，只有 (A) 20、90、95 有可能。</td></tr>
+    <tr><td>17</td><td class="mine">C</td><td class="ok ans">B</td><td class="why ans">平衡溫度讀錯或算式列錯。從圖上讀出平衡溫度是 50°C：30×(60−50)＝m×(50−20)，m＝10。</td></tr>
+    <tr><td>18</td><td class="mine">C</td><td class="ok ans">B</td><td class="why ans">算式寫對了（500×1×10＝5000 卡），但最後一步錯了：5000÷5 分鐘＝每分鐘 <b>1000 卡</b>。</td></tr>
+  </table></div>
+  <h2 id="s2">自然 加強輔導 第 11 回（熱量＋比熱）</h2>
+  <div class="meta">2026-12-11 加強輔導・錯 11 處</div>
+  <div class="wrapT"><table>
+    <tr><th>題號</th><th>BRANDEN 選</th><th>正解</th><th>錯在哪裡</th></tr>
+    <tr><td>基礎 1</td><td class="mine">（塗掉看不清楚）</td><td class="ok ans">C 1:1</td><td class="why ans">比熱是物質本身的特性，和質量大小無關。鐵塊切開後比熱還是一樣。</td></tr>
+    <tr><td>基礎 3</td><td class="mine">B</td><td class="ok ans">A 甲＞乙</td><td class="why ans">兩管液體膨脹的體積一樣，管子越細，水柱升得越高。</td></tr>
+    <tr><td>基礎 5</td><td class="mine">D</td><td class="ok ans">C</td><td class="why ans">忘了一大氣壓下水到 100°C 就沸騰，不會變成 110°C。(C) 10×20＝200 卡才對。</td></tr>
+    <tr><td>基礎 9</td><td class="mine">B</td><td class="ok ans">D 甲＝乙＝丙</td><td class="why ans">題目說三杯水都在沸騰，沸騰的水一定是 100°C，和外面是水浴、油浴還是沙浴無關。</td></tr>
+    <tr><td>基礎 10</td><td class="mine">C 比熱</td><td class="ok ans">A 體積</td><td class="why ans">酒精溫度計是靠液體<b>體積</b>熱脹冷縮來量溫度。（這題老師沒有用紅筆標，但答案是錯的。）</td></tr>
+    <tr><td>填充 3(1)</td><td class="mine">空白</td><td class="ok ans">14400 卡</td><td class="why ans">鐵塊放出的熱：800×0.12×(200−50)＝14400。可以用水吸收的熱驗算：480×30＝14400。</td></tr>
+    <tr><td>進階 1</td><td class="mine">A</td><td class="ok ans">B M₂＞M₁</td><td class="why ans"><b>和週考第 9 題是同一種錯</b>：線越陡，質量越小。</td></tr>
+    <tr><td>進階 3</td><td class="mine">（塗掉）</td><td class="ok ans">C 丙</td><td class="why ans">要比的是質量×溫度上升量，不能只看質量或只看溫度。甲 1×90＝90、乙 2×80＝160、丙 3×70＝<b>210</b>、丁 4×50＝200。</td></tr>
+    <tr><td>進階 5</td><td class="mine">B (4 分鐘)</td><td class="ok ans">A (3 分鐘)</td><td class="why ans">溫度上升量用成 100°C 了。應該是 400×(100−25)＝30000 卡，再除以 10000，得 3 分鐘。</td></tr>
+    <tr><td>進階 6</td><td class="mine">D</td><td class="ok ans">B 甘油</td><td class="why ans">比熱小的物質升溫快，降溫也快。甘油升溫比水快，所以降溫也比較快。</td></tr>
+    <tr><td>進階 9</td><td class="mine">A (55)</td><td class="ok ans">C (62)</td><td class="why ans">直接把兩個溫度平均了。混合要照質量算：30×(90−T)＝20×(T−20)，T＝62。</td></tr>
+  </table></div>
+
+  <h2 id="sum">自然常犯的錯（建議優先加強）</h2>
+  <ol class="sum">
+    <li><b>「圖越陡」代表什麼</b>（錯了 3 次：週考 9、進階 1、甘油那題）：同一個熱源下，線越陡表示質量越小或比熱越小；升溫快的物質降溫也快。</li>
+    <li><b>熱平衡的溫度</b>（週考 13、17，進階 9）：混合後的溫度一定在兩個溫度之間，而且要照質量加權計算，不能直接把兩個溫度平均。</li>
+    <li><b>H＝m×s×ΔT 的使用</b>（週考 2、7，進階 3、5）：
+      <ul><li>ΔT 是「溫度變化量」，不是最後的溫度。</li><li>同一個熱源加熱同樣的時間，給的熱一樣多。</li><li>熱平衡時，放出的熱＝吸收的熱＋散失的熱。</li></ul></li>
+    <li><b>熔點、沸點這些條件</b>：水銀在 −38.87°C 結冰、一大氣壓下水到 100°C 就沸騰，作答前先檢查條件。</li>
+  </ol>
+</main>
+<footer>答案與錯誤原因由本站重新計算整理；照片上看不清楚的字跡已註明。</footer>
+<script>
+(function(){
+  var btn = document.getElementById('hideBtn'), K = 'winnerHide';
+  function set(on){ document.body.classList.toggle('hide', on); btn.classList.toggle('on', on);
+    btn.textContent = on ? '👀 顯示全部正解和原因' : '🙈 遮住正解和原因（先自己重算）';
+    try{ localStorage.setItem(K, on ? '1' : ''); }catch(e){} }
+  btn.addEventListener('click', function(){ set(!document.body.classList.contains('hide')); });
+  document.addEventListener('click', function(e){ var a = e.target.closest('.ans');
+    if (a && document.body.classList.contains('hide')) a.classList.toggle('peek'); });
+  try{ set(localStorage.getItem(K) === '1'); }catch(e){ set(false); }
+})();
+</script>
+<script src="/points.js?v=20261129a"></script>
+<script>if (window.Points) Points.mount(document.getElementById('ptsHome'), { compact: true });</script>
+<script src="/dict/dict.js?v=20261118a" defer></script>
+</body>
+</html>

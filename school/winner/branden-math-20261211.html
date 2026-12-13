@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDEN 數學 訂正｜數學 4-1 因式分解解一元二次方程式</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#1B3A2F; --bg2:#163026; --paper:#F7F3E8; --yellow:#E8B94A; --green:#7FB69A; --red:#D97A6C; --brown:#B08B5A; --blue:#8FB3D9; --line:#2A4A3C; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--paper); font-family:'Noto Sans TC', sans-serif; line-height:1.65; }
+  header{ position:relative; padding:50px 24px 26px; text-align:center; border-bottom:1px solid var(--line); }
+  .home-link{ position:absolute; top:16px; left:16px; color:#C9D3CB; text-decoration:none; font-size:13px; font-weight:600;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; }
+  .home-link:hover{ border-color:var(--yellow); color:#fff; }
+  #ptsHome{ position:absolute; top:14px; right:16px; z-index:50; }
+  #ptsHome .pts-banner:not(.compact){ display:none; }
+  .eyebrow{ font-family:'Space Mono', monospace; font-size:12px; letter-spacing:4px; color:var(--blue); font-weight:700; margin-bottom:8px; }
+  h1{ font-size:24px; font-weight:900; margin-bottom:6px; }
+  .sub{ font-size:13.5px; color:#9AA89C; }
+  @media (max-width:640px){ header{ padding-top:62px; } h1{ font-size:20px; } }
+  main{ max-width:1000px; margin:0 auto; padding:24px 16px 80px; }
+  .bar{ position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .bar button{ font:inherit; font-size:13px; background:var(--bg2); color:var(--paper); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .bar button.on{ border-color:var(--yellow); color:var(--yellow); }
+  .bar a{ font-size:13px; color:#C9D3CB; text-decoration:none; border-bottom:1px dotted #5B6B60; }
+  .bar .hint{ font-size:12px; color:#9AA89C; }
+  h2{ font-size:18px; margin:30px 0 4px; color:var(--yellow); }
+  .meta{ font-size:12.5px; color:#9AA89C; margin-bottom:10px; }
+  .wrapT{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; background:var(--bg2); border-radius:12px; overflow:hidden; }
+  th, td{ padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th{ font-size:12px; color:var(--green); font-weight:700; background:#13291F; white-space:nowrap; }
+  td:nth-child(1){ white-space:nowrap; color:var(--blue); font-weight:700; }
+  td.mine{ color:var(--red); white-space:nowrap; }
+  td.ok{ color:var(--green); font-weight:700; }
+  td.why{ min-width:280px; }
+  .note{ font-size:13px; color:#C9D3CB; margin-top:8px; }
+  body.hide .ans{ filter:blur(6px); cursor:pointer; user-select:none; }
+  body.hide .ans.peek{ filter:none; }
+  .sum{ background:var(--bg2); border:1px solid var(--line); border-left:4px solid var(--yellow); border-radius:12px; padding:16px 18px; margin-top:12px; }
+  .sum li{ margin:0 0 10px 20px; font-size:14.5px; }
+  .sum li ul li{ margin:4px 0 0 18px; font-size:13.5px; color:#C9D3CB; }
+  .sum b{ color:var(--yellow); }
+  .tb{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; color:#C9D3CB; background:rgba(232,185,74,.08); border-left:4px solid var(--yellow); border-radius:10px; padding:10px 12px; margin:6px 0 4px; }
+  .tb a{ color:var(--paper); text-decoration:none; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:4px 11px; font-size:12.5px; }
+  .tb a:hover{ border-color:var(--yellow); }
+  footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html">← 贏家習作練習</a>
+  <div id="ptsHome"></div>
+  <div class="eyebrow">BRANDEN · 第三次段考 · 數學 · 2026-12-10～12-11</div>
+  <h1>數學 4-1 因式分解解一元二次方程式 訂正</h1>
+  <div class="sub">第 11 次平時考、輔導卷 2 逐題重算：錯的題目、正解和錯在哪裡；最後整理常犯的錯</div>
+</header>
+<main>
+  <div class="bar">
+    <button type="button" id="hideBtn">🙈 遮住正解和原因（先自己重算）</button>
+    <span class="hint">遮住時點一下格子可以偷看</span>
+    <a href="#s3">平時考</a><a href="#s4">輔導卷 2</a><a href="#sum">常犯的錯</a><a href="branden-science-20261211.html">→ 看自然訂正</a>
+  </div>
+  <div class="tb"><b>📖 對應課本習作（第三次段考）：</b><a href="/textbook-review/#/l/g8_math/main/4-1">4-1 因式分解法解一元二次方程式</a></div>
+
+  <h2 id="s3">數學 第 11 次平時考（4-1 因式分解解一元二次方程式）</h2>
+  <div class="meta">選擇錯 1 題；填充、計算有幾題空白或算錯。計算 1(2) 答案 0 或 6 是對的。</div>
+  <div class="wrapT"><table>
+    <tr><th>題號</th><th>BRANDEN 的答案</th><th>正解</th><th>錯在哪裡</th></tr>
+    <tr><td>選 8</td><td class="mine">A</td><td class="ok ans">D (−3/2、1)</td><td class="why ans">等號右邊是 2，不是 0，不能拆成「x+1＝2、2x−1＝1」。要先移項成 2x²+x−3＝0，再分解成 (2x+3)(x−1)＝0。</td></tr>
+    <tr><td>填 1(3)</td><td class="mine">0 或 1/5</td><td class="ok ans">6/5 或 −1</td><td class="why ans">兩邊乘 10 後右邊變成 6，卻把它當成 0。應該是 5x²−x−6＝0，(5x−6)(x+1)＝0。</td></tr>
+    <tr><td>填 1(4)</td><td class="mine">空白</td><td class="ok ans">−1/5（重根）</td><td class="why ans">25x²+10x+1＝(5x+1)²＝0。</td></tr>
+    <tr><td>填 1(5)</td><td class="mine">空白</td><td class="ok ans">1/2 或 −4</td><td class="why ans">有寫計算過程，但兩邊乘 6 時右邊少乘了 2。應該是 4−x＝2x(x+3)，2x²+7x−4＝0。</td></tr>
+    <tr><td>填 1(6)</td><td class="mine">看不清楚是 1 還是 −1</td><td class="ok ans">−1 或 4</td><td class="why ans">兩邊都有 (x+1)，提出來得 (x+1)(4−x)＝0。</td></tr>
+    <tr><td>填 2</td><td class="mine">空白</td><td class="ok ans">a＝3；較大的根 1/2</td><td class="why ans">要成為一元二次方程式，x³ 的係數要等於 0、x² 的係數不能是 0，所以 a＝3。代回得 6x²+7x−5＝0，兩根是 1/2 和 −5/3。</td></tr>
+    <tr><td>填 3</td><td class="mine">空白</td><td class="ok ans">兩根 1、−5；2x−1＝1 或 −11</td><td class="why ans">移項得 x²+4x−5＝0，分解成 (x+5)(x−1)＝0。</td></tr>
+    <tr><td>計 1(1)</td><td class="mine">空白</td><td class="ok ans">−1/4 或 3</td><td class="why ans">兩邊都有 (4x+1)，提出來得 (4x+1)(x−3)＝0。</td></tr>
+    <tr><td>計 2</td><td class="mine">k＝99</td><td class="ok ans">k＝19，另一根 1/5</td><td class="why ans">代入時 5×(−4)² 算成 400 了，應該是 5×16＝80。80−4k−4＝0，k＝19；另一根用「兩根相乘＝−4/5」去求。</td></tr>
+  </table></div>
+  <h2 id="s4">數學 第 11 次平時測驗（輔導卷 2）</h2>
+  <div class="meta">2026-12-11・卷子後面的紅筆算式多半是 BRANDEN 自己訂正的，大部分訂正對了</div>
+  <div class="wrapT"><table>
+    <tr><th>題號</th><th>BRANDEN 的答案</th><th>正解</th><th>錯在哪裡</th></tr>
+    <tr><td>選 1</td><td class="mine">A</td><td class="ok ans">C</td><td class="why ans">沒有把兩邊都展開。(A) 展開後 x² 會消掉，變成一次方程式。</td></tr>
+    <tr><td>選 4</td><td class="mine">D</td><td class="ok ans">C (1 或 7/4)</td><td class="why ans">提出公因式後，4(x−1)−3 應該是 4x−7，算成 4x−3 了。</td></tr>
+    <tr><td>選 5</td><td class="mine">A</td><td class="ok ans">D</td><td class="why ans">x²＝9 的解是 ±3，是兩個不同的根，不是重根。9x²−6x+1＝(3x−1)² 才是重根。</td></tr>
+    <tr><td>選 6</td><td class="mine">（塗掉）</td><td class="ok ans">D 兩人都錯</td><td class="why ans">和平時考選 8 一樣，乘積是 1 不是 0，不能拆開來各自等於 1 或 −1。</td></tr>
+    <tr><td>選 7</td><td class="mine">B (−8)</td><td class="ok ans">A (8)</td><td class="why ans">移項時正負號錯了：1−a+7＝0 → a＝8。</td></tr>
+    <tr><td>選 9</td><td class="mine">（塗掉）</td><td class="ok ans">B 第二象限</td><td class="why ans">把 −1 代進去時正負號錯了，應該是 1−a−b＝0。算出 a＝−4、b＝5，點 (−4, 5) 在第二象限。</td></tr>
+    <tr><td>選 10</td><td class="mine">D</td><td class="ok ans">A</td><td class="why ans">沒有把「x＝n 時值是 −2」寫成方程式。先由 x＝−1 求出 m＝1，再得 n²−2n−1＝−2，也就是 n²−2n+1＝0。</td></tr>
+    <tr><td>填 2</td><td class="mine">塗改過</td><td class="ok ans">3 或 −8/3</td><td class="why ans">先把整個式子除以 2，得 3x²−x−24＝0，再分解成 (3x+8)(x−3)＝0。</td></tr>
+    <tr><td>填 3</td><td class="mine">0 或 −14</td><td class="ok ans">4 或 −18</td><td class="why ans">展開時算錯。兩邊都是平方，直接開平方比較簡單：x−15＝±(2x+3)。</td></tr>
+    <tr><td>填 4</td><td class="mine">0</td><td class="ok ans">6</td><td class="why ans">寫成題目已經給的那個根 0 了。題目問的是「另一個根」：由 m＝−2 得 x²−6x＝0，另一根是 6。</td></tr>
+    <tr><td>填 5</td><td class="mine">0 或 8</td><td class="ok ans">15/2 或 −2</td><td class="why ans">把 (x−4) 看成一個整體 y，得 2y²+5y−42＝0，(2y−7)(y+6)＝0，再換回 x。</td></tr>
+    <tr><td>填 7</td><td class="mine">−7</td><td class="ok ans">1</td><td class="why ans">要整體代入：由題目得 2m²−m＝3，所以 4m²−2m−5＝6−5＝1。</td></tr>
+    <tr><td>計 1(2)</td><td class="mine">3/5 或 −1/2</td><td class="ok ans">−3/5 或 1/2</td><td class="why ans">因式分解 (5x+3)(−2x+1) 是對的，但最後求根時正負號寫反了。（老師打勾了，但最後的答案其實不對。）</td></tr>
+    <tr><td>計 2</td><td class="mine">停在 m＝−4 或 −1</td><td class="ok ans">0 或 6</td><td class="why ans">求出 m 之後沒有代回原式去求另一個根，而且兩個 m 都要算：m＝−1 時另一根是 0，m＝−4 時另一根是 6。</td></tr>
+  </table></div>
+
+  <h2 id="sum">數學常犯的錯（建議優先加強）</h2>
+  <ol class="sum">
+    <li><b>右邊不是 0 就不能直接拆</b>（平時考選 8、輔導卷選 6）：乘積等於 2 或 1 時不能拆開各自等於某數，要先移項成「＝0」再因式分解。</li>
+    <li><b>代入時注意正負號</b>（輔導卷選 7、選 9、計 1(2)）：移項、代入負數、最後寫根時都要再檢查一次正負號。</li>
+    <li><b>兩邊同乘一個數，每一項都要乘到</b>（平時考填 1(3)、1(5)，輔導卷填 5）：右邊的常數也要乘；可以把重複出現的式子（如 x−4）看成一個整體。</li>
+    <li><b>求出參數要代回去</b>（平時考計 2，輔導卷填 4、計 2）：題目問「另一根」時，要把求出的 m、k 代回原式解出來；有兩個 m 就兩個都要算。</li>
+    <li><b>先看清楚是不是一元二次</b>（輔導卷選 1、平時考填 2）：兩邊都展開、移項後再判斷 x² 有沒有消掉。</li>
+  </ol>
+</main>
+<footer>答案與錯誤原因由本站重新計算整理；照片上看不清楚的字跡已註明。</footer>
+<script>
+(function(){
+  var btn = document.getElementById('hideBtn'), K = 'winnerHide';
+  function set(on){ document.body.classList.toggle('hide', on); btn.classList.toggle('on', on);
+    btn.textContent = on ? '👀 顯示全部正解和原因' : '🙈 遮住正解和原因（先自己重算）';
+    try{ localStorage.setItem(K, on ? '1' : ''); }catch(e){} }
+  btn.addEventListener('click', function(){ set(!document.body.classList.contains('hide')); });
+  document.addEventListener('click', function(e){ var a = e.target.closest('.ans');
+    if (a && document.body.classList.contains('hide')) a.classList.toggle('peek'); });
+  try{ set(localStorage.getItem(K) === '1'); }catch(e){ set(false); }
+})();
+</script>
+<script src="/points.js?v=20261129a"></script>
+<script>if (window.Points) Points.mount(document.getElementById('ptsHome'), { compact: true });</script>
+<script src="/dict/dict.js?v=20261118a" defer></script>
+</body>
+</html>
