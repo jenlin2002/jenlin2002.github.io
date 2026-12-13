@@ -12,7 +12,7 @@ import importlib, io, json, os, re, sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = '20261213a'
+V = '20261213b'
 
 
 def F(a, b):
@@ -78,6 +78,16 @@ def tools(k):
             '</div>') % k
 
 
+CHK = ('<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button>'
+       '<span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>')
+
+
+def qtext(q_html, opts, ans, work):
+    return '<script type="application/json" class="qtext">%s</script>' % json.dumps(
+        {'q': strip(q_html + ' ' + ' '.join('(%s) %s' % (LET[i], o) for i, o in enumerate(opts or []))),
+         'ans': strip(ans), 'work': [strip(w) for w in work]}, ensure_ascii=False).replace('</', '<\\/')
+
+
 def paper(Q):
     h, sec = [], None
     for q in Q:
@@ -107,6 +117,7 @@ def redo(Q, KEYS):
         h.append('<div class="q blank rq" id="r-%s" data-id="%s"><div class="qh"><span class="no">%s</span><span class="mk"></span></div>' % (q['id'], q['id'], q['no']))
         h.append('<div class="qt">%s</div>%s' % (q['q'], opts_html(q.get('opts'))))
         h.append(tools('r-' + q['id']))
+        h.append(CHK)
         h.append('<div class="ansrow"><span class="lb2">✍️ 最後答案：</span>' + ''.join(
             '<label class="ai-in">%s <input type="text" data-p="%d" autocomplete="off" placeholder="%s"></label>'
             % (lab, i, ph(v)) for i, (lab, v) in enumerate(parts)) + '</div>')
@@ -118,9 +129,7 @@ def redo(Q, KEYS):
                  '<div class="ask-b"><button type="button" data-ai="site">🤖 問本站 AI（免費）</button>'
                  '<button type="button" data-ai="gpt">💬 到 ChatGPT 問</button><button type="button" data-ai="gemini">✨ 到 Gemini 問</button></div>'
                  '<div class="ask-a" hidden></div></div>')
-        h.append('<script type="application/json" class="qtext">%s</script>' % json.dumps(
-            {'q': strip(q['q'] + ' ' + ' '.join('(%s) %s' % (LET[i], o) for i, o in enumerate(q.get('opts') or []))),
-             'ans': strip(q['ans']), 'work': [strip(w) for w in q['work']]}, ensure_ascii=False).replace('</', '<\\/'))
+        h.append(qtext(q['q'], q.get('opts'), q['ans'], q['work']))
         h.append('</div>')
     return '\n'.join(h)
 
@@ -153,6 +162,8 @@ def extra(Q):
         h.append('<div class="qt">%s</div>' % e['q'])
         h.append(tools('x-' + q['id']))
         h.append('<button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div>%s<div class="fa">答：%s</div></div>' % (lines(e['work']), e['ans']))
+        h.append(CHK)
+        h.append(qtext(e['q'], None, e['ans'], e['work']))
         h.append('</div>')
     return '\n'.join(h)
 
@@ -211,7 +222,7 @@ TPL = '''<!DOCTYPE html>
   </section>
 
   <section id="redo" data-tab="redo" hidden>
-    <p class="intro">把做錯的題目再做一次：在<b>手寫區</b>用手指或觸控筆寫算式（或寫在紙上<b>拍照上傳</b>），再把<b>最後答案</b>打在答案格。全部寫完按「📤 送出成績」：對的計分，錯的標出錯在哪裡並給正確算式；接著<b>訂正</b>到全對（全部訂正完補送 1 點）。訂正時可以問 AI。<br>
+    <p class="intro">把做錯的題目再做一次：在<b>手寫區</b>用手指或觸控筆寫算式（或寫在紙上<b>拍照上傳</b>），再把<b>最後答案</b>打在答案格。全部寫完按「📤 送出成績」：對的計分，錯的標出錯在哪裡並給正確算式；接著<b>訂正</b>到全對（全部訂正完補送 1 點）。送出後每題可以按「🤖 請 AI 看我的算式」，讓 AI 批改手寫區（或照片）的算式；訂正時也可以問 AI。<br>
     <span class="legend">答案格：兩個根用逗號隔開，順序不限，分數寫成 6/5、負號寫 -（例如 6/5, -1）。手寫和照片只存在這台裝置。</span></p>
     <div class="all"><button type="button" class="clearall">🗑 清除這一頁的所有手寫和照片</button></div>
     <div id="redoQs">

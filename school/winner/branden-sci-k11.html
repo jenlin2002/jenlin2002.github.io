@@ -6,7 +6,7 @@
 <title>BRANDEN 自然科學（三）第 11 回 試題卷</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="exam.css?v=20261213a">
+<link rel="stylesheet" href="exam.css?v=20261213b">
 </head>
 <body data-page="bs-k11">
 <header>
@@ -267,13 +267,14 @@
   </section>
 
   <section id="redo" data-tab="redo" hidden>
-    <p class="intro">把做錯的題目再做一次：在<b>手寫區</b>用手指或觸控筆寫算式（或寫在紙上<b>拍照上傳</b>），再把<b>最後答案</b>打在答案格。全部寫完按「📤 送出成績」：對的計分，錯的標出錯在哪裡並給正確算式；接著<b>訂正</b>到全對（全部訂正完補送 1 點）。訂正時可以問 AI。<br>
+    <p class="intro">把做錯的題目再做一次：在<b>手寫區</b>用手指或觸控筆寫算式（或寫在紙上<b>拍照上傳</b>），再把<b>最後答案</b>打在答案格。全部寫完按「📤 送出成績」：對的計分，錯的標出錯在哪裡並給正確算式；接著<b>訂正</b>到全對（全部訂正完補送 1 點）。送出後每題可以按「🤖 請 AI 看我的算式」，讓 AI 批改手寫區（或照片）的算式；訂正時也可以問 AI。<br>
     <span class="legend">答案格：兩個根用逗號隔開，順序不限，分數寫成 6/5、負號寫 -（例如 6/5, -1）。手寫和照片只存在這台裝置。</span></p>
     <div class="all"><button type="button" class="clearall">🗑 清除這一頁的所有手寫和照片</button></div>
     <div id="redoQs">
     <div class="q blank rq" id="r-k1" data-id="k1"><div class="qh"><span class="no">基礎 1</span><span class="mk"></span></div>
 <div class="qt">將一個大鐵塊切割成質量比為 3：1 的甲、乙兩個小鐵塊，已知鐵的比熱為 0.113 cal/(g·°C)，則甲、乙兩個小鐵塊比熱的比為多少？</div><ol class="opts"><li><b>(A)</b> 1：3</li><li><b>(B)</b> 3：1</li><li><b>(C)</b> 1：1</li><li><b>(D)</b> 1：9</li></ol>
 <div class="ws" data-k="r-k1"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>比熱是「物質本身的特性」，同一種物質比熱就一樣</div><div>切開後還是鐵，比熱都是 0.113 → 1：1</div><div class="fa">答：(C)</div></div>
@@ -283,6 +284,7 @@
 <div class="q blank rq" id="r-k3" data-id="k3"><div class="qh"><span class="no">基礎 3</span><span class="mk"></span></div>
 <div class="qt">在室溫 25°C 下，將兩組相同的試管內裝水，並各塞上橡皮塞及足夠長度、不同口徑的甲、乙玻璃管（口徑：甲＜乙），最後調整管內液柱高度至相等。若將兩試管同時放入 60°C 的熱水中，則最後甲、乙水柱高低關係為何？</div><ol class="opts"><li><b>(A)</b> 甲＞乙</li><li><b>(B)</b> 甲＜乙</li><li><b>(C)</b> 甲＝乙</li><li><b>(D)</b> 無法判斷</li></ol>
 <div class="ws" data-k="r-k3"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>兩支試管的水一樣多，溫度一樣升到 60°C，膨脹的體積一樣</div><div>同樣的體積，放在<b>細管</b>裡會升得比較高</div><div>甲管較細 → 甲水柱較高</div><div class="fa">答：(A)</div></div>
@@ -292,6 +294,7 @@
 <div class="q blank rq" id="r-k5" data-id="k5"><div class="qh"><span class="no">基礎 5</span><span class="mk"></span></div>
 <div class="qt">一大氣壓下，關於溫度 50°C、10 公克的水，下列敘述何者正確？</div><ol class="opts"><li><b>(A)</b> 最多可以放出 500 卡的熱量</li><li><b>(B)</b> 最多可以吸收 500 卡的熱量</li><li><b>(C)</b> 溫度升高到 70°C 需要吸收 200 卡的熱量</li><li><b>(D)</b> 溫度升高到 110°C 需要吸收 600 卡的熱量</li></ol>
 <div class="ws" data-k="r-k5"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>(C) 10×1×(70−50)＝200 卡 ✔</div><div>(D) 一大氣壓下水到 100°C 就沸騰，液態的水不會變成 110°C</div><div>(A) 降到 0°C 放 500 卡後，結冰還會再放熱，所以不只 500 卡</div><div>(B) 升到 100°C 吸 500 卡後，沸騰還會再吸熱，所以不只 500 卡</div><div class="fa">答：(C)</div></div>
@@ -301,6 +304,7 @@
 <div class="q blank rq" id="r-k9" data-id="k9"><div class="qh"><span class="no">基礎 9</span><span class="mk"></span></div>
 <div class="qt">小立以相同的燒杯盛等量的水，並以相同的熱源同時加熱，甲杯為隔水加熱，乙杯為隔油加熱，丙杯為隔沙加熱。加熱一段時間後，測得外杯的溫度分別為：水溫 100°C、油溫 300°C、沙溫 600°C。若甲、乙、丙三燒杯內的水均呈沸騰狀態，則此三杯水的溫度高低順序為何？</div><ol class="opts"><li><b>(A)</b> 甲＞乙＞丙</li><li><b>(B)</b> 甲＜乙＜丙</li><li><b>(C)</b> 甲＜乙＝丙</li><li><b>(D)</b> 甲＝乙＝丙</li></ol>
 <div class="ws" data-k="r-k9"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>題目說三杯水都在沸騰</div><div>一大氣壓下沸騰的水是 100°C，溫度不會再上升</div><div>甲＝乙＝丙＝100°C</div><div class="fa">答：(D)</div></div>
@@ -310,6 +314,7 @@
 <div class="q blank rq" id="r-k10" data-id="k10"><div class="qh"><span class="no">基礎 10</span><span class="mk"></span></div>
 <div class="qt">酒精溫度計是利用酒精某性質會隨溫度改變，而做規律變化的原理來測量溫度，則此性質為下列何者？</div><ol class="opts"><li><b>(A)</b> 體積</li><li><b>(B)</b> 質量</li><li><b>(C)</b> 比熱</li><li><b>(D)</b> 沸點</li></ol>
 <div class="ws" data-k="r-k10"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>液體溫度計靠「熱脹冷縮」：溫度升高體積變大，液柱上升</div><div class="fa">答：(A)</div></div>
@@ -319,6 +324,7 @@
 <div class="q blank rq" id="r-f3a" data-id="f3a"><div class="qh"><span class="no">填充 3(1)</span><span class="mk"></span></div>
 <div class="qt">小坤將一溫度 200°C、800 公克的鐵塊（比熱為 0.12 cal/(g·°C)），投入 480 公克、20°C 的水中，平衡時水的溫度為 50°C，則：(1) 鐵塊與水達到熱平衡的過程中，鐵塊放熱＿＿＿卡。</div>
 <div class="ws" data-k="r-f3a"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">卡 <input type="text" data-p="0" autocomplete="off" placeholder="只寫數字"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>鐵塊從 200°C 降到 50°C，ΔT＝150°C</div><div>H＝800×0.12×150＝14400 卡</div><div>驗算：水吸收 480×1×(50−20)＝14400 卡 ✔</div><div class="fa">答：14400 卡</div></div>
@@ -328,6 +334,7 @@
 <div class="q blank rq" id="r-a1" data-id="a1"><div class="qh"><span class="no">進階 1</span><span class="mk"></span></div>
 <div class="qt">以相同的穩定熱源分別加熱質量 M₁ 與 M₂ 公克的水，得到溫度變化（T）與加熱時間（t）的關係如右圖所示，則質量 M₁ 與 M₂ 的大小關係為何？<svg class="gr" viewBox="0 0 240 160" width="240" role="img" aria-label="T（°C）—t（分） 圖"><path d="M34 10 V134 H230" fill="none" stroke="#C9D3CB" stroke-width="1.5"/><polyline fill="none" stroke="#E8B94A" stroke-width="2.2" points="34.0,127.8 151.6,28.6"/><text x="154.6" y="24.6" font-size="11" font-weight="700" fill="#E8B94A">M₁</text><polyline fill="none" stroke="#8FB3D9" stroke-width="2.2" points="34.0,127.8 230.0,59.6"/><text x="218.0" y="55.6" font-size="11" font-weight="700" fill="#8FB3D9">M₂</text><text x="230" y="158" font-size="10" fill="#9AA89C" text-anchor="end">t（分）</text><text x="2" y="12" font-size="10" fill="#9AA89C">T（°C）</text></svg></div><ol class="opts"><li><b>(A)</b> M₁＞M₂</li><li><b>(B)</b> M₂＞M₁</li><li><b>(C)</b> M₁＝M₂</li><li><b>(D)</b> 資料不足，無法判斷</li></ol>
 <div class="ws" data-k="r-a1"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>同熱源、同時間吸收的熱一樣</div><div>M₁ 的線比較陡，溫度升得快 → 質量小</div><div>所以 M₂＞M₁</div><div class="fa">答：(B)</div></div>
@@ -337,6 +344,7 @@
 <div class="q blank rq" id="r-a3" data-id="a3"><div class="qh"><span class="no">進階 3</span><span class="mk"></span></div>
 <div class="qt">甲～丁四杯水的質量和初溫都不同，若同樣加熱到 100°C，則哪一杯水吸收的熱量最多？<table class="qtbl"><tr><th></th><th>甲</th><th>乙</th><th>丙</th><th>丁</th></tr><tr><td>質量</td><td>1 kg</td><td>2 kg</td><td>3 kg</td><td>4 kg</td></tr><tr><td>初溫</td><td>10°C</td><td>20°C</td><td>30°C</td><td>50°C</td></tr></table></div><ol class="opts"><li><b>(A)</b> 甲</li><li><b>(B)</b> 乙</li><li><b>(C)</b> 丙</li><li><b>(D)</b> 丁</li></ol>
 <div class="ws" data-k="r-a3"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>H＝m×ΔT（水的比熱 1，用 kg 比較即可）</div><div>甲 1×90＝90、乙 2×80＝160、丙 3×70＝210、丁 4×50＝200</div><div>丙最多</div><div class="fa">答：(C)</div></div>
@@ -346,6 +354,7 @@
 <div class="q blank rq" id="r-a5" data-id="a5"><div class="qh"><span class="no">進階 5</span><span class="mk"></span></div>
 <div class="qt">如萍想喝咖啡，因此他要先將 25°C、400 公克的水煮沸（100°C）。若瓦斯爐每分鐘供熱 10000 卡，則最快幾分鐘後才能沖泡咖啡？</div><ol class="opts"><li><b>(A)</b> 3</li><li><b>(B)</b> 4</li><li><b>(C)</b> 5</li><li><b>(D)</b> 6</li></ol>
 <div class="ws" data-k="r-a5"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>要吸收的熱：400×1×(100−25)＝30000 卡</div><div>30000÷10000＝3 分鐘</div><div class="fa">答：(A)</div></div>
@@ -355,6 +364,7 @@
 <div class="q blank rq" id="r-a6" data-id="a6"><div class="qh"><span class="no">進階 6</span><span class="mk"></span></div>
 <div class="qt">將同質量的水及甘油，供應同樣的熱源，其溫度變化如下表。若將兩者都加熱到 40°C，放在屋外同一地點，則何者降溫較快？<table class="qtbl"><tr><th>加熱時間(min)</th><th>0</th><th>2</th><th>4</th></tr><tr><td>100 公克水(°C)</td><td>20</td><td>22</td><td>24</td></tr><tr><td>100 公克甘油(°C)</td><td>20</td><td>24</td><td>28</td></tr></table></div><ol class="opts"><li><b>(A)</b> 水</li><li><b>(B)</b> 甘油</li><li><b>(C)</b> 兩者一樣快</li><li><b>(D)</b> 只能知道升溫的快慢，無法得知降溫的快慢</li></ol>
 <div class="ws" data-k="r-a6"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>同熱源加熱，甘油升溫比較快 → 甘油的比熱比較小</div><div>比熱小的物質「升溫快、降溫也快」</div><div>所以甘油降溫較快</div><div class="fa">答：(B)</div></div>
@@ -364,6 +374,7 @@
 <div class="q blank rq" id="r-a9" data-id="a9"><div class="qh"><span class="no">進階 9</span><span class="mk"></span></div>
 <div class="qt">小華將 90°C、30 g 的熱水（甲）和 20°C、20 g 的冷水（乙）混合。若無熱量的散失，混合後達到熱平衡時的溫度應為多少°C？</div><ol class="opts"><li><b>(A)</b> 55</li><li><b>(B)</b> 57</li><li><b>(C)</b> 62</li><li><b>(D)</b> 75</li></ol>
 <div class="ws" data-k="r-a9"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
 <div class="ansrow"><span class="lb2">✍️ 最後答案：</span><label class="ai-in">選 <input type="text" data-p="0" autocomplete="off" placeholder="填 A～D"></label></div>
 <div class="res" hidden></div>
 <div class="sol" hidden><div class="lb">正確算式</div><div>設平衡溫度 T：30×(90−T)＝20×(T−20)</div><div>2700−30T＝20T−400 → 3100＝50T → T＝62°C</div><div>快速算法：(30×90＋20×20)÷(30＋20)＝3100÷50＝62</div><div class="fa">答：(C)</div></div>
@@ -387,61 +398,83 @@
 <div class="qt">一杯 200 g 的水，比熱是 1 cal/(g·°C)。倒掉一半剩 100 g，剩下的水比熱是多少 cal/(g·°C)？</div>
 <div class="ws" data-k="x-k1"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>比熱只跟物質種類有關，和質量無關</div><div class="fa">答：1</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "一杯 200 g 的水，比熱是 1 cal/(g·°C)。倒掉一半剩 100 g，剩下的水比熱是多少 cal/(g·°C)？", "ans": "1", "work": ["比熱只跟物質種類有關，和質量無關"]}</script>
 </div>
 <div class="q blank" id="x-k3"><div class="qh"><span class="no">練習 2</span><span class="tag">對應 基礎 3・管徑與液面高度</span></div>
 <div class="qt">兩支相同的玻璃泡裝相同的液體，甲接細管、乙接粗管。一起放進熱水中，哪一支液柱上升得比較多？哪一支比較靈敏？</div>
 <div class="ws" data-k="x-k3"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>膨脹的體積一樣，細管裡升得比較高</div><div>升降越明顯越靈敏</div><div class="fa">答：甲上升較多；甲較靈敏</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "兩支相同的玻璃泡裝相同的液體，甲接細管、乙接粗管。一起放進熱水中，哪一支液柱上升得比較多？哪一支比較靈敏？", "ans": "甲上升較多；甲較靈敏", "work": ["膨脹的體積一樣，細管裡升得比較高", "升降越明顯越靈敏"]}</script>
 </div>
 <div class="q blank" id="x-k5"><div class="qh"><span class="no">練習 3</span><span class="tag">對應 基礎 5・沸點與熱量計算</span></div>
 <div class="qt">一大氣壓下，20 公克、30°C 的水，下列何者正確？ (A) 加熱到 100°C 要吸收 1400 卡　(B) 加熱到 120°C 要吸收 1800 卡　(C) 最多只能吸收 1400 卡</div>
 <div class="ws" data-k="x-k5"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>(A) 20×1×70＝1400 ✔</div><div>(B) 水到 100°C 就沸騰，不會變成 120°C 的水</div><div>(C) 沸騰時還會繼續吸熱</div><div class="fa">答：(A)</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "一大氣壓下，20 公克、30°C 的水，下列何者正確？ (A) 加熱到 100°C 要吸收 1400 卡 (B) 加熱到 120°C 要吸收 1800 卡 (C) 最多只能吸收 1400 卡", "ans": "(A)", "work": ["(A) 20×1×70＝1400 ✔", "(B) 水到 100°C 就沸騰，不會變成 120°C 的水", "(C) 沸騰時還會繼續吸熱"]}</script>
 </div>
 <div class="q blank" id="x-k9"><div class="qh"><span class="no">練習 4</span><span class="tag">對應 基礎 9・沸騰時溫度不變</span></div>
 <div class="qt">用 250°C 的油隔油加熱一杯水，加熱很久之後水一直在沸騰（一大氣壓下）。這杯水的溫度是多少 °C？</div>
 <div class="ws" data-k="x-k9"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>沸騰中的水溫度停在沸點</div><div class="fa">答：100°C</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "用 250°C 的油隔油加熱一杯水，加熱很久之後水一直在沸騰（一大氣壓下）。這杯水的溫度是多少 °C？", "ans": "100°C", "work": ["沸騰中的水溫度停在沸點"]}</script>
 </div>
 <div class="q blank" id="x-k10"><div class="qh"><span class="no">練習 5</span><span class="tag">對應 基礎 10・溫度計原理</span></div>
 <div class="qt">水銀溫度計是利用水銀的哪一種性質隨溫度改變來測量溫度？（體積、質量、比熱、顏色）</div>
 <div class="ws" data-k="x-k10"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>溫度升高 → 水銀體積膨脹 → 液柱上升</div><div class="fa">答：體積</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "水銀溫度計是利用水銀的哪一種性質隨溫度改變來測量溫度？（體積、質量、比熱、顏色）", "ans": "體積", "work": ["溫度升高 → 水銀體積膨脹 → 液柱上升"]}</script>
 </div>
 <div class="q blank" id="x-f3a"><div class="qh"><span class="no">練習 6</span><span class="tag">對應 填充 3(1)・用 H＝m×s×ΔT 算放熱</span></div>
 <div class="qt">300 公克的鐵塊（比熱 0.12 cal/(g·°C)）從 150°C 降溫到 30°C，放出多少卡的熱量？</div>
 <div class="ws" data-k="x-f3a"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>ΔT＝150−30＝120°C</div><div>H＝300×0.12×120＝4320</div><div class="fa">答：4320 卡</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "300 公克的鐵塊（比熱 0.12 cal/(g·°C)）從 150°C 降溫到 30°C，放出多少卡的熱量？", "ans": "4320 卡", "work": ["ΔT＝150−30＝120°C", "H＝300×0.12×120＝4320"]}</script>
 </div>
 <div class="q blank" id="x-a1"><div class="qh"><span class="no">練習 7</span><span class="tag">對應 進階 1・線越陡質量越小</span></div>
 <div class="qt">用相同熱源加熱甲、乙兩杯水 5 分鐘：甲升高 10°C，乙升高 25°C。哪一杯水的質量比較大？</div>
 <div class="ws" data-k="x-a1"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>熱量一樣，升溫少的質量大</div><div class="fa">答：甲</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "用相同熱源加熱甲、乙兩杯水 5 分鐘：甲升高 10°C，乙升高 25°C。哪一杯水的質量比較大？", "ans": "甲", "work": ["熱量一樣，升溫少的質量大"]}</script>
 </div>
 <div class="q blank" id="x-a3"><div class="qh"><span class="no">練習 8</span><span class="tag">對應 進階 3・質量×溫差比大小</span></div>
 <div class="qt">四杯水都加熱到 100°C：A 2 kg、40°C；B 1 kg、20°C；C 3 kg、70°C；D 4 kg、80°C。哪一杯吸收的熱量最多？</div>
 <div class="ws" data-k="x-a3"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>A 2×60＝120、B 1×80＝80、C 3×30＝90、D 4×20＝80</div><div>A 最多</div><div class="fa">答：A</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "四杯水都加熱到 100°C：A 2 kg、40°C；B 1 kg、20°C；C 3 kg、70°C；D 4 kg、80°C。哪一杯吸收的熱量最多？", "ans": "A", "work": ["A 2×60＝120、B 1×80＝80、C 3×30＝90、D 4×20＝80", "A 最多"]}</script>
 </div>
 <div class="q blank" id="x-a5"><div class="qh"><span class="no">練習 9</span><span class="tag">對應 進階 5・溫度變化要相減</span></div>
 <div class="qt">把 20°C、500 公克的水煮到 100°C，瓦斯爐每分鐘供熱 8000 卡（沒有散失），最快要幾分鐘？</div>
 <div class="ws" data-k="x-a5"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>500×1×(100−20)＝40000 卡</div><div>40000÷8000＝5</div><div class="fa">答：5 分鐘</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "把 20°C、500 公克的水煮到 100°C，瓦斯爐每分鐘供熱 8000 卡（沒有散失），最快要幾分鐘？", "ans": "5 分鐘", "work": ["500×1×(100−20)＝40000 卡", "40000÷8000＝5"]}</script>
 </div>
 <div class="q blank" id="x-a6"><div class="qh"><span class="no">練習 10</span><span class="tag">對應 進階 6・比熱小升溫快、降溫也快</span></div>
 <div class="qt">同質量的水和沙，用同熱源加熱 2 分鐘，水升 4°C、沙升 16°C。哪一個比熱大？傍晚放在戶外，哪一個降溫比較快？</div>
 <div class="ws" data-k="x-a6"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>升溫慢的比熱大 → 水</div><div>比熱小的降溫快 → 沙</div><div class="fa">答：水的比熱大；沙降溫快</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "同質量的水和沙，用同熱源加熱 2 分鐘，水升 4°C、沙升 16°C。哪一個比熱大？傍晚放在戶外，哪一個降溫比較快？", "ans": "水的比熱大；沙降溫快", "work": ["升溫慢的比熱大 → 水", "比熱小的降溫快 → 沙"]}</script>
 </div>
 <div class="q blank" id="x-a9"><div class="qh"><span class="no">練習 11</span><span class="tag">對應 進階 9・混合後的平衡溫度</span></div>
 <div class="qt">將 80°C、20 g 的熱水和 20°C、40 g 的冷水混合（沒有熱量散失），平衡溫度是多少°C？</div>
 <div class="ws" data-k="x-a9"><div class="pad"></div><div class="photo"><label class="pbtn">📷 上傳照片<input type="file" accept="image/*"></label><div class="pimgs"></div></div></div>
 <button type="button" class="reveal">👀 看答案</button><div class="sol" hidden><div class="lb">正確算式</div><div>(20×80＋40×20)÷(20＋40)</div><div>＝(1600＋800)÷60＝40</div><div class="fa">答：40°C</div></div>
+<div class="chkbox" hidden><button type="button" class="chkbtn">🤖 請 AI 看我的算式</button><span class="legend">會把上面的手寫區（沒有手寫就用最後一張照片）送給本站 AI 批改。</span><div class="chk-out" hidden></div></div>
+<script type="application/json" class="qtext">{"q": "將 80°C、20 g 的熱水和 20°C、40 g 的冷水混合（沒有熱量散失），平衡溫度是多少°C？", "ans": "40°C", "work": ["(20×80＋40×20)÷(20＋40)", "＝(1600＋800)÷60＝40"]}</script>
 </div>
   </section>
 </main>
 <footer>題目照考卷抄錄；正確算式、分析說明和額外練習是本站整理的。</footer>
-<script src="exam.js?v=20261213a"></script>
+<script src="exam.js?v=20261213b"></script>
 <script src="/points.js?v=20261129a"></script>
 <script>if (window.Points) Points.mount(document.getElementById('ptsHome'), { compact: true });</script>
 </body>
