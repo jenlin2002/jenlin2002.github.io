@@ -37,10 +37,14 @@ def G(lines, xr=(0, 10), yr=(0, 100), xt=(), yt=(), xl='加熱時間', yl='溫�
         s.append('<text x="%d" y="%.1f" font-size="10" fill="#C9D3CB" text-anchor="end">%s</text>' % (L - 4, Y(y) + 3, y))
     if hl is not None:
         s.append('<path d="M%d %.1f H%d" stroke="#9AA89C" stroke-dasharray="3 3"/>' % (L, Y(hl), L + pw))
-    for i, (lab, pts) in enumerate(lines):
+    for i, ln in enumerate(lines):
+        lab, pts = ln[0], ln[1]
         c = COLORS[i % 4]
         s.append('<polyline fill="none" stroke="%s" stroke-width="2.2" points="%s"/>' % (c, ' '.join('%.1f,%.1f' % (X(a), Y(b)) for a, b in pts)))
-        if lab:
+        if lab and len(ln) > 2 and ln[2] == 'start':   # 標籤放在線的起點右邊
+            a, b = pts[0]
+            s.append('<text x="%.1f" y="%.1f" font-size="11" font-weight="700" fill="%s">%s</text>' % (X(a) + 4, Y(b) + (12 if i % 2 else -4), c, lab))
+        elif lab:
             a, b = pts[-1]
             s.append('<text x="%.1f" y="%.1f" font-size="11" font-weight="700" fill="%s">%s</text>' % (min(X(a) + 3, w - 22), Y(b) - 4, c, lab))
     s.append('<text x="%d" y="%d" font-size="10" fill="#9AA89C" text-anchor="end">%s</text>' % (L + pw, h - 2, xl))
