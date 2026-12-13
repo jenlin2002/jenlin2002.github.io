@@ -210,7 +210,7 @@
       .then(function(r){ return r.json().catch(function(){ return { ok: false }; }).then(function(j){ j.status = r.status; return j; }); }, function(){ throw '連不上（在本機測試時不會有 AI）。'; })
       .then(function(j){
         if (j.status === 401) throw '要在 bmlearn 網站登入才能用。';
-        if (j.aiReady === false) throw '家長還沒開啟 Workers AI。';
+        if (j.aiReady === false) throw '網站還沒設定 AI（家長要在 Cloudflare 開 Workers AI 綁定，或加 Gemini 金鑰）。';
         if (!j.ok) throw 'AI 這次沒有回答，等一下再試。';
         return j;
       });
@@ -354,7 +354,10 @@
       });
       p.then(function(){
         cap.add();
-        store({ sig: sig(), items: boxes.map(function(B, i){ return { t: all[i] || '?', box: B, fix: null }; }) }); render();
+        var items = boxes.map(function(B, i){ return { t: all[i] == null ? '?' : String(all[i]).trim(), box: B, fix: null }; });
+        var kept = items.filter(function(it){ return it.t !== ''; });   // AI 認為是塗鴉、雜點的行（回空字串）拿掉
+        store({ sig: sig(), items: kept.length ? kept : items }); render();
+        if (kept.length < items.length) msg('有 ' + (items.length - kept.length) + ' 處看起來不是算式（例如小點、短線），已經略過；如果其實是算式，按「➕ 新增一行」補上。');
       }).catch(function(e){
         msg('辨識不了：' + (typeof e === 'string' ? e : '發生錯誤。') + ' 也可以按「➕ 新增一行」自己打字整理。');
         if (!load()){ store({ sig: sig(), items: boxes.map(function(B){ return { t: '', box: B, fix: null }; }) }); render(); msg('辨識不了：' + (typeof e === 'string' ? e : '發生錯誤。') + ' 下面已經切好每一行，可以按「✏️ 訂正」自己打字。'); }
@@ -574,7 +577,7 @@
             put(dk, String(n + 1));
             out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(j.answer).replace(/\n/g, '<br>') + '<div class="legend">AI 也可能算錯，和上面的正確算式對照著看。</div>';
           })
-          .catch(function(){ out.innerHTML = '本站 AI 現在用不了（要在 bmlearn 網站登入，而且家長要先開啟 Workers AI）。可以改按「💬 到 ChatGPT 問」或「✨ 到 Gemini 問」。'; });
+          .catch(function(){ out.innerHTML = '本站 AI 現在用不了（要在 bmlearn 網站登入，而且網站要先設定好 AI）。可以改按「💬 到 ChatGPT 問」或「✨ 到 Gemini 問」。'; });
       });
     });
     render();
