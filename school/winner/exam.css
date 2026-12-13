@@ -77,6 +77,12 @@ h3.sec{ font-size:16px; color:var(--yellow); margin:26px 0 8px; }
 .all{ text-align:right; margin:4px 0; }
 .zoom{ position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:100; display:flex; align-items:center; justify-content:center; cursor:zoom-out; }
 .zoom img{ max-width:96vw; max-height:96vh; }
+.gr{ display:block; max-width:100%; height:auto; margin:6px 0; background:rgba(0,0,0,.18); border-radius:8px; }
+.grs{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+.grs figure{ font-size:13px; color:#C9D3CB; }
+.qtbl{ border-collapse:collapse; margin:6px 0; font-size:14px; }
+.qtbl th, .qtbl td{ border:1px solid #5B6B60; padding:3px 9px; text-align:center; }
+.qtbl th{ background:rgba(255,255,255,.07); color:var(--green); }
 /* 重新練習：答案格、批改、成績、問 AI */
 .ansrow{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:10px; font-size:14px; }
 .lb2{ font-weight:900; color:var(--yellow); }

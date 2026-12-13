@@ -140,14 +140,22 @@
   }
   function canon(s, letter){
     s = String(s || '').normalize('NFKC').replace(/[−－–—]/g, '-').replace(/／/g, '/').trim();
+    if (letter === 'T'){ return s.replace(/[\s,，、。．.]/g, ''); }
     if (letter){ var m = /[A-D]/i.exec(s.replace(/[()（）]/g, '')); return m ? m[0].toUpperCase() : (s ? '?' : ''); }
-    s = s.replace(/[a-z]\s*=/gi, ' ').replace(/重根|或|和|及|\bor\b|\band\b|答/gi, ',').replace(/[()（）]/g, '');
+    s = s.replace(/[a-z]\s*=/gi, ' ').replace(/重根|或|和|及|\bor\b|\band\b|答/gi, ',').replace(/[()（）]/g, '')
+         .replace(/大卡|卡|公克|克|分鐘|°C|℃|°|倍|度/g, '');
     var out = [], bad = false;
     s.split(/[,，、;；\s]+/).forEach(function(t){ if (!t) return; var v = num(t); if (v == null) bad = true; else if (out.indexOf(v) < 0) out.push(v); });
     if (bad) return '?';
     return out.sort().join(',');
   }
-  function isLetter(v){ return /^[A-D]$/.test(v); }
+  // 正解的種類：選項字母、文字（T:甲|甲杯，可以有好幾個寫法）、數字
+  function isLetter(v){ return /^[A-D]$/.test(v) ? true : (/^T:/.test(v) ? 'T' : false); }
+  function same(val, v){
+    var L = isLetter(v);
+    if (L === 'T') return v.slice(2).split('|').some(function(a){ return canon(val, 'T') === canon(a, 'T'); });
+    return canon(val, L) === canon(v, L);
+  }
 
   function redoInit(KEY){
     var who = get('quizStudentName') || '';
@@ -169,12 +177,12 @@
 
     function grade(q){
       var id = q.dataset.id, k = KEY[id];
-      return inputs(q).map(function(inp, i){ var v = k.parts[i], L = isLetter(v); return canon(inp.value, L) === canon(v, L); });
+      return inputs(q).map(function(inp, i){ return same(inp.value, k.parts[i]); });
     }
     function trapMsg(id, i, val){
       var k = KEY[id], v = k.parts[i], L = isLetter(v), c = canon(val, L);
-      if (c === '?') return '看不懂這個答案的寫法：兩個根用逗號隔開，分數寫成 6/5，負號寫 -。';
-      for (var j = 0; j < k.traps.length; j++){ var t = k.traps[j]; if (t[0] === i && canon(t[1], L) === c) return t[2]; }
+      if (c === '?') return L ? '請填 A、B、C、D 其中一個。' : '看不懂這個答案的寫法：只寫數字，兩個答案用逗號隔開，分數寫成 6/5，負號寫 -。';
+      for (var j = 0; j < k.traps.length; j++){ var t = k.traps[j]; if (t[0] === i && same(val, L === 'T' ? 'T:' + t[1] : t[1])) return t[2]; }
       return '答案不對。對照下面的正確算式，一步一步找出是哪一步和你寫的不一樣。';
     }
     function render(){

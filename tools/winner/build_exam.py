@@ -20,6 +20,40 @@ def F(a, b):
     return '<span class="fr"><span>%s</span><span>%s</span></span>' % (a, b)
 
 
+COLORS = ['#E8B94A', '#8FB3D9', '#E0796A', '#7FB69A']
+
+
+def G(lines, xr=(0, 10), yr=(0, 100), xt=(), yt=(), xl='加熱時間', yl='溫度', hl=None, w=240, h=160):
+    """簡單的折線圖（溫度—時間圖等）。lines＝[(標籤, [(x,y),…]), …]；xt／yt＝刻度；hl＝虛線水平線的 y。"""
+    L, B, R, T = 34, 26, 10, 10
+    pw, ph = w - L - R, h - B - T
+    X = lambda x: L + (x - xr[0]) / (xr[1] - xr[0]) * pw
+    Y = lambda y: T + ph - (y - yr[0]) / (yr[1] - yr[0]) * ph
+    s = ['<svg class="gr" viewBox="0 0 %d %d" width="%d" role="img" aria-label="%s—%s 圖">' % (w, h, w, yl, xl)]
+    s.append('<path d="M%d %d V%d H%d" fill="none" stroke="#C9D3CB" stroke-width="1.5"/>' % (L, T, T + ph, L + pw))
+    for x in xt:
+        s.append('<text x="%.1f" y="%d" font-size="10" fill="#C9D3CB" text-anchor="middle">%s</text>' % (X(x), T + ph + 12, x))
+    for y in yt:
+        s.append('<text x="%d" y="%.1f" font-size="10" fill="#C9D3CB" text-anchor="end">%s</text>' % (L - 4, Y(y) + 3, y))
+    if hl is not None:
+        s.append('<path d="M%d %.1f H%d" stroke="#9AA89C" stroke-dasharray="3 3"/>' % (L, Y(hl), L + pw))
+    for i, (lab, pts) in enumerate(lines):
+        c = COLORS[i % 4]
+        s.append('<polyline fill="none" stroke="%s" stroke-width="2.2" points="%s"/>' % (c, ' '.join('%.1f,%.1f' % (X(a), Y(b)) for a, b in pts)))
+        if lab:
+            a, b = pts[-1]
+            s.append('<text x="%.1f" y="%.1f" font-size="11" font-weight="700" fill="%s">%s</text>' % (min(X(a) + 3, w - 22), Y(b) - 4, c, lab))
+    s.append('<text x="%d" y="%d" font-size="10" fill="#9AA89C" text-anchor="end">%s</text>' % (L + pw, h - 2, xl))
+    s.append('<text x="2" y="%d" font-size="10" fill="#9AA89C">%s</text>' % (T + 2, yl))
+    s.append('</svg>')
+    return ''.join(s)
+
+
+def TBL(rows):
+    """小表格：rows[0] 是標題列。"""
+    return '<table class="qtbl">' + ''.join('<tr>' + ''.join(('<th>%s</th>' if i == 0 else '<td>%s</td>') % c for c in r) + '</tr>' for i, r in enumerate(rows)) + '</table>'
+
+
 LET = 'ABCD'
 
 
@@ -71,7 +105,7 @@ def redo(Q, KEYS):
         h.append(tools('r-' + q['id']))
         h.append('<div class="ansrow"><span class="lb2">✍️ 最後答案：</span>' + ''.join(
             '<label class="ai-in">%s <input type="text" data-p="%d" autocomplete="off" placeholder="%s"></label>'
-            % (lab, i, '填 A～D' if len(v) == 1 and v.isalpha() else '例如 6/5, -1') for i, (lab, v) in enumerate(parts)) + '</div>')
+            % (lab, i, ph(v)) for i, (lab, v) in enumerate(parts)) + '</div>')
         h.append('<div class="res" hidden></div>')
         h.append('<div class="sol" hidden><div class="lb">正確算式</div>%s<div class="fa">答：%s</div></div>' % (lines(q['work']), q['ans']))
         h.append('<div class="ask" hidden><div class="lb">🤖 還是不懂？問 AI</div>'
@@ -87,10 +121,20 @@ def redo(Q, KEYS):
     return '\n'.join(h)
 
 
+def ph(v):
+    if len(v) == 1 and v in LET:
+        return '填 A～D'
+    if v.startswith('T:'):
+        return '打文字'
+    return '只寫數字' if ',' not in v else '例如 6/5, -1'
+
+
 def strip(s):
     """題目轉成純文字（給 AI）：直式分數改成 a/b。"""
     s = re.sub(r'<span class="fr"><span>(.*?)</span><span>(.*?)</span></span>', lambda m: '(%s)/(%s)' % (m.group(1), m.group(2)) if len(m.group(1)) > 2 or len(m.group(2)) > 2 else '%s/%s' % (m.group(1), m.group(2)), s)
-    s = re.sub(r'<br\s*/?>|</div>', ' ', s)
+    s = re.sub(r'<svg.*?</svg>', '（附圖）', s, flags=re.S)
+    s = re.sub(r'</t[dh]>', ' ', s)
+    s = re.sub(r'<br\s*/?>|</div>|</tr>', ' ', s)
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', s)).strip()
 
 
