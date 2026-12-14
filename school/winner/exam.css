@@ -101,6 +101,22 @@ h3.sec{ font-size:16px; color:var(--yellow); margin:26px 0 8px; }
 .ofrow .otxt{ flex:1 1 180px; min-width:0; font:inherit; font-size:15px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:#FBF8EF; color:#1E2A24; }
 .ofmsg{ color:var(--yellow); font-size:13px; }
 .pad.full .ocr{ max-height:34vh; overflow:auto; width:100%; max-width:1400px; margin:8px auto 0; flex:0 0 auto; }
+/* 📝 打字版 */
+.pad .bar .typedbtn{ border-color:var(--green); background:rgba(127,182,154,.18); font-weight:700; }
+.pad .bar .typedbtn[hidden]{ display:none; }
+.typed{ display:none; }
+.pad.typedview .typed{ display:block; flex:1; min-width:0; aspect-ratio:1000/640; max-height:78vh; overflow:auto; border-radius:10px; padding:16px 20px;
+  background-color:#FBF8EF; background-image:linear-gradient(#E4DDCB 1px, transparent 1px); background-size:100% 44px; background-position:0 14px; color:#1E2A24; }
+.pad.typedview .pad-scroll, .pad.typedview .vbar,
+.pad.typedview .bar [data-t], .pad.typedview .bar [data-a="undo"], .pad.typedview .bar [data-a="clear"], .pad.typedview .bar [data-a="longer"]{ display:none; }
+.typed-h{ font-size:13px; color:#5A6B60; margin-bottom:4px; }
+.typed .ocr-stale{ color:#B5651D; }
+.typed-list{ margin:0; padding-left:2.2em; font-family:"Cambria Math","STIX Two Math","Times New Roman",serif; font-size:24px; line-height:44px; }
+.typed-list li::marker{ color:#2F6FA8; font-weight:700; font-family:inherit; }
+.typed-list .empty{ color:#9AA89C; font-size:15px; font-family:sans-serif; }
+.pad.full.typedview .typed{ aspect-ratio:auto; max-height:none; height:100%; }
+@media (max-width:600px){ .typed-list{ font-size:19px; line-height:38px; } .pad.typedview .typed{ background-size:100% 38px; aspect-ratio:auto; min-height:220px; } }
+@media print{ .pad.typedview .typed{ max-height:none; overflow:visible; aspect-ratio:auto; } }
 /* 全螢幕 */
 .pad.full{ position:fixed; inset:0; z-index:1000; background:#0B1A14; padding:10px; display:flex; flex-direction:column; }
 .pad.full .pad-area{ flex:1; min-height:0; width:100%; max-width:1400px; margin:0 auto; }

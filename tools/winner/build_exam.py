@@ -12,7 +12,7 @@ import importlib, io, json, os, re, sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = '20261213c'
+V = '20261214a'
 
 
 def F(a, b):

@@ -100,7 +100,7 @@
     var wk = el.closest('.ws').dataset.k, k = K('Pad', wk), hk = K('PadH', wk), H = Math.min(HMAX, Math.max(H0, +get(hk) || H0));
     el.innerHTML = '<div class="bar"><button type="button" data-t="pen" class="on">✏️ 黑筆</button><button type="button" data-t="red">🖍 紅筆</button>' +
       '<button type="button" data-t="eraser">🧽 橡皮擦</button><button type="button" data-a="undo">↩ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
-      '<button type="button" data-a="longer">➕ 加長</button><button type="button" data-a="ocr" class="ocrbtn">🔎 辨識整理</button>' +
+      '<button type="button" data-a="longer">➕ 加長</button><button type="button" data-a="ocr" class="ocrbtn">🔎 辨識整理</button><button type="button" data-a="typed" class="typedbtn" hidden>📝 顯示打字版</button>' +
       '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕</button></div>' +
       '<div class="pad-area"><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
       '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div></div>' +
@@ -198,6 +198,7 @@
         requestAnimationFrame(function(){ sc.scrollTop = top + sc.clientHeight * 0.6; upd(); });
       }
       else if (b.dataset.a === 'ocr') O.run(b);
+      else if (b.dataset.a === 'typed') O.typed();
     });
     O = el._ocr = ocrKit(el, c, function(){ return H; }, k, K('Lines', wk));
     el._clear = function(){ ctx.clearRect(0, 0, W, H); setH(H0); hist = []; put(k, null); O.reset(); };
@@ -265,6 +266,9 @@
   function ocrKit(el, c, getH, padKey, LK){
     var box = document.createElement('div'); box.className = 'ocr'; box.hidden = true;
     el.querySelector('.pad-area').after(box);
+    var tv = document.createElement('div'); tv.className = 'typed'; el.querySelector('.pad-area').prepend(tv);   // 📝 打字版
+    var tb = el.querySelector('.typedbtn');
+    function setTyped(on){ el.classList.toggle('typedview', on); tb.textContent = on ? '✍️ 回到手寫' : '📝 顯示打字版'; }
     function sig(){ var v = get(padKey) || ''; return v.length + ':' + getH() + ':' + v.slice(-40); }
     function load(){ try{ return JSON.parse(get(LK) || 'null'); }catch(e){ return null; } }
     function store(S){ put(LK, S ? JSON.stringify(S) : null); }
@@ -275,7 +279,8 @@
     }
     function render(){
       var S = load();
-      if (!S || !S.items){ box.hidden = true; box.innerHTML = ''; return; }
+      if (!S || !S.items || !S.items.length){ box.hidden = true; box.innerHTML = ''; tb.hidden = true; setTyped(false); return; }
+      tb.hidden = false;
       box.hidden = false;
       var stale = S.sig !== sig();
       box.innerHTML = '<div class="ocr-h">🔎 辨識結果：一行一行檢查，<b>認錯的按「✏️ 訂正」</b>重寫那一行。</div>' +
@@ -287,6 +292,9 @@
         }).join('') + '</ol>' +
         '<div class="ocr-foot"><button type="button" class="oadd">➕ 新增一行</button>' +
         '<span class="legend">每一行都對了以後，送出成績後按「🤖 請 AI 看我的算式」，AI 會照這 ' + S.items.length + ' 行文字批改，比直接看圖準。</span></div>';
+      tv.innerHTML = '<div class="typed-h">📝 打字版（照「🔎 辨識整理」確認過的結果）</div>' +
+        (stale ? '<div class="ocr-stale">⚠️ 手寫區在辨識之後改過了，打字版可能是舊的。</div>' : '') +
+        '<ol class="typed-list">' + S.items.map(function(it){ return '<li>' + (it.t ? esc(it.t) : '<span class="empty">（還沒有文字）</span>') + '</li>'; }).join('') + '</ol>';
       box.querySelectorAll('canvas.thumb').forEach(function(t){
         var B = t.dataset.box.split(',').map(Number), bw = B[3] - B[2], bh = B[1] - B[0];
         t.width = bw; t.height = bh;
@@ -364,7 +372,7 @@
       }).then(function(){ btn.disabled = false; });
     }
     render();
-    return { run: run, check: function(){ if (load()) render(); }, reset: function(){ store(null); render(); },
+    return { typed: function(){ setTyped(!el.classList.contains('typedview')); }, run: run, check: function(){ if (load()) render(); }, reset: function(){ store(null); render(); },
              lines: function(){ var S = load(); if (!S || S.sig !== sig()) return null; var t = S.items.map(function(it){ return it.t; }); return t.every(Boolean) && t.join('').indexOf('?') < 0 ? t : null; } };
   }
 
