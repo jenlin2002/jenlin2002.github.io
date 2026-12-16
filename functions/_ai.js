@@ -57,7 +57,13 @@ async function gemini(env, m, sys, text, image, jsonOut) {
 }
 
 // 依序試各模型，accept(回答文字) 回傳非 null 就用它。回 { value, model } 或 { tried }。
-export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false, accept }) {
+// timeoutMs：單一模型等太久就放棄、換下一個（2026-12-16 加，辨識手寫時遇到慢的模型不要一直等）
+function withTimeout(p, ms) {
+  if (!ms) return p;
+  let t;
+  return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout ' + ms + 'ms')), ms); })]).finally(() => clearTimeout(t));
+}
+export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false, accept, timeoutMs = 0 }) {
   const tried = [];
   const ok = accept || ((s) => (String(s || '').trim() ? String(s).trim() : null));
   if (env.AI) {
@@ -65,8 +71,8 @@ export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false
                        : (env.AI_MODEL ? [env.AI_MODEL].concat(TEXT_MODELS) : TEXT_MODELS);
     for (const m of list) {
       try {
-        const res = image ? await cfVision(env, m, sys, text, image, maxT)
-                          : await env.AI.run(m, { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: maxT, temperature: 0.2 });
+        const res = await withTimeout(image ? cfVision(env, m, sys, text, image, maxT)
+                          : env.AI.run(m, { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: maxT, temperature: 0.2 }), timeoutMs);
         const v = ok(pick(res));
         if (v != null) return { value: v, model: m };
         tried.push(m + ': unparsable');
@@ -77,7 +83,7 @@ export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false
     const gl = env.GEMINI_MODEL ? [env.GEMINI_MODEL].concat(GEMINI_MODELS) : GEMINI_MODELS;
     for (const m of gl) {
       try {
-        const v = ok(await gemini(env, m, sys, text, image, jsonOut));
+        const v = ok(await withTimeout(gemini(env, m, sys, text, image, jsonOut), timeoutMs));
         if (v != null) return { value: v, model: 'Gemini ' + m };
         tried.push(m + ': unparsable');
       } catch (e) {
