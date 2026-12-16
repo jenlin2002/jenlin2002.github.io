@@ -372,6 +372,8 @@
   // 捲動時按鈕跟著選取的字移動（選取還在就重新放）
   addEventListener('scroll', function () { if (chipEl) { hideChip(); chipSoon(); } }, { passive: true });
 
+  // 跨裝置同步（單字紀錄、單字小森林，2026-12-16）：全站頁面都有 dict.js，由這裡載入 /sync/sync.js
+  if (!window.KVSync && !document.querySelector('script[src*="/sync/sync.js"]')) { var ks = document.createElement('script'); ks.src = '/sync/sync.js?v=20261216a'; ks.defer = true; (document.head || document.documentElement).appendChild(ks); }
   window.Dict = { open: open, lookup: lookup, prefix: prefix, searchZh: searchZh, shortZh: shortZh, posOf: posOf, linesHtml: linesHtml, extLinks: extLinks,
     say: say, wordupHtml: wordupHtml, history: history, record: record, flush: flush, blocked: blocked, who: who, esc: esc, needCards: needCards, needPoints: needPoints, tokenOf: tokenOf, cardOf: cardOf, V: V };
 })();

@@ -77,6 +77,7 @@
   <div id="detail"></div>
 </div>
 <script src="/points.js?v=20261122a"></script>
+<script src="/sync/sync.js?v=20261216a"></script>
 <script>
 (function () {
   // 單字以 WORD UP 為主（2026-12-16 孩子和家長談好）：試做先放 WORD UP A-I；之後只要在 UNITS 加一行（wu＝status.json 的單元代號）
@@ -113,9 +114,10 @@
 
   var person = '', words = {}, game = null, sel = '';
   // 本站測驗的答題紀錄（國中2000字測驗寫的）：小寫單字 → 'm' 答對、'w' 答錯
-  function mine() { return readJ('vocabWords:' + person, {}); }
+  var remote = null;   // 家長看孩子時，從雲端讀來的資料（只能看）
+  function mine() { return remote ? (remote.vocabWords || {}) : readJ('vocabWords:' + person, {}); }
   function fkey() { return 'forest:' + person; }
-  function forest() { var f = readJ(fkey(), {}); f.played = f.played || {}; f.chicks = f.chicks || []; return f; }
+  function forest() { var f = remote ? JSON.parse(JSON.stringify(remote.forest || {})) : readJ(fkey(), {}); f.played = f.played || {}; f.chicks = f.chicks || []; return f; }
   function saveForest(f) { set(fkey(), JSON.stringify(f)); }
 
   // 從單字卡頁讀出這個單元的字（英文、中文、照片）
@@ -185,7 +187,7 @@
         '<div>已答對 <b>' + s.ok.length + '</b> / ' + s.total + ' 個字' + (s.pct >= 1 ? '，這棵樹開花了 🎉' : '，還差 ' + (s.total - s.ok.length) + ' 個字開花') + '。</div>' +
         '<div class="acts">' +
           '<a class="btn b-bug" href="' + u.quiz + '">🐛 抓蟲' + (s.bad.length ? '（重考 ' + s.bad.length + ' 個紅字）' : '／去測驗') + '</a>' +
-          '<button class="btn b-play" id="play"' + (s.games ? '' : ' disabled') + '>🧩 玩單字拼圖' + (s.games ? '（可玩 ' + s.games + ' 次）' : '') + '</button>' +
+          '<button class="btn b-play" id="play"' + (s.games && !remote ? '' : ' disabled') + '>🧩 玩單字拼圖' + (s.games ? '（可玩 ' + s.games + ' 次）' : '') + '</button>' +
           '<a class="btn b-card" href="' + u.page + '">📖 看單字卡</a></div>' +
         (need ? '<div class="hint">' + need + '</div>' : '') +
         (s.wuKnown.length ? '<div class="hint">🃏 WORD UP 已熟記、還沒在本站測驗過的有 ' + s.wuKnown.length + ' 個字：做一次測驗答對，就會變成養分。</div>' : '') +
@@ -258,12 +260,23 @@
     var v = ($('#spell').value || '').trim().toLowerCase();
     if (v !== game.pic.en.toLowerCase()) { $('#spellMsg').innerHTML = '再試試看！提示：' + esc(game.pic.zh) + '，開頭是 <b>' + esc(game.pic.en.charAt(0)) + '</b>，' + game.pic.en.length + ' 個字母'; return; }
     var f = forest(); f.played[game.u.id] = (f.played[game.u.id] || 0) + 1;
-    f.chicks.push({ w: game.pic.en, u: game.u.id, d: new Date().toISOString().slice(0, 10) }); saveForest(f);
+    f.chicks.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), w: game.pic.en, u: game.u.id, d: new Date().toISOString().slice(0, 10) }); saveForest(f);
     var u = game.u; game = null;
     $('#game').innerHTML = '<div class="q win" style="margin-top:14px"><div class="big">🐣</div><b>孵出一隻小雞！</b>（牠叫 ' + esc(f.chicks[f.chicks.length - 1].w) + '）<div class="chicks" style="margin-top:8px">' + f.chicks.map(function () { return '🐥'; }).join('') + '</div></div>';
+    if (window.KVSync && person === who()) KVSync.sync(true);
     draw(); setTimeout(function () { detail(u); }, 2500);
   }
 
+  // 家長（管理者憑證）看孩子的雲端紀錄：Code.gs kvsync 只回傳、不寫入
+  function readKid(kid, me) {
+    if (!window.Points || !Points.call || !Points.tokenOf) return Promise.resolve('other');
+    var tok = Points.tokenOf(me); if (!tok) return Promise.resolve('other');
+    return Points.call({ action: 'kvsync', name: kid, token: tok }).then(function (d) {
+      if (d && d.ok && d.data) { remote = d.data; return 'kid'; }
+      if (d && d.error === 'unknown-action') return 'old';
+      return 'other';
+    }, function () { return 'other'; });
+  }
   // ---------- 開頁 ----------
   function start() {
     var me = who();
@@ -276,9 +289,19 @@
       ? '要看誰的森林：' + kids.map(function (k) { return '<button class="btn ' + (k === person ? 'b-play' : 'b-card') + '" style="padding:5px 12px;font-size:14px" data-kid="' + k + '">' + (k === me ? '我自己（' + k + '，測試用）' : k) + '</button>'; }).join(' ') + '　（看的是這台裝置上的紀錄）'
       : '👤 ' + esc(person) + ' 的森林';
     document.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { set('forestView', b.dataset.kid); start(); }; });
-    $('#note').innerHTML = '<div class="msg" style="font-size:13.5px">試做版：養分來自<b>這台裝置</b>上做過的 WORD UP 複習、國中2000字測驗（和單字卡上的紅字／灰字同一份紀錄；WORD UP 熟悉度是 11/18 讀的）；小雞也先存在這台裝置。孩子覺得好玩，再改成手機、平板、電腦同步，並開放更多單元。</div>';
+    $('#note').innerHTML = '<div class="msg" style="font-size:13.5px"><span id="syncMsg">☁️ 同步中…</span>　養分來自 WORD UP 複習、國中2000字測驗（和單字卡上的紅字／灰字同一份紀錄；WORD UP 熟悉度是 11/18 讀的）。</div>';
     sel = sel || UNITS[0].id;
-    loadWU().then(function (d) { wuReady = d; draw(); detail(UNITS[0]); });
+    // 先和雲端同步（手機、平板、電腦看到同一片森林），最多等 6 秒
+    remote = null;
+    var wait = function (pr) { return Promise.race([pr, new Promise(function (r) { setTimeout(function () { r('slow'); }, 6000); })]); };
+    var synced = (window.KVSync && person === me) ? wait(KVSync.sync(true)) : wait(readKid(person, me));
+    Promise.all([loadWU(), synced]).then(function (r) {
+      wuReady = r[0];
+      var m = $('#syncMsg');
+      if (m) m.innerHTML = r[1] === true ? '☁️ 已和手機、平板、電腦同步。' : r[1] === 'kid' ? '☁️ 看的是 ' + esc(person) + ' 存在雲端的紀錄（家長只能看）。' : r[1] === 'other' ? '👀 讀不到雲端紀錄，先看這台裝置上的紀錄。'
+        : (r[1] === 'old' || (window.KVSync && KVSync.oldBackend())) ? '⚠️ 同步功能的後端還沒更新（家長要重新部署 Apps Script），現在只看這台裝置的紀錄。' : '⚠️ 這次沒同步到雲端（沒登入或網路不穩），先看這台裝置的紀錄。';
+      draw(); detail(UNITS.filter(function (x) { return x.id === sel; })[0] || UNITS[0]);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
