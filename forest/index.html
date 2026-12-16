@@ -269,9 +269,11 @@
     var me = who();
     var kids = ['BRANDEN', 'MELISSA'];
     if (!me) { $('#note').innerHTML = '<div class="msg">請先登入（右下角「點數」或首頁），才能看到自己的森林。</div>'; return; }
-    person = (me === 'PARENT' || me === 'TEST') ? (get('forestView') || kids[0]) : me;
-    $('#who').innerHTML = (me === 'PARENT' || me === 'TEST')
-      ? '家長看：' + kids.map(function (k) { return '<button class="btn ' + (k === person ? 'b-play' : 'b-card') + '" style="padding:5px 12px;font-size:14px" data-kid="' + k + '">' + k + '</button>'; }).join(' ') + '　（家長看的是這台裝置上的紀錄）'
+    var adult = me === 'PARENT' || me === 'TEST';
+    if (adult) kids = [me].concat(kids);   // 家長／TEST 也能看自己的森林（自己做測驗來試玩）
+    person = adult ? (kids.indexOf(get('forestView')) >= 0 ? get('forestView') : me) : me;
+    $('#who').innerHTML = adult
+      ? '要看誰的森林：' + kids.map(function (k) { return '<button class="btn ' + (k === person ? 'b-play' : 'b-card') + '" style="padding:5px 12px;font-size:14px" data-kid="' + k + '">' + (k === me ? '我自己（' + k + '，測試用）' : k) + '</button>'; }).join(' ') + '　（看的是這台裝置上的紀錄）'
       : '👤 ' + esc(person) + ' 的森林';
     document.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { set('forestView', b.dataset.kid); start(); }; });
     $('#note').innerHTML = '<div class="msg" style="font-size:13.5px">試做版：養分來自<b>這台裝置</b>上做過的 WORD UP 複習、國中2000字測驗（和單字卡上的紅字／灰字同一份紀錄；WORD UP 熟悉度是 11/18 讀的）；小雞也先存在這台裝置。孩子覺得好玩，再改成手機、平板、電腦同步，並開放更多單元。</div>';
