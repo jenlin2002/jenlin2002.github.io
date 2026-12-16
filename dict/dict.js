@@ -136,7 +136,7 @@
       if (nb && nb.dataset.fkStage === 'pick' && el.closest('#quizCard')) return true;
       // 圖解單字（topic.html）：測驗分頁還沒送出
       var go = document.getElementById('go');
-      if (go && visible(go) && /送出(成績|訂正)/.test(go.textContent) && inQuiz(el)) return true;
+      if (go && visible(go) && /^(✅ 確認交卷|送出訂正|送出成績)$/.test(go.textContent.trim()) && inQuiz(el)) return true;   // 2026-12-16 起交卷前是「✅ 確認交卷」；舊頁面是「送出成績」；「📤 送出成績」（已對答案）可以查
       // 國家地理閱讀、我的字卡小測驗（fixkit.js）：還沒送出的那一份
       var kits = (window.FixKit && FixKit.kits) || [];
       for (var j = 0; j < kits.length; j++) if (kits[j].status === 'open' && kits[j].box && kits[j].box.contains(el)) return true;

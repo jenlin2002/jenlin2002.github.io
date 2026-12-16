@@ -505,14 +505,18 @@
         q.querySelector('.ask').hidden = !everWrong;
       });
       var T = total();
-      if (S.phase === 'first'){ msg.innerHTML = '共 ' + qs.length + ' 題、' + T + ' 格。全部寫完再送出。'; btn.textContent = '📤 送出成績'; btn.hidden = false; rbtn.hidden = true; }
+      // 2026-12-16（使用者要求全站和單字配對一樣）：「✅ 確認交卷」只批改（不記點）→ 訂正到全對 →「📤 送出成績」才記點（第一次的分數）＋有訂正補 1 點
+      if (S.phase === 'first'){ msg.innerHTML = '共 ' + qs.length + ' 題、' + T + ' 格。全部寫完再交卷。'; btn.textContent = '✅ 確認交卷'; btn.hidden = false; rbtn.hidden = true; }
       else {
         var f = S.first, pct = Math.round(f.right / f.total * 100);
         var base = '第一次成績：答對 <b>' + f.right + ' / ' + f.total + '</b> 格，<b class="big">' + pct + ' 分</b>';
         if (S.phase === 'fix'){
           var left = qs.filter(function(q){ return !S.ok[q.dataset.id].every(Boolean); }).length;
-          msg.innerHTML = base + '<br><span class="r">還有 ' + left + ' 題要訂正</span>：看紅色的提示和正確算式，在答案格重新寫，再按「送出訂正」。全部訂正完補送 1 點。';
+          msg.innerHTML = base + '<br><span class="r">還有 ' + left + ' 題要訂正</span>：看紅色的提示和正確算式，在答案格重新寫，再按「送出訂正」。全部訂正完按「📤 送出成績」才記點數（再補送 1 點）。';
           btn.textContent = '📤 送出訂正'; btn.hidden = false; rbtn.hidden = true;
+        } else if (S.phase === 'ready'){
+          msg.innerHTML = base + '<br><span class="g">' + (f.right < f.total ? '🎉 全部訂正完成！' : '🎉 全部答對！') + '</span>按「📤 送出成績」才會記點數' + (f.right < f.total ? '（再補送 1 點）' : '') + '；送出前不要離開這一頁。';
+          btn.textContent = '📤 送出成績'; btn.hidden = false; rbtn.hidden = true;
         } else {
           msg.innerHTML = base + (f.right < f.total ? '<br><span class="g">🎉 全部訂正完成！補送 1 點。</span>' : '<br><span class="g">🎉 全部答對！</span>');
           btn.hidden = true; rbtn.hidden = false;
@@ -520,6 +524,14 @@
       }
     }
     btn.addEventListener('click', function(){
+      if (S.phase === 'ready'){   // 送出成績：第一次的分數記點；有訂正再補送 1 點
+        var F = S.first;
+        if (window.Points && who) Points.earn({ name: who, label: window.EXAM_LABEL, mode: '贏家重新練習', correct: F.right, total: F.total, wrong: (F.wrong || []).join('、') });
+        if (F.right < F.total && window.Points && who) setTimeout(function(){ Points.earn({ name: who, label: window.EXAM_LABEL, mode: '訂正完成', correct: 1, total: 1, kind: 'fix-bonus' }); }, 2500);
+        S.phase = 'done'; save(); render();
+        document.getElementById('score').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       var todo = qs.filter(function(q){ return S.phase === 'first' || !S.ok[q.dataset.id].every(Boolean); });
       var empty = todo.filter(function(q){ return inputs(q).some(function(x, i){ return !x.disabled && !x.value.trim(); }); });
       if (empty.length){ alert('還有答案格沒寫：' + empty.map(function(q){ return q.querySelector('.no').textContent; }).join('、')); empty[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -535,12 +547,10 @@
       var allDone = qs.every(function(q){ return S.ok[q.dataset.id].every(Boolean); });
       if (S.phase === 'first'){
         var T = total(), R = qs.reduce(function(a, q){ return a + S.ok[q.dataset.id].filter(Boolean).length; }, 0);
-        S.first = { right: R, total: T, at: Date.now() };
-        if (window.Points && who) Points.earn({ name: who, label: window.EXAM_LABEL, mode: '贏家重新練習', correct: R, total: T, wrong: wrongList.join('、') });
-        S.phase = allDone ? 'done' : 'fix';
+        S.first = { right: R, total: T, at: Date.now(), wrong: wrongList };
+        S.phase = allDone ? 'ready' : 'fix';
       } else if (allDone){
-        S.phase = 'done';
-        if (window.Points && who) Points.earn({ name: who, label: window.EXAM_LABEL, mode: '訂正完成', correct: 1, total: 1, kind: 'fix-bonus' });
+        S.phase = 'ready';
       }
       save(); render();
       document.getElementById('score').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -551,7 +561,7 @@
       qs.forEach(function(q){ inputs(q).forEach(function(x){ x.value = ''; x.classList.remove('good', 'wrong'); }); });
       render();
     });
-    window.addEventListener('beforeunload', function(e){ if (S.phase === 'fix'){ e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('beforeunload', function(e){ if (S.phase === 'fix' || S.phase === 'ready'){ e.preventDefault(); e.returnValue = ''; } });
 
     /* 問 AI */
     qs.forEach(function(q){
