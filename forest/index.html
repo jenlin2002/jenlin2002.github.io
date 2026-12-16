@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>單字小森林｜成長學習館</title>
+<link rel="icon" href="/app/icon-192.png">
+<style>
+  :root{ --bg:#F3F7EC; --card:#fffdf6; --ink:#1b3a2f; --soft:#6b6350; --line:#dfe6cf; --leaf:#3f8f52; --gold:#e8b94a; --bad:#c0392b; --sky1:#d9efff; --sky2:#f4fbff; --soil:#a8794a; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  .wrap{ max-width:960px; margin:0 auto; padding:16px 16px 100px; }
+  .crumb{ font-size:14px; display:flex; gap:14px; flex-wrap:wrap; } .crumb a{ color:var(--soft); text-decoration:none; }
+  h1{ margin:6px 0 4px; font-size:28px; }
+  .sub{ font-size:14px; color:var(--soft); }
+  .stats{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+  .stat{ background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:6px 14px; font-weight:800; }
+  .stat small{ font-weight:600; color:var(--soft); margin-left:4px; }
+  .msg{ padding:12px 14px; border-radius:14px; background:#fff4dc; border:1.5px solid #e7c98a; color:#6b4a12; margin:12px 0; }
+  /* 森林 */
+  .land{ position:relative; border-radius:22px; overflow:hidden; border:2px solid var(--line); background:linear-gradient(var(--sky1),var(--sky2) 140px,#bfe3a3 140px,#8fca6f); padding:18px 14px 26px; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; min-height:320px; }
+  .gh{ grid-column:1/-1; font-weight:900; font-size:17px; color:#1f4d2c; background:rgba(255,255,255,.7); border-radius:999px; padding:4px 14px; justify-self:start; }
+  .sun{ position:absolute; right:22px; top:14px; font-size:40px; }
+  .tree{ position:relative; background:rgba(255,253,246,.88); border:2px solid #cfe0bd; border-radius:18px; padding:10px 12px 12px; text-align:center; cursor:pointer; transition:transform .15s; }
+  .tree:hover{ transform:translateY(-3px); }
+  .tree.sel{ border-color:var(--gold); box-shadow:0 0 0 3px var(--gold); }
+  .tree .pic{ position:relative; height:120px; display:flex; align-items:flex-end; justify-content:center; }
+  .tree .pic .t{ font-size:var(--sz,60px); line-height:1; filter:drop-shadow(0 4px 3px rgba(0,0,0,.15)); }
+  .tree .pic .soil{ position:absolute; bottom:-4px; left:20%; right:20%; height:12px; border-radius:50%; background:var(--soil); opacity:.55; }
+  .bug{ position:absolute; font-size:20px; animation:wig 1.2s infinite ease-in-out; }
+  @keyframes wig{ 50%{ transform:translateY(-4px) rotate(8deg); } }
+  .tree .nm{ font-weight:800; margin-top:8px; } .tree .en{ font-size:12.5px; color:var(--soft); }
+  .bar{ height:9px; background:#e8eedd; border-radius:999px; overflow:hidden; margin:7px 0 3px; } .bar i{ display:block; height:100%; background:var(--leaf); }
+  .tree .st{ font-size:12.5px; color:var(--soft); }
+  .tree.soon{ opacity:.55; cursor:default; } .tree.soon:hover{ transform:none; }
+  /* 詳細 */
+  .panel{ background:var(--card); border:1.5px solid var(--line); border-radius:18px; padding:14px 16px; margin:16px 0; }
+  .panel h2{ margin:0 0 6px; font-size:21px; }
+  .acts{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .btn{ border:0; border-radius:14px; padding:10px 16px; font:800 15px inherit; font-family:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+  .b-bug{ background:#f8dedb; color:var(--bad); } .b-play{ background:var(--leaf); color:#fff; } .b-card{ background:#e8f0fb; color:#1f3b5c; }
+  .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+  .words{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .w{ border-radius:999px; padding:3px 10px; font-size:14px; border:1.5px solid var(--line); background:#fff; }
+  .w.m{ background:#e3f2e8; border-color:#9ccfab; color:#1f6b3a; } .w.x{ background:#f8dedb; border-color:#e3a99f; color:var(--bad); font-weight:700; }
+  .legend{ font-size:12.5px; color:var(--soft); margin-top:6px; }
+  /* 拼圖 */
+  .pz{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+  @media(max-width:720px){ .pz{ grid-template-columns:1fr; } }
+  .board{ display:grid; grid-template-columns:repeat(3,1fr); gap:3px; aspect-ratio:4/3; background:#cfe0bd; border-radius:14px; padding:3px; }
+  .cell{ position:relative; border-radius:8px; background:#eef3e4; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:22px; color:#a9b99a; }
+  .cell .pc{ position:absolute; inset:0; background-repeat:no-repeat; background-size:300% 300%; }
+  .cell.pick{ outline:3px solid var(--gold); outline-offset:-3px; z-index:1; }
+  .cell.ok{ cursor:default; }
+  .done .cell{ border-radius:0; } .done{ gap:0; padding:0; }
+  .q{ background:#f7faf1; border:1.5px solid var(--line); border-radius:14px; padding:12px; }
+  .q .zh{ font-size:24px; font-weight:900; margin:4px 0 10px; }
+  .opts{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .opt{ border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:10px; font:700 18px Georgia,serif; cursor:pointer; color:var(--ink); }
+  .opt.bad{ border-color:var(--bad); background:#f8dedb; animation:shake .3s; } .opt.good{ border-color:var(--leaf); background:#e3f2e8; }
+  @keyframes shake{ 25%{ transform:translateX(-4px);} 75%{ transform:translateX(4px);} }
+  .hint{ font-size:13.5px; color:var(--soft); margin-top:8px; }
+  .win{ text-align:center; padding:10px; } .win .big{ font-size:56px; } .win input{ font-size:20px; padding:8px 12px; border:2px solid var(--line); border-radius:12px; width:min(260px,100%); text-align:center; }
+  .chicks{ font-size:26px; letter-spacing:2px; }
+  .say{ border:0; background:var(--gold); border-radius:999px; width:34px; height:34px; cursor:pointer; font-size:16px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="/">🏠 成長學習館</a><a href="/vocab/">🔤 單字學習總目錄</a><a href="/cards/">📇 我的字卡</a></div>
+  <h1>🌳 單字小森林 <small style="font-size:14px;color:#b5761a">試做版</small></h1>
+  <div class="sub">單字以 <b>WORD UP</b> 為主、國中2000字為輔：先背，再來這裡做那個單元的測驗。每個單元是一棵樹：<b>本站測驗答對 1 個字＝1 滴養分 💧</b>，答對越多樹長越大，全部答對會開花。答錯的字會變成樹上的小蟲 🐛，按「抓蟲」重考就能抓掉。這個單元每學會 10 個字，可以玩一次單字拼圖，拼完得到一隻小雞 🐣。</div>
+  <div id="who" class="sub" style="margin-top:6px"></div>
+  <div class="stats" id="stats"></div>
+  <div id="note"></div>
+  <div class="land" id="land"><div class="sun">☀️</div></div>
+  <div id="detail"></div>
+</div>
+<script src="/points.js?v=20261122a"></script>
+<script>
+(function () {
+  // 單字以 WORD UP 為主（2026-12-16 孩子和家長談好）：試做先放 WORD UP A-I；之後只要在 UNITS 加一行（wu＝status.json 的單元代號）
+  var UNITS = [
+    { g: 'wu', id: 'wordup-u01', name: 'WORD UP A-I', en: '全民英檢初級單字', page: '/english-quiz/vocab/wordup/u01.html', quiz: '/english-quiz/vocab/wordup/u01-quiz.html' },
+    { g: 'wu', id: 'soon-wu2', name: 'WORD UP A-II', en: '全民英檢初級單字', soon: true },
+    { g: 'wu', id: 'soon-wu3', name: 'WORD UP B-I', en: '全民英檢初級單字', soon: true },
+    // 其他單字（輔助）：國中2000字
+    { g: 'w2000', id: 'w2000-u01', name: '2000字 Unit 1 人物', en: 'People', page: '/english-quiz/vocab/w2000/u01.html', quiz: '/english-quiz/vocab/w2000/u01-quiz.html' },
+    { g: 'w2000', id: 'soon-w2', name: '2000字 Unit 2 個性', en: 'Personal characteristics', soon: true }
+  ];
+  var GROUPS = { wu: '🌳 WORD UP 森林（主要背誦）', w2000: '🌼 國中2000字 小花園（輔助）' };
+  var WU_BAD = { '不太熟': 1, '很模糊': 1, '沒印象': 1 };
+  var wuData = null;
+  function loadWU() {
+    if (!wuData) wuData = fetch('/english-quiz/vocab/wordup/status.json').then(function (r) { return r.json(); }).catch(function () { return null; });
+    return wuData;
+  }
+  function wuOf(en) { var d = wuReady, u = d && d.users && d.users[person]; return u && u.words && u.words[en] ? u.words[en][0] : ''; }
+  var wuReady = null;
+  var PER_GAME = 10;   // 每學會 10 個字可以玩一次拼圖
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function readJ(k, d) { try { return JSON.parse(get(k) || '') || d; } catch (e) { return d; } }
+  function who() {
+    try { if (window.Points && Points.who) { var n = Points.who(); if (n) return n; } } catch (e) {}
+    var n2 = String(get('quizStudentName') || '').trim();
+    return (!n2 || /^訪客/.test(n2)) ? '' : n2.toUpperCase();
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function say(w) { try { if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} }
+
+  var person = '', words = {}, game = null, sel = '';
+  // 本站測驗的答題紀錄（國中2000字測驗寫的）：小寫單字 → 'm' 答對、'w' 答錯
+  function mine() { return readJ('vocabWords:' + person, {}); }
+  function fkey() { return 'forest:' + person; }
+  function forest() { var f = readJ(fkey(), {}); f.played = f.played || {}; f.chicks = f.chicks || []; return f; }
+  function saveForest(f) { set(fkey(), JSON.stringify(f)); }
+
+  // 從單字卡頁讀出這個單元的字（英文、中文、照片）
+  function loadWords(u) {
+    if (words[u.id]) return Promise.resolve(words[u.id]);
+    return fetch(u.page).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html'), base = new URL(u.page, location.href);
+      var list = Array.prototype.map.call(doc.querySelectorAll('.vc-card'), function (c) {
+        var img = c.querySelector('img.vc-photo'), en = (c.querySelector('.vc-word') || {}).textContent || '';
+        return { en: en.trim(), zh: ((c.querySelector('.vc-zh') || {}).textContent || '').trim(), img: img ? new URL(img.getAttribute('src'), base).href : '' };
+      }).filter(function (w) { return w.en; });
+      words[u.id] = list; return list;
+    });
+  }
+  function stateOf(u, list) {
+    var m = mine(), ok = [], bad = [], wuKnown = [];
+    list.forEach(function (w) {
+      var s = m[w.en.toLowerCase()], f = wuOf(w.en);
+      if (s === 'm') ok.push(w);
+      else if (s === 'w' || WU_BAD[f]) bad.push(w);   // 本站答錯，或還沒在本站考過但 WORD UP 不熟
+      else if (f === '熟記') wuKnown.push(w);          // WORD UP 熟記：本站測驗答對才變養分
+    });
+    var f = forest(), played = f.played[u.id] || 0, earned = Math.floor(ok.length / PER_GAME) + (ok.length === list.length && list.length % PER_GAME ? 1 : 0);
+    return { ok: ok, bad: bad, wuKnown: wuKnown, total: list.length, pct: list.length ? ok.length / list.length : 0, games: Math.max(0, earned - played), played: played };
+  }
+  function stage(s) {
+    if (s.pct >= 1) return { t: '🌸', sz: 96, nm: '開花了！' };
+    if (s.pct >= .6) return { t: '🌳', sz: 90, nm: '大樹' };
+    if (s.pct >= .3) return { t: '🌿', sz: 74, nm: '小樹' };
+    if (s.pct > 0) return { t: '🌱', sz: 58, nm: '發芽' };
+    return { t: '🌰', sz: 40, nm: '種子' };
+  }
+
+  function draw() {
+    var land = $('#land'); land.innerHTML = '<div class="sun">☀️</div>';
+    var total = 0, chicks = forest().chicks.length, gamesAll = 0;
+    var jobs = UNITS.map(function (u) {
+      if (GROUPS[u.g] && (land.lastChild.dataset || {}).g !== u.g && !land.querySelector('[data-gh="' + u.g + '"]')) {
+        var h = document.createElement('div'); h.className = 'gh'; h.dataset.gh = u.g; h.textContent = GROUPS[u.g]; land.appendChild(h);
+      }
+      var el = document.createElement('div'); el.dataset.g = u.g; el.className = 'tree' + (u.soon ? ' soon' : '') + (sel === u.id ? ' sel' : '');
+      land.appendChild(el);
+      if (u.soon) { el.innerHTML = '<div class="pic"><span class="t" style="--sz:40px">🌰</span><span class="soil"></span></div><div class="nm">' + esc(u.name) + '</div><div class="en">' + esc(u.en) + '</div><div class="st">（試做版還沒開放）</div>'; return Promise.resolve(); }
+      el.innerHTML = '<div class="pic"><span class="t">⏳</span></div><div class="nm">' + esc(u.name) + '</div>';
+      return loadWords(u).then(function (list) {
+        var s = stateOf(u, list), g = stage(s); total += s.ok.length; gamesAll += s.games;
+        var bugs = s.bad.slice(0, 6).map(function (w, i) { return '<span class="bug" style="left:' + (18 + (i * 13) % 64) + '%;top:' + (10 + (i * 23) % 55) + '%;animation-delay:' + (i * .2) + 's">🐛</span>'; }).join('');
+        el.innerHTML = '<div class="pic"><span class="t" style="--sz:' + g.sz + 'px">' + g.t + '</span><span class="soil"></span>' + bugs + '</div>' +
+          '<div class="nm">' + esc(u.name) + '</div><div class="en">' + esc(u.en) + '</div>' +
+          '<div class="bar"><i style="width:' + Math.round(s.pct * 100) + '%"></i></div>' +
+          '<div class="st">' + g.nm + '・💧 ' + s.ok.length + ' / ' + s.total + (s.bad.length ? '・🐛 ' + s.bad.length : '') + (s.games ? '・🧩 可玩 ' + s.games : '') + '</div>';
+        el.onclick = function () { sel = u.id; game = null; draw(); detail(u); };
+      }, function () { el.innerHTML += '<div class="st">讀不到單字表</div>'; });
+    });
+    Promise.all(jobs).then(function () {
+      $('#stats').innerHTML = '<span class="stat">💧 ' + total + '<small>滴養分（答對的字）</small></span>' +
+        '<span class="stat">🐣 ' + chicks + '<small>隻小雞</small></span>' + (gamesAll ? '<span class="stat">🧩 ' + gamesAll + '<small>關拼圖可以玩</small></span>' : '');
+    });
+  }
+
+  function detail(u) {
+    var box = $('#detail');
+    loadWords(u).then(function (list) {
+      var s = stateOf(u, list), g = stage(s), m = mine();
+      var need = s.games ? '' : (s.ok.length < s.total ? '再學會 ' + (PER_GAME - s.ok.length % PER_GAME > s.total - s.ok.length ? s.total - s.ok.length : PER_GAME - s.ok.length % PER_GAME) + ' 個字可以玩拼圖' : '拼圖都玩過了');
+      box.innerHTML = '<div class="panel"><h2>' + g.t + ' ' + esc(u.name) + ' <small style="font-size:14px;color:#6b6350">' + esc(u.en) + '</small></h2>' +
+        '<div>已答對 <b>' + s.ok.length + '</b> / ' + s.total + ' 個字' + (s.pct >= 1 ? '，這棵樹開花了 🎉' : '，還差 ' + (s.total - s.ok.length) + ' 個字開花') + '。</div>' +
+        '<div class="acts">' +
+          '<a class="btn b-bug" href="' + u.quiz + '">🐛 抓蟲' + (s.bad.length ? '（重考 ' + s.bad.length + ' 個紅字）' : '／去測驗') + '</a>' +
+          '<button class="btn b-play" id="play"' + (s.games ? '' : ' disabled') + '>🧩 玩單字拼圖' + (s.games ? '（可玩 ' + s.games + ' 次）' : '') + '</button>' +
+          '<a class="btn b-card" href="' + u.page + '">📖 看單字卡</a></div>' +
+        (need ? '<div class="hint">' + need + '</div>' : '') +
+        (s.wuKnown.length ? '<div class="hint">🃏 WORD UP 已熟記、還沒在本站測驗過的有 ' + s.wuKnown.length + ' 個字：做一次測驗答對，就會變成養分。</div>' : '') +
+        '<div class="words">' + list.map(function (w) {
+          var st = m[w.en.toLowerCase()], f = wuOf(w.en), bug = st === 'w' || (st !== 'm' && WU_BAD[f]);
+          return '<span class="w ' + (st === 'm' ? 'm' : bug ? 'x' : '') + '" title="' + esc(f ? 'WORD UP：' + f : '') + '">' + (bug ? '🐛 ' : st !== 'm' && f === '熟記' ? '🃏 ' : '') + esc(w.en) + ' ' + esc(w.zh) + '</span>';
+        }).join('') + '</div>' +
+        '<div class="legend">綠色＝本站測驗答對（養分）　紅色 🐛＝本站答錯或 WORD UP 還不熟　🃏＝WORD UP 熟記、還沒在本站考過　白色＝還沒背。抓蟲：測驗只會出還沒答對的字。</div>' +
+        '<div id="game"></div></div>';
+      var pb = $('#play'); if (pb) pb.onclick = function () { startGame(u, list, s); };
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // ---------- 單字拼圖：答對一題得到一塊拼圖，9 塊到齊後點兩塊交換位置，拼回原圖 ----------
+  function startGame(u, list, s) {
+    var pool = s.ok.filter(function (w) { return w.img; });
+    if (!pool.length) return;
+    var pic = shuffle(pool)[0], asks = shuffle(s.ok);
+    while (asks.length < 9) asks = asks.concat(shuffle(s.ok));
+    game = { u: u, list: list, pic: pic, asks: asks.slice(0, 9), got: [], slots: [null, null, null, null, null, null, null, null, null], pick: -1, step: 0, miss: 0 };
+    drawGame();
+  }
+  function pieceStyle(n) { var x = n % 3, y = Math.floor(n / 3); return 'background-image:url(' + game.pic.img + ');background-position:' + (x * 50) + '% ' + (y * 50) + '%'; }
+  function solved() { return game.slots.every(function (p, i) { return p === i; }); }
+  function drawGame() {
+    var g = $('#game'); if (!g || !game) return;
+    var full = game.got.length === 9, ok = full && solved();
+    var board = '<div class="board' + (ok ? ' done' : '') + '" id="board">' + game.slots.map(function (p, i) {
+      return '<div class="cell' + (game.pick === i ? ' pick' : '') + (ok ? ' ok' : '') + '" data-i="' + i + '">' + (p == null ? '❔' : '<div class="pc" style="' + pieceStyle(p) + '"></div>') + '</div>';
+    }).join('') + '</div>';
+    var right;
+    if (!full) {
+      var w = game.asks[game.step], opts = shuffle([w].concat(shuffle(game.list.filter(function (x) { return x.en !== w.en; })).slice(0, 3)));
+      right = '<div class="q"><div>第 ' + (game.step + 1) + ' / 9 塊：這是哪個英文字？</div><div class="zh">' + esc(w.zh) + '</div>' +
+        '<div class="opts">' + opts.map(function (o) { return '<button class="opt" data-en="' + esc(o.en) + '">' + esc(o.en) + '</button>'; }).join('') + '</div>' +
+        '<div class="hint">答對就得到一塊拼圖，會隨機放進格子裡。</div></div>';
+    } else if (!ok) {
+      right = '<div class="q"><div class="zh" style="font-size:20px">🧩 9 塊都拿到了！</div><div>點一塊、再點另一塊，兩塊就會交換位置。把圖拼回來吧！</div></div>';
+    } else {
+      right = '<div class="q win"><div class="big">🎉</div><div><b>拼好了！</b>這張照片是哪個英文字？<button class="say" id="sayPic" title="發音">🔊</button></div>' +
+        '<div style="margin:10px 0"><input id="spell" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="拼出這個字"></div>' +
+        '<button class="btn b-play" id="spellGo">孵出小雞 🐣</button><div class="hint" id="spellMsg">提示：' + esc(game.pic.zh) + '，' + game.pic.en.length + ' 個字母</div></div>';
+    }
+    g.innerHTML = '<div class="pz" style="margin-top:14px">' + board + right + '</div>';
+    g.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { answer(b); }; });
+    g.querySelectorAll('.cell').forEach(function (c) { c.onclick = function () { swap(+c.dataset.i); }; });
+    var sp = $('#sayPic'); if (sp) sp.onclick = function () { say(game.pic.en); };
+    var go = $('#spellGo'); if (go) go.onclick = finish;
+    var inp = $('#spell'); if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') finish(); };
+  }
+  function answer(b) {
+    var w = game.asks[game.step];
+    if (b.dataset.en !== w.en) { b.classList.add('bad'); game.miss++; return; }
+    b.classList.add('good'); say(w.en);
+    var empty = game.slots.map(function (p, i) { return p == null ? i : -1; }).filter(function (i) { return i >= 0; });
+    game.slots[empty[Math.floor(Math.random() * empty.length)]] = game.got.length;
+    game.got.push(game.got.length);
+    game.step++;
+    if (game.got.length === 9 && solved()) { game.slots = shuffle(game.slots); if (solved()) { var t = game.slots[0]; game.slots[0] = game.slots[1]; game.slots[1] = t; } }
+    setTimeout(drawGame, 350);
+  }
+  function swap(i) {
+    if (game.got.length < 9 || solved()) return;
+    if (game.pick < 0) { game.pick = i; }
+    else { var j = game.pick, t = game.slots[i]; game.slots[i] = game.slots[j]; game.slots[j] = t; game.pick = -1; }
+    drawGame();
+  }
+  function finish() {
+    var v = ($('#spell').value || '').trim().toLowerCase();
+    if (v !== game.pic.en.toLowerCase()) { $('#spellMsg').innerHTML = '再試試看！提示：' + esc(game.pic.zh) + '，開頭是 <b>' + esc(game.pic.en.charAt(0)) + '</b>，' + game.pic.en.length + ' 個字母'; return; }
+    var f = forest(); f.played[game.u.id] = (f.played[game.u.id] || 0) + 1;
+    f.chicks.push({ w: game.pic.en, u: game.u.id, d: new Date().toISOString().slice(0, 10) }); saveForest(f);
+    var u = game.u; game = null;
+    $('#game').innerHTML = '<div class="q win" style="margin-top:14px"><div class="big">🐣</div><b>孵出一隻小雞！</b>（牠叫 ' + esc(f.chicks[f.chicks.length - 1].w) + '）<div class="chicks" style="margin-top:8px">' + f.chicks.map(function () { return '🐥'; }).join('') + '</div></div>';
+    draw(); setTimeout(function () { detail(u); }, 2500);
+  }
+
+  // ---------- 開頁 ----------
+  function start() {
+    var me = who();
+    var kids = ['BRANDEN', 'MELISSA'];
+    if (!me) { $('#note').innerHTML = '<div class="msg">請先登入（右下角「點數」或首頁），才能看到自己的森林。</div>'; return; }
+    person = (me === 'PARENT' || me === 'TEST') ? (get('forestView') || kids[0]) : me;
+    $('#who').innerHTML = (me === 'PARENT' || me === 'TEST')
+      ? '家長看：' + kids.map(function (k) { return '<button class="btn ' + (k === person ? 'b-play' : 'b-card') + '" style="padding:5px 12px;font-size:14px" data-kid="' + k + '">' + k + '</button>'; }).join(' ') + '　（家長看的是這台裝置上的紀錄）'
+      : '👤 ' + esc(person) + ' 的森林';
+    document.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { set('forestView', b.dataset.kid); start(); }; });
+    $('#note').innerHTML = '<div class="msg" style="font-size:13.5px">試做版：養分來自<b>這台裝置</b>上做過的 WORD UP 複習、國中2000字測驗（和單字卡上的紅字／灰字同一份紀錄；WORD UP 熟悉度是 11/18 讀的）；小雞也先存在這台裝置。孩子覺得好玩，再改成手機、平板、電腦同步，並開放更多單元。</div>';
+    sel = sel || UNITS[0].id;
+    loadWU().then(function (d) { wuReady = d; draw(); detail(UNITS[0]); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</body>
+</html>
