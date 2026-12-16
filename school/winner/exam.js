@@ -185,7 +185,7 @@
     function up(){ if (!down) return; down = false; save(); }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     function blank(){ var d = ctx.getImageData(0, 0, W, H).data; for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
-    function save(){ if (!put(k, blank() ? null : c.toDataURL('image/png'))) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); if (O) O.check(); }
+    function save(){ if (!put(k, blank() ? null : c.toDataURL('image/png'))) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); if (O){ O.check(); O.idle(); } }
     var O = null;
     el.querySelector('.bar').addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return;
@@ -237,8 +237,9 @@
     return bands.map(function(B){ return [Math.max(0, B.t - 8), Math.min(h, B.b + 9), Math.max(0, B.l - 8), Math.min(w, B.r + 9)]; });
   }
   function stackImage(c, boxes, from){   // 把幾行疊成一張圖，每行左邊寫紅色編號（給 AI 對照）
-    var LW = 70, maxW = 900, gap = 26, parts = boxes.map(function(B){
-      var bw = B[3] - B[2], bh = B[1] - B[0], s = Math.min(1, maxW / bw); return { B: B, w: Math.round(bw * s), h: Math.round(bh * s) };
+    // 2026-12-16 加快：每行縮到最高 80px、最寬 760px，JPEG 0.75（圖小，上傳和 AI 看圖都比較快）
+    var LW = 60, maxW = 760, maxH = 80, gap = 20, parts = boxes.map(function(B){
+      var bw = B[3] - B[2], bh = B[1] - B[0], s = Math.min(1, maxW / bw, maxH / bh); return { B: B, w: Math.round(bw * s), h: Math.round(bh * s) };
     });
     var cw = LW + Math.max.apply(null, parts.map(function(p){ return p.w; })) + 20, chh = gap;
     parts.forEach(function(p){ chh += Math.max(p.h, 40) + gap; });
@@ -247,12 +248,18 @@
     var y = gap;
     parts.forEach(function(p, i){
       var hh = Math.max(p.h, 40);
-      x.fillStyle = '#D0021B'; x.font = 'bold 30px sans-serif'; x.textBaseline = 'middle'; x.fillText((from + i + 1) + '.', 8, y + hh / 2);
+      x.fillStyle = '#D0021B'; x.font = 'bold 26px sans-serif'; x.textBaseline = 'middle'; x.fillText((from + i + 1) + '.', 8, y + hh / 2);
       x.drawImage(c, p.B[2], p.B[0], p.B[3] - p.B[2], p.B[1] - p.B[0], LW, y + (hh - p.h) / 2, p.w, p.h);
       x.strokeStyle = '#ddd'; x.beginPath(); x.moveTo(0, y + hh + gap / 2); x.lineTo(cw, y + hh + gap / 2); x.stroke();
       y += hh + gap;
     });
-    return o.toDataURL('image/jpeg', 0.85);
+    return o.toDataURL('image/jpeg', 0.75);
+  }
+  function lineFP(c, B){   // 一行手寫的指紋（墨水位置取樣）：同一行沒改過就不用再辨識
+    var w = B[3] - B[2], h = B[1] - B[0]; if (w <= 0 || h <= 0) return '';
+    var d = c.getContext('2d').getImageData(B[2], B[0], w, h).data, a = 5381, n = 0;
+    for (var y = 0; y < h; y += 3) for (var x = 0; x < w; x += 3) if (d[(y * w + x) * 4 + 3] > 20){ a = ((a * 33) ^ (x * 131 + y)) >>> 0; n++; }
+    return w + 'x' + h + ':' + n + ':' + a.toString(36);
   }
   function miniPad(cv){   // 訂正用的小手寫區（只有黑筆）
     var x = cv.getContext('2d'), down = false, last = null;
@@ -346,22 +353,49 @@
       else if (e.target.closest('.odel')){ if (!confirm('刪掉第 ' + (+li.dataset.i + 1) + ' 行？')) return; S = load(); S.items.splice(+li.dataset.i, 1); store(S.items.length ? S : null); render(); }
       else if (e.target.closest('.oadd')){ S = load(); S.items.push({ t: '', box: null, fix: null }); store(S); render(); openFix(box.querySelector('li[data-i="' + (S.items.length - 1) + '"]')); }
     });
+    // 2026-12-16 加快（使用者買了手寫筆，嫌辨識慢）：
+    //   ① 每行記指紋，辨識過、沒改過的行直接用上次的結果（winnerLines:…:cache），按「🔎 辨識整理」時只送新寫或改過的行；
+    //   ② 寫完停 2 秒就先在背景辨識新的行（auto），按按鈕時多半已經好了；③ 每 4 行一組、最多 3 組同時送（原本 8 行一組、一組一組等）。
+    var CK = LK + ':cache', autoT = 0, busy = null, aiOff = false;
+    function cache(){ try{ return JSON.parse(get(CK) || '{}') || {}; }catch(e){ return {}; } }
+    function putCache(m){ var ks = Object.keys(m); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(function(k2){ delete m[k2]; }); put(CK, JSON.stringify(m)); }
+    function recognize(boxes, fps){   // 只送快取裡沒有的行；回傳每行文字
+      var C = cache(), todo = [];
+      boxes.forEach(function(B, i){ if (C[fps[i]] == null) todo.push(i); });
+      if (!todo.length) return Promise.resolve({ texts: fps.map(function(f){ return C[f]; }), sent: 0 });
+      var groups = []; for (var i = 0; i < todo.length; i += 4) groups.push(todo.slice(i, i + 4));
+      var next = 0;
+      function worker(){
+        if (next >= groups.length) return Promise.resolve();
+        var g = groups[next++];
+        return aiPost({ mode: 'ocr', n: g.length, image: stackImage(c, g.map(function(i){ return boxes[i]; }), 0) }).then(function(j){
+          var C2 = cache(); g.forEach(function(i, k2){ var t = (j.lines || [])[k2]; C2[fps[i]] = t == null ? '?' : String(t).trim(); }); putCache(C2);
+        }).then(worker);
+      }
+      var ws = []; for (var w = 0; w < Math.min(3, groups.length); w++) ws.push(worker());
+      return Promise.all(ws).then(function(){ var C3 = cache(); return { texts: fps.map(function(f){ return C3[f] == null ? '?' : C3[f]; }), sent: todo.length }; });
+    }
+    function auto(){   // 背景辨識（不顯示錯誤、不改畫面），每台裝置每天最多 200 次
+      if (aiOff || busy || document.hidden) return;
+      var r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      var boxes = inkBands(c); if (!boxes.length) return;
+      var fps = boxes.map(function(B){ return lineFP(c, B); }), C = cache();
+      if (fps.every(function(f){ return C[f] != null; })) return;
+      var capA = dayCount('OcrAuto', 200); if (capA.over) return;
+      busy = recognize(boxes, fps).then(function(res){ if (res.sent) capA.add(); }, function(e){ if (/還沒設定 AI|登入|連不上/.test(String(e))) aiOff = true; }).then(function(){ busy = null; });
+    }
     function run(btn){
       var boxes = inkBands(c);
       if (!boxes.length){ msg('手寫區還沒有寫字。'); return; }
       var old = load();
       if (old && old.items.some(function(it){ return it.fix || !it.box; }) && !confirm('重新辨識會把你訂正過的行換掉，確定嗎？')) return;
-      var groups = [], cap = dayCount('Ocr', 60);
+      var cap = dayCount('Ocr', 60);
       if (cap.over){ msg('今天這台裝置辨識的次數用完了（60 次），明天再試。'); return; }
-      for (var i = 0; i < boxes.length; i += 8) groups.push(boxes.slice(i, i + 8));
-      btn.disabled = true; msg('🔎 切出 ' + boxes.length + ' 行，AI 辨識中…（大約 10～20 秒）');
-      var all = [], p = Promise.resolve();
-      groups.forEach(function(g, gi){
-        p = p.then(function(){ return aiPost({ mode: 'ocr', n: g.length, image: stackImage(c, g, gi * 8) }); })
-             .then(function(j){ all = all.concat((j.lines || []).slice(0, g.length)); while (all.length < (gi + 1) * 8 && all.length < boxes.length) all.push('?'); });
-      });
-      p.then(function(){
-        cap.add();
+      var fps = boxes.map(function(B){ return lineFP(c, B); }), C = cache(), need = fps.filter(function(f){ return C[f] == null; }).length;
+      btn.disabled = true; msg(need ? '🔎 切出 ' + boxes.length + ' 行，' + (need < boxes.length ? '其中 ' + need + ' 行是新的，' : '') + 'AI 辨識中…' : '🔎 整理中…');
+      Promise.resolve(busy).then(function(){ return recognize(boxes, fps); }).then(function(res){
+        if (res.sent) cap.add();
+        var all = res.texts;
         var items = boxes.map(function(B, i){ return { t: all[i] == null ? '?' : String(all[i]).trim(), box: B, fix: null }; });
         var kept = items.filter(function(it){ return it.t !== ''; });   // AI 認為是塗鴉、雜點的行（回空字串）拿掉
         store({ sig: sig(), items: kept.length ? kept : items }); render();
@@ -372,7 +406,7 @@
       }).then(function(){ btn.disabled = false; });
     }
     render();
-    return { typed: function(){ setTyped(!el.classList.contains('typedview')); }, run: run, check: function(){ if (load()) render(); }, reset: function(){ store(null); render(); },
+    return { idle: function(){ clearTimeout(autoT); autoT = setTimeout(auto, 2000); }, typed: function(){ setTyped(!el.classList.contains('typedview')); }, run: run, check: function(){ if (load()) render(); }, reset: function(){ store(null); render(); },
              lines: function(){ var S = load(); if (!S || S.sig !== sig()) return null; var t = S.items.map(function(it){ return it.t; }); return t.every(Boolean) && t.join('').indexOf('?') < 0 ? t : null; } };
   }
 

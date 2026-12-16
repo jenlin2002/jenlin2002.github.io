@@ -56,7 +56,8 @@ export async function onRequestPost({ request, env }) {
       ? '圖片裡有 ' + n + ' 行手寫的數學算式，每一行左邊有紅色的編號 1～' + n + '（編號不是算式的一部分）。' +
         '請照順序把每一行抄成文字，只輸出一個 JSON 陣列，剛好 ' + n + ' 個字串，例如 ["5x²−x＝6","5x²−x−6＝0"]。'
       : '圖片裡是一行手寫的數學算式。請把它抄成文字，只輸出一個 JSON 陣列，裡面一個字串，例如 ["(5x+6)(x−1)＝0"]。';
-    r = await runAI(env, { sys: OCR_SYS, text, image: img, maxT: 700, jsonOut: true, accept: parseList });
+    // 一行最多約 60 個 token；單一模型 15 秒沒回就換下一個（2026-12-16 加快）
+    r = await runAI(env, { sys: OCR_SYS, text, image: img, maxT: Math.min(700, 80 + n * 60), jsonOut: true, accept: parseList, timeoutMs: 15000 });
     if (!r.value) return json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
     const arr = r.value.slice(0, n);
     while (arr.length < n) arr.push('?');
