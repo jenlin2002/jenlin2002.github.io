@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>元素週期表練習卷</title>
+<meta name="claude:search" content="國中理化元素週期表的互動練習卷，有前 20 號元素、主族口訣、週期表架構與分類，以及綜合挑戰四份卷。學生做選擇題和填空題，每題作答後立刻看到對錯和解析，最後顯示分數並可只重練錯題。頁面用鈷藍色橫幅和像元素格子的卷別按鈕，下方有口訣與前 20 號元素小週期表可複習。類似段考練習卷、化學小考、元素口訣測驗。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1226);--ink:light-dark(#0c1633,#e9eeff);--mute:light-dark(#4a5678,#a9b4d8);
+--band:#2343d6;--band2:#1a33a8;--acc:#ff5a3c;
+--tile:light-dark(#eef2ff,#141f47);--line:light-dark(#d3daf5,#2a3767);
+--ok:light-dark(#11804a,#4fd18b);--okbg:light-dark(#e3f6ec,#0f3a26);
+--bad:light-dark(#c62828,#ff7a7a);--badbg:light-dark(#fde8e6,#45181a);
+--met:light-dark(#dbe3ff,#22306a);--mid:light-dark(#ffe7bd,#5a4217);--non:light-dark(#d8f3e5,#16452f);--nob:light-dark(#f2dcff,#40205a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num,.sym{font-family:"Space Grotesk","Noto Sans TC",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:#fff;padding:34px 0 40px}
+.back{display:inline-block;color:#fff;text-decoration:none;font-weight:700;margin:0 0 14px;padding:6px 0}.back:hover{text-decoration:underline}
+header h1{font-size:clamp(32px,6vw,50px);line-height:1.08;margin:0 0 10px;font-weight:900}
+header p{margin:0 0 26px;max-width:40em;color:#dfe5ff;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:#fff;color:#0c1633;border:0;border-radius:6px;padding:12px 14px 14px;text-align:left;display:flex;flex-direction:column;min-height:190px;box-shadow:0 6px 0 var(--band2);transition:transform .12s}
+.tile:hover{transform:translateY(-3px)}
+.tile .z{font-size:15px;color:#2343d6;font-weight:700}
+.tile .sym{font-size:58px;font-weight:700;line-height:1;margin:6px 0 4px}
+.tile .nm{font-weight:700;font-size:18px}
+.tile .sub{font-size:13.5px;color:#4a5678;margin-top:2px}
+.tile .best{margin-top:auto;padding-top:8px;font-size:14px;color:#c23a1f;font-weight:700}
+main{padding:34px 0 60px}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px}
+h3{font-size:19px;margin:26px 0 8px}
+.lead{color:var(--mute);margin:0 0 18px}
+.mn{display:grid;gap:10px;margin:0 0 8px}
+.mn div{background:var(--tile);border-left:5px solid var(--band);padding:10px 14px;border-radius:4px}
+.mn b{font-size:19px;letter-spacing:.06em;color:var(--band)}
+:root[data-theme=dark] .mn b{color:#9db0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mn b{color:#9db0ff}}
+.pt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:640px;margin:6px 0 4px}
+.pt .c{border-radius:4px;padding:4px 5px 5px;text-align:center;border:1px solid var(--line)}
+.pt .c i{display:block;font-style:normal;font-size:11px;text-align:left;color:var(--mute)}
+.pt .c b{display:block;font-family:"Space Grotesk",sans-serif;font-size:clamp(15px,3.4vw,22px);line-height:1.1}
+.pt .c span{font-size:13px}
+.pt .h{font-size:13px;text-align:center;color:var(--mute);font-weight:700;align-self:end}
+.m{background:var(--met)}.d{background:var(--mid)}.n{background:var(--non)}.g{background:var(--nob)}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}.key em{width:16px;height:16px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+td.mnc{font-weight:700;color:var(--band);white-space:nowrap}
+:root[data-theme=dark] td.mnc{color:#9db0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) td.mnc{color:#9db0ff}}
+.facts{margin:0;padding-left:1.2em}.facts li{margin:4px 0}
+/* quiz */
+.bar{background:var(--band);color:#fff;position:sticky;top:0;z-index:2}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.bar h1{font-size:19px;margin:0;flex:1}
+.ghost{background:transparent;border:2px solid #fff;color:#fff;border-radius:6px;padding:6px 14px;min-height:44px}
+.prog{height:6px;background:var(--band2)}.prog div{height:100%;background:var(--acc);transition:width .25s}
+.card{max-width:760px;margin:26px auto 0;padding:0 18px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin-bottom:10px}
+.q{font-size:clamp(20px,3.6vw,24px);line-height:1.45;font-weight:700;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--tile);border:2px solid var(--line);border-radius:8px;padding:12px 14px;min-height:56px;font-size:18px}
+.opt:hover:not(:disabled){border-color:var(--band)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:15px;border:1px solid var(--line)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.fill{display:flex;gap:10px;flex-wrap:wrap}
+.fill input{flex:1 1 220px;font-size:20px;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);min-height:56px}
+.fill input:focus{border-color:var(--band);outline:none}
+.btn{background:var(--band);color:#fff;border:0;border-radius:8px;padding:12px 22px;min-height:52px;font-weight:700;font-size:17px}
+.btn.alt{background:var(--tile);color:var(--ink);border:2px solid var(--line)}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.fb{margin-top:18px;border-radius:8px;padding:14px 16px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb .mark{font-size:44px;line-height:1;font-weight:900;grid-row:span 2}
+.fb.ok .mark{color:var(--ok)}.fb.no .mark{color:var(--bad)}
+.fb .t{font-weight:700;font-size:18px}
+.fb .e{color:var(--ink);font-size:16px}
+.next{margin-top:16px;display:flex;justify-content:flex-end}
+.score{background:var(--band);color:#fff;border-radius:10px;padding:26px 22px;text-align:center;margin-bottom:22px}
+.score .big{font-family:"Space Grotesk",sans-serif;font-size:clamp(64px,16vw,104px);font-weight:700;line-height:1}
+.score .big small{font-size:.32em;margin-left:4px;font-family:"Noto Sans TC",sans-serif}
+.score p{margin:8px 0 0;font-size:18px;color:#e4e9ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.wl{display:grid;gap:12px}
+.wl div{border:2px solid var(--line);border-left:6px solid var(--bad);border-radius:8px;padding:12px 14px}
+.wl .qq{font-weight:700}
+.wl .ya{color:var(--bad)}.wl .ca{color:var(--ok);font-weight:700}
+.wl .ex{color:var(--mute);font-size:15px;margin-top:4px}
+footer{color:var(--mute);font-size:13px;padding:0 0 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><header><div class="wrap"><h1>元素週期表練習卷</h1><p>載入中…</p></div></header></div>
+<script>
+{
+/* ---------- 資料 ---------- */
+const EL=[[1,'H','氫'],[2,'He','氦'],[3,'Li','鋰'],[4,'Be','鈹'],[5,'B','硼'],[6,'C','碳'],[7,'N','氮'],[8,'O','氧'],[9,'F','氟'],[10,'Ne','氖'],
+[11,'Na','鈉'],[12,'Mg','鎂'],[13,'Al','鋁'],[14,'Si','矽'],[15,'P','磷'],[16,'S','硫'],[17,'Cl','氯'],[18,'Ar','氬'],[19,'K','鉀'],[20,'Ca','鈣'],
+[26,'Fe','鐵'],[29,'Cu','銅'],[30,'Zn','鋅'],[31,'Ga','鎵'],[32,'Ge','鍺'],[33,'As','砷'],[34,'Se','硒'],[35,'Br','溴'],[36,'Kr','氪'],[37,'Rb','銣'],[38,'Sr','鍶'],
+[47,'Ag','銀'],[49,'In','銦'],[50,'Sn','錫'],[51,'Sb','銻'],[52,'Te','碲'],[53,'I','碘'],[54,'Xe','氙'],[55,'Cs','銫'],[56,'Ba','鋇'],
+[79,'Au','金'],[80,'Hg','汞'],[81,'Tl','鉈'],[82,'Pb','鉛'],[83,'Bi','鉍'],[84,'Po','釙'],[85,'At','砈'],[86,'Rn','氡'],[87,'Fr','鍅'],[88,'Ra','鐳']];
+const Z={};for(const [z,s,n] of EL)Z[z]={z,s,n};
+const ALT={'矽':['矽','硅']};
+const GR=[
+{g:'1A',n:1,nick:'鹼金屬',mn:'請李娜鉀如色法',ion:'+1',z:[1,3,11,19,37,55,87]},
+{g:'2A',n:2,nick:'鹼土金屬',mn:'媲美蓋世貝雷',ion:'+2',z:[4,12,20,38,56,88]},
+{g:'3A',n:13,nick:'硼族',mn:'朋侶家因他',ion:'+3',z:[5,13,31,49,81]},
+{g:'4A',n:14,nick:'碳族',mn:'探險者西遷',ion:'+4 或 -4',z:[6,14,32,50,82]},
+{g:'5A',n:15,nick:'氮族',mn:'蛋臨身體斃',ion:'-3',z:[7,15,33,51,83]},
+{g:'6A',n:16,nick:'氧族',mn:'養牛西地坡',ion:'-2',z:[8,16,34,52,84]},
+{g:'7A',n:17,nick:'鹵素',mn:'父慮兄弟惡',ion:'-1',z:[9,17,35,53,85]},
+{g:'8A',n:18,nick:'惰性氣體（鈍氣）',mn:'害乃亞克先東',ion:'0',z:[2,10,18,36,54,86]}];
+const gOf={};for(const G of GR)for(const z of G.z)gOf[z]=G;
+const lab=G=>`${G.g}（第 ${G.n} 族）`;
+const MN=['侵害裡皮捧碳蛋養福奶','那美女桂林流綠牙假蓋'];
+const CAT={};
+for(const s of 'Li Be Na Mg Al K Ca Fe Cu Zn Ag Au Hg Sn Pb'.split(' '))CAT[s]='金屬';
+for(const s of 'B Si Ge As'.split(' '))CAT[s]='類金屬';
+for(const s of 'H He C N O F Ne P S Cl Ar Br I'.split(' '))CAT[s]='非金屬';
+const GAS='H He N O F Ne Cl Ar'.split(' '),LIQ=['Br','Hg'];
+const state=s=>GAS.includes(s)?'氣體':LIQ.includes(s)?'液體':'固體';
+const bySym={};for(const e of EL)bySym[e[1]]=Z[e[0]];
+const LATIN={Na:'natrium',K:'kalium',Fe:'ferrum',Cu:'cuprum',Ag:'argentum',Au:'aurum',Hg:'hydrargyrum'};
+const period=z=>z<=2?1:z<=10?2:z<=18?3:z<=36?4:z<=54?5:z<=86?6:7;
+
+/* ---------- 小工具 ---------- */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uniq=a=>[...new Set(a)];
+const take=(a,n)=>shuf(uniq(a)).slice(0,n);
+const sh=z=>{const r=[];let l=z;for(const c of [2,8,8,2]){if(l<=0)break;const k=Math.min(c,l);r.push(k);l-=k}return r};
+const shS=z=>sh(z).join(', ');
+const first=z=>z>=1&&z<=20;
+const near=(z,k=4)=>{const o=[];for(let d=1;d<=k;d++){if(first(z-d))o.push(Z[z-d].n);if(first(z+d))o.push(Z[z+d].n)}return o};
+const mnLine=z=>{const i=z<=10?0:1,k=(z-1)%10;return `口訣「${MN[i]}」第 ${k+1} 個字「${MN[i][k]}」就是${Z[z].n}。`};
+function mc(type,q,a,dis,exp,n=3){return{type,t:'mc',q,a,opts:[a,...take(dis.filter(x=>x!==a),n)],exp}}
+function fill(type,q,ans,show,exp,kind){return{type,t:'fill',q,ans,show,exp,kind}}
+
+/* ---------- 題庫 ---------- */
+function bankA(){
+  const B=[];
+  for(let z=1;z<=20;z++){
+    const e=Z[z],lat=LATIN[e.s]?`（${e.s} 來自拉丁文 ${e.s==='K'?'kalium':LATIN[e.s]}）`:'';
+    B.push(mc('zname',`原子序 ${z} 的元素是哪一個？`,e.n,near(z),`原子序 ${z} 是${e.n}（${e.s}）。${mnLine(z)}`));
+    B.push(fill('sym',`「${e.n}」的元素符號是什麼？`,[e.s],e.s,`${e.n}的符號是 ${e.s}${lat}。第一個字母大寫，第二個小寫。`,'sym'));
+    B.push(mc('symname',`元素符號「${e.s}」是哪一個元素？`,e.n,near(z,5),`${e.s} 是${e.n}，原子序 ${z}${lat}。`));
+    B.push(fill('zof',`「${e.n}」的原子序是多少？`,[String(z)],String(z),`${e.n}是第 ${z} 號。${mnLine(z)}`,'num'));
+    const i=z<=10?0:1,k=(z-1)%10,M=MN[i];
+    if(M[k]!==e.n)B.push(mc('mn',`口訣「${M}」中的「${M[k]}」代表哪一個元素？`,e.n,near(z,5).filter(n=>{const t=EL.find(x=>x[2]===n)[0];return (t<=10)===(z<=10)}),`${i?'11～20':'1～10'} 號依序是 ${EL.slice(i*10,i*10+10).map(x=>x[2]).join('、')}，第 ${k+1} 個字「${M[k]}」＝${e.n}（${z} 號）。`));
+    const c=shS(z),r=sh(z),cand=[];
+    if(r.length>1)cand.push([...r.slice(0,-2),r[r.length-2]+r[r.length-1]].join(', '));
+    for(const d of [-1,1,-2,2,3])if(z+d>=1&&z+d<=20)cand.push(shS(z+d));
+    if(z===1)cand.push('1, 1');
+    B.push(mc('shell',`${e.n}（原子序 ${z}）的電子排列是？`,c,cand,`${e.n}有 ${z} 個電子，前 20 號依 2、8、8、2 的順序由內往外排進各層 → ${c}。`));
+    if(z<20)B.push(fill('next',`原子序緊接在「${e.n}」後面的元素是？（填中文名稱）`,ALT[Z[z+1].n]||[Z[z+1].n],Z[z+1].n,`${e.n}是 ${z} 號，下一個 ${z+1} 號是${Z[z+1].n}。`,'text'));
+  }
+  return B;
+}
+function bankB(){
+  const B=[],labs=GR.map(lab);
+  for(const G of GR){
+    const L=lab(G),list=G.z.map(z=>Z[z].n).join('、'),nick=G.g==='1A'?'鹼金屬（不含氫）':G.nick;
+    B.push(mc('mnG',`口訣「${G.mn}」是哪一族？`,L,labs,`「${G.mn}」＝${list}，是 ${L}${nick}。`));
+    B.push(mc('nick',`「${G.nick}」是週期表的哪一族？`,L,labs,`${G.nick}是 ${L}，由上而下：${list}。`));
+    B.push(mc('nick',`${L}的元素通常叫做什麼？`,G.nick,GR.map(x=>x.nick),`${L}叫${nick}，口訣「${G.mn}」。`));
+    B.push(mc('ion',`${G.nick}（${G.g}）元素常見的離子價數是？`,G.ion,GR.map(x=>x.ion),`${G.nick}常見離子價數是 ${G.ion}${G.g==='8A'?'，因為非常安定，幾乎不形成離子':''}。`));
+    [...G.mn].forEach((ch,k)=>{const e=Z[G.z[k]];
+      if(ch!==e.n)B.push(mc('mnch',`${G.g} 族口訣「${G.mn}」中的「${ch}」代表哪一個元素？`,e.n,G.z.map(z=>Z[z].n),`「${G.mn}」由上而下＝${list}，「${ch}」是${e.n}（${e.s}）。`));
+      if(!(G.g==='1A'&&k===0))B.push(mc('elG',`「${e.n}」（${e.s}）屬於哪一族？`,L,labs,`${e.n}在 ${L}${G.nick}，口訣「${G.mn}」。`));
+      if(k<G.z.length-1){const b=Z[G.z[k+1]];B.push(fill('below',`週期表中，「${e.n}」正下方的元素是？（填中文名稱）`,[b.n],b.n,`${L}由上而下：${list}，${e.n}下面是${b.n}。`,'text'))}
+    });
+    for(let k=0;k<3;k++){const e=Z[G.z[k]];B.push(fill('kth',`${G.nick}（${G.g}）由上而下第 ${k+1} 個元素是？（填中文名稱）`,ALT[e.n]||[e.n],e.n,`${G.nick}由上而下：${list}，第 ${k+1} 個是${e.n}。口訣「${G.mn}」。`,'text'))}
+    const odd=GR.filter(x=>x!==G).flatMap(x=>x.z.slice(0,3)).map(z=>Z[z].n);
+    const mem=G.z.slice(G.g==='1A'?1:0,4).map(z=>Z[z].n);
+    if(G.g==='1A')B.push(mc('notin','下列哪一個「不是」鹼金屬？','氫',mem,'氫雖然排在 1A 族最上面，但它是非金屬氣體，不算鹼金屬。鹼金屬是鋰、鈉、鉀、銣、銫、鍅。'));
+    else{const o=take(odd,1)[0],oz=EL.find(x=>x[2]===o)[0];B.push(mc('notin',`下列哪一個「不屬於」${G.nick}？`,o,mem,`${o}在 ${lab(gOf[oz])}，不是${G.nick}。${G.nick}由上而下：${list}。`))}
+  }
+  for(let z=1;z<=20;z++){const G=gOf[z];if(G.g==='1A'&&z===1)continue;
+    const same=G.z.filter(x=>x!==z&&x!==1&&x<=54).map(x=>Z[x].n),a=take(same,1)[0];
+    const other=EL.filter(x=>x[0]<=20&&gOf[x[0]]!==G&&x[0]!==1).map(x=>x[2]);
+    B.push(mc('similar',`下列哪一個元素的化學性質和「${Z[z].n}」最相似？`,a,other,`${a}和${Z[z].n}都在 ${lab(G)}，同族元素最外層電子數相同，化學性質相似。`));
+  }
+  return B;
+}
+function bankC(){
+  const B=[],S=(q,a,d,e)=>B.push(mc('struct',q,a,d,e));
+  S('週期表中「橫列」叫做什麼？','週期',['族','電子層','價數'],'橫列叫週期，共 7 個週期；縱行叫族，共 18 族。');
+  S('週期表中「縱行」叫做什麼？','族',['週期','電子層','價數'],'縱行叫族，共 18 族；橫列叫週期，共 7 個週期。');
+  B.push(fill('struct','週期表共有幾個週期？',['7'],'7','橫列（週期）由 1 到 7，共 7 個週期。','num'));
+  B.push(fill('struct','週期表共有幾族？',['18'],'18','縱行（族）由 1 到 18，共 18 族。','num'));
+  S('同一個週期的元素，什麼是相同的？','電子殼層數',['最外層電子數','原子序','化學性質'],'週期數＝電子殼層數，例如第 3 週期的鈉到氬都有 3 層電子。');
+  S('同一族的元素化學性質相似，主要是因為？','最外層電子數相同',['電子殼層數相同','原子序相同','質量差不多'],'同族元素最外層電子數相同，所以化學性質相似。');
+  S('第 18 族（8A）元素又叫做什麼？','惰性氣體（鈍氣）',['鹵素','鹼金屬','鹼土金屬'],'第 18 族是惰性氣體（鈍氣）：氦、氖、氬、氪、氙、氡，非常安定。');
+  S('第 17 族（7A）元素又叫做什麼？','鹵素',['惰性氣體（鈍氣）','鹼金屬','氧族'],'第 17 族是鹵素：氟、氯、溴、碘、砈。');
+  S('金屬元素大多位在週期表的哪裡？','左邊和中間',['右上角','最右邊一行','只在第 1 週期'],'金屬在左邊和中間，非金屬多在右上方（氫例外，在左上角），類金屬在兩者交界，例如硼、矽。');
+  S('週期表依原子序排列，原子序等於什麼？','質子數',['中子數','電子殼層數','原子量'],'原子序＝質子數，也等於中性原子的電子數。');
+  S('常溫常壓下是液體的「非金屬」元素是？','溴',['碘','汞','氯'],'常溫常壓下的液體元素只有溴（非金屬）和汞（金屬）。');
+  S('常溫常壓下是液體的「金屬」元素是？','汞',['溴','鈉','鐵'],'汞是唯一在常溫常壓下為液體的金屬，溴則是液體非金屬。');
+  for(let z=1;z<=20;z++){const e=Z[z],r=sh(z);
+    B.push(fill('period',`「${e.n}」在第幾週期？`,[String(period(z))],String(period(z)),`${e.n}的電子排列是 ${r.join(', ')}，共 ${r.length} 層，所以在第 ${period(z)} 週期。`,'num'));
+    B.push(fill('valence',`「${e.n}」最外層有幾個電子？`,[String(r[r.length-1])],String(r[r.length-1]),z===2?'氦只有一層電子，最外層是 2 個，已經很安定。':`${e.n}的電子排列是 ${r.join(', ')}，最外層 ${r[r.length-1]} 個${gOf[z]?`，正好對應 ${gOf[z].g} 族`:''}。`,'num'));
+  }
+  const ST=Object.keys(CAT);
+  for(const s of ST){const e=bySym[s],st=state(s);
+    B.push(mc('state',`常溫常壓下，「${e.n}」是什麼狀態？`,st,['固體','液體','氣體'].filter(x=>x!==st),`常溫常壓下${e.n}是${st}。`,2));
+    B.push(mc('cat',`「${e.n}」屬於哪一類元素？`,CAT[s],['金屬','類金屬','非金屬'].filter(x=>x!==CAT[s]),`${e.n}是${CAT[s]}。${CAT[s]==='類金屬'?'類金屬性質介於金屬和非金屬之間，常見的有硼、矽、鍺、砷。':''}`,2));
+  }
+  const pickBy=f=>ST.filter(f).map(s=>bySym[s].n);
+  const gas=pickBy(s=>state(s)==='氣體'),sol=pickBy(s=>state(s)==='固體'),liq=pickBy(s=>state(s)==='液體');
+  for(const g of gas)B.push(mc('which',`下列哪一個在常溫常壓下是氣體？`,g,sol,`${g}在常溫常壓下是氣體。常見氣體元素有氫、氮、氧、氟、氯、氦、氖、氬。`));
+  for(const l of liq)B.push(mc('which',`下列哪一個在常溫常壓下是液體？`,l,[...sol,...gas].filter(n=>n!=='溴'&&n!=='汞'),`常溫常壓下的液體元素只有溴和汞，${l}是其中之一。`));
+  for(const m of pickBy(s=>CAT[s]==='金屬'))B.push(mc('which','下列哪一個是金屬元素？',m,pickBy(s=>CAT[s]!=='金屬'),`${m}是金屬，其他選項是非金屬或類金屬。`));
+  for(const m of pickBy(s=>CAT[s]==='非金屬'))B.push(mc('which','下列哪一個是非金屬元素？',m,pickBy(s=>CAT[s]==='金屬'),`${m}是非金屬，其他選項都是金屬。`));
+  for(const s of ['Fe','Cu','Zn','Ag','Au','Hg']){const e=bySym[s],lat=LATIN[s]?`，來自拉丁文 ${LATIN[s]}`:'';
+    B.push(fill('csym',`「${e.n}」的元素符號是什麼？`,[s],s,`${e.n}的符號是 ${s}${lat}。`,'sym'));
+    B.push(mc('csym',`元素符號「${s}」是哪一個元素？`,e.n,['鐵','銅','鋅','銀','金','汞','鋁','錫','鉛'],`${s} 是${e.n}${lat}。`));
+  }
+  return B;
+}
+const BANK={A:bankA(),B:bankB(),C:bankC()};
+function draw(bank,n){
+  const by={};for(const q of bank)(by[q.type]=by[q.type]||[]).push(q);
+  const types=shuf(Object.keys(by)),pools=types.map(t=>shuf(by[t])),out=[],seen=new Set();
+  let guard=0;
+  while(out.length<n&&guard++<500){for(const p of pools){if(out.length>=n)break;const q=p.pop();if(q&&!seen.has(q.q)){seen.add(q.q);out.push(q)}}if(pools.every(p=>!p.length))break}
+  return shuf(out);
+}
+const PAPERS={
+ A:{sym:'A',z:'1–20',nm:'前 20 號元素',sub:'口訣・符號・原子序・電子排列',n:15,make:()=>draw(BANK.A,15)},
+ B:{sym:'B',z:'1A–8A',nm:'主族口訣',sub:'族名・口訣・離子價數・同族性質',n:15,make:()=>draw(BANK.B,15)},
+ C:{sym:'C',z:'7 × 18',nm:'週期表與分類',sub:'週期與族・金屬非金屬・常溫狀態',n:15,make:()=>draw(BANK.C,15)},
+ D:{sym:'All',z:'A+B+C',nm:'綜合挑戰',sub:'三卷混合，共 20 題',n:20,make:()=>shuf([...draw(BANK.A,7),...draw(BANK.B,7),...draw(BANK.C,6)])}};
+const inst=q=>q.t==='mc'?{...q,opts:shuf(q.opts)}:{...q};
+
+function norm(s){return String(s).normalize('NFKC').replace(/\s+/g,'')}
+function check(q,v){
+  if(q.t==='mc')return{ok:v===q.a};
+  const x=norm(v);
+  if(q.kind==='sym'){if(q.ans.includes(x))return{ok:true};if(q.ans.some(a=>a.toLowerCase()===x.toLowerCase()))return{ok:true,note:`算你對，但要注意大小寫：寫成 ${q.show}。`};return{ok:false}}
+  if(q.kind==='num'){const m=x.match(/\d+/);return{ok:!!m&&q.ans.includes(String(+m[0]))}}
+  const t=x.replace(/[，。,.、!！]/g,'').replace(/元素$/,'');return{ok:q.ans.includes(t)};
+}
+globalThis.__PTQ={BANK,PAPERS,check,draw};
+
+/* ---------- 畫面 ---------- */
+if(typeof document!=='undefined'){
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={view:'home'};
+const best=(()=>{try{return JSON.parse(localStorage.getItem('ptq-best')||'{}')}catch(e){return{}}})();
+const saveBest=()=>{try{localStorage.setItem('ptq-best',JSON.stringify(best))}catch(e){}};
+const cls=s=>s==='He'||s==='Ne'||s==='Ar'?'g':CAT[s]==='金屬'?'m':CAT[s]==='類金屬'?'d':'n';
+
+function home(){
+  const tiles=Object.entries(PAPERS).map(([k,p])=>`<button class="tile" data-paper="${k}"><span class="z num">${p.z}</span><span class="sym">${p.sym}</span><span class="nm">${p.nm}</span><span class="sub">${p.sub}</span><span class="best">${best[k]!=null?`最佳 ${best[k]} 分`:`${p.n} 題`}</span></button>`).join('');
+  const cells=[];
+  const head=['1A','2A','3A','4A','5A','6A','7A','8A'].map(g=>`<div class="h">${g}</div>`).join('');
+  const pos={};for(const G of GR)G.z.forEach(z=>{if(z<=20)pos[z]=[GR.indexOf(G)+1,period(z)]});
+  for(let z=1;z<=20;z++){const e=Z[z],[c,r]=pos[z];cells.push(`<div class="c ${cls(e.s)}" style="grid-column:${c};grid-row:${r+1}"><i class="num">${z}</i><b>${e.s}</b><span>${e.n}</span></div>`)}
+  const rows=GR.map(G=>`<tr><td><b>${G.g}</b>（第 ${G.n} 族）</td><td>${G.g==='1A'?'鹼金屬（不含氫）':G.nick}</td><td>${G.z.map(z=>Z[z].n).join('、')}</td><td class="mnc">${G.mn}</td><td>${G.ion}</td></tr>`).join('');
+  app.innerHTML=`<header><div class="wrap"><a class="back" href="./">← 贏家習作練習</a><h1>元素週期表練習卷</h1><p>選一份卷開始：選擇題加填空題，答完立刻看解析，最後算分數。每次題目和選項順序都不一樣，可以一直重練。</p><div class="tiles">${tiles}</div></div></header>
+<main><div class="wrap">
+<h2>考前複習</h2><p class="lead">先看一遍口訣，再去考卷裡挑戰。</p>
+<h3>前 20 號元素口訣</h3>
+<div class="mn"><div>1～10 號：氫、氦、鋰、鈹、硼、碳、氮、氧、氟、氖<br><b>侵害裡皮捧碳蛋養福奶</b></div><div>11～20 號：鈉、鎂、鋁、矽、磷、硫、氯、氬、鉀、鈣<br><b>那美女桂林流綠牙假蓋</b></div></div>
+<h3>前 20 號在週期表的位置</h3>
+<div class="pt">${head}${cells.join('')}</div>
+<div class="key"><span><em class="m"></em>金屬</span><span><em class="d"></em>類金屬</span><span><em class="n"></em>非金屬</span><span><em class="g"></em>惰性氣體</span></div>
+<h3>主族（A 族）直行口訣</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>族別</th><th>俗稱</th><th>元素（由上而下）</th><th>口訣</th><th>常見離子價數</th></tr></thead><tbody>${rows}</tbody></table></div>
+<h3>週期表架構</h3>
+<ul class="facts"><li><b>週期</b>是橫列，共 1～7 週期，週期數＝電子殼層數。</li><li><b>族</b>是縱行，共 1～18 族，同族元素最外層電子數相同，化學性質相似。</li><li>依性質可分成<b>金屬、類金屬、非金屬</b>。</li><li>常溫常壓下：氣體有 H、N、O、He、Ne、Ar 等；液體只有 Br、Hg；其他如 C、Na、Fe、Cu、Au 是固體。</li></ul>
+</div></main><footer><div class="wrap">內容整理自 12 月 7 日的元素口訣筆記，原子序、符號和族別已對照標準週期表。</div></footer>`;
+}
+function start(k,list){
+  const p=PAPERS[k];
+  S={view:'quiz',paper:k,title:list?'錯題重練':p.nm,qs:(list||p.make()).map(inst),i:0,ans:[]};
+  render();scrollTo(0,0);
+}
+function quiz(){
+  const q=S.qs[S.i],a=S.ans[S.i],n=S.qs.length,right=S.ans.filter(x=>x&&x.ok).length;
+  let body;
+  if(q.t==='mc'){
+    body=`<div class="opts">${q.opts.map((o,j)=>{let c='';if(a){if(o===q.a)c='right';else if(o===a.v)c='wrong'}return`<button class="opt ${c}" data-opt="${j}" ${a?'disabled':''}><span class="k">${'ABCD'[j]}</span><span>${esc(o)}</span></button>`}).join('')}</div>${a?'':'<p class="hint">可以直接按鍵盤 1～4 或 A～D 作答。</p>'}`;
+  }else{
+    body=`<form class="fill" id="ff"><input id="fin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.kind==='num'?'填數字':q.kind==='sym'?'例如 Na':'填中文名稱'}" ${a?`value="${esc(a.v)}" disabled`:''} inputmode="${q.kind==='num'?'numeric':'text'}"><button class="btn" ${a?'disabled':''}>送出</button></form>`;
+  }
+  const fb=a?`<div class="fb ${a.ok?'ok':'no'}"><div class="mark">${a.ok?'○':'×'}</div><div class="t">${a.ok?'答對了':`答錯了，正確答案是「${esc(q.t==='mc'?q.a:q.show)}」`}</div><div class="e">${a.note?esc(a.note)+'<br>':''}${esc(q.exp)}</div></div><div class="next"><button class="btn" id="nx">${S.i<n-1?'下一題':'看成績'}</button></div>`:'';
+  app.innerHTML=`<div class="bar"><div class="wrap"><h1>${esc(S.title)}</h1><button class="ghost" id="home">回首頁</button></div><div class="prog"><div style="width:${((S.i+(a?1:0))/n*100).toFixed(1)}%"></div></div></div>
+<div class="card"><div class="meta"><span>第 <b class="num">${S.i+1}</b> / ${n} 題・${q.t==='mc'?'選擇題':'填空題'}</span><span>答對 <b class="num">${right}</b></span></div><p class="q">${esc(q.q)}</p>${body}${fb}</div>`;
+  const f=document.getElementById(a?'nx':(q.t==='fill'?'fin':''));if(f)f.focus();
+}
+function done(){
+  const n=S.qs.length,r=S.ans.filter(x=>x.ok).length,sc=Math.round(r/n*100);
+  if(S.title!=='錯題重練'&&(best[S.paper]==null||sc>best[S.paper])){best[S.paper]=sc;saveBest()}
+  const msg=sc===100?'全對，口訣都背熟了！':sc>=80?'很不錯，把錯的幾題再看一次就更穩了。':sc>=60?'及格了，建議先重練錯題。':'先回首頁看一下複習表，再來挑戰一次。';
+  const wrong=S.qs.map((q,j)=>[q,S.ans[j]]).filter(([,a])=>!a.ok);
+  app.innerHTML=`<div class="bar"><div class="wrap"><h1>${esc(S.title)}・成績</h1><button class="ghost" id="home">回首頁</button></div></div>
+<div class="card"><div class="score"><div class="big">${sc}<small>分</small></div><p>答對 ${r} / ${n} 題。${msg}</p></div>
+<div class="acts">${wrong.length?'<button class="btn" id="redo">只練錯題</button>':''}<button class="btn ${wrong.length?'alt':''}" id="again">再做一份新的</button><button class="btn alt" id="home2">回首頁</button></div>
+${wrong.length?`<h2>錯題整理</h2><p class="lead">看一下正確答案和原因。</p><div class="wl">${wrong.map(([q,a])=>`<div><div class="qq">${esc(q.q)}</div><div>你的答案：<span class="ya">${esc(a.v||'（空白）')}</span>　正確答案：<span class="ca">${esc(q.t==='mc'?q.a:q.show)}</span></div><div class="ex">${esc(q.exp)}</div></div>`).join('')}</div>`:''}<div style="height:40px"></div></div>`;
+}
+function render(){S.view==='home'?home():S.view==='quiz'?quiz():done()}
+function answer(v){if(S.ans[S.i])return;const r=check(S.qs[S.i],v);S.ans[S.i]={v,ok:r.ok,note:r.note||''};render()}
+function next(){if(S.i<S.qs.length-1){S.i++;render();scrollTo(0,0)}else{S.view='done';render();scrollTo(0,0)}}
+app.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.paper)return start(t.dataset.paper);
+  if(t.dataset.opt!=null){const q=S.qs[S.i];return answer(q.opts[+t.dataset.opt])}
+  if(t.id==='nx')return next();
+  if(t.id==='home'||t.id==='home2'){S={view:'home'};render();scrollTo(0,0);return}
+  if(t.id==='again')return start(S.paper);
+  if(t.id==='redo'){const w=S.qs.filter((q,j)=>!S.ans[j].ok);return start(S.paper,shuf(w))}
+});
+app.addEventListener('submit',ev=>{ev.preventDefault();const i=document.getElementById('fin');if(i&&i.value.trim())answer(i.value.trim());else if(i)i.focus()});
+addEventListener('keydown',ev=>{
+  if(S.view!=='quiz'||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const q=S.qs[S.i],a=S.ans[S.i];
+  if(a&&ev.key==='Enter'&&ev.target.id!=='nx'){ev.preventDefault();return next()}
+  if(!a&&q.t==='mc'){const k=ev.key.toUpperCase(),j='1234'.indexOf(k)>=0?'1234'.indexOf(k):'ABCD'.indexOf(k);if(j>=0&&j<q.opts.length){ev.preventDefault();answer(q.opts[j])}}
+});
+const H=window.claude?.hot;
+H?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.view&&(d.view==='home'||(d.qs&&d.qs.length)))S=d;render()};
+H?.ready?H.ready(boot):boot(H?.data);
+}
+}
+</script>
+</body>
+</html>
