@@ -274,7 +274,7 @@ function home(){
   const pos={};for(const G of GR)G.z.forEach(z=>{if(z<=20)pos[z]=[GR.indexOf(G)+1,period(z)]});
   for(let z=1;z<=20;z++){const e=Z[z],[c,r]=pos[z];cells.push(`<div class="c ${cls(e.s)}" style="grid-column:${c};grid-row:${r+1}"><i class="num">${z}</i><b>${e.s}</b><span>${e.n}</span></div>`)}
   const rows=GR.map(G=>`<tr><td><b>${G.g}</b>（第 ${G.n} 族）</td><td>${G.g==='1A'?'鹼金屬（不含氫）':G.nick}</td><td>${G.z.map(z=>Z[z].n).join('、')}</td><td class="mnc">${G.mn}</td><td>${G.ion}</td></tr>`).join('');
-  app.innerHTML=`<header><div class="wrap"><a class="back" href="./">← 贏家習作練習</a><h1>元素週期表練習卷</h1><p>選一份卷開始：選擇題加填空題，答完立刻看解析，最後算分數。每次題目和選項順序都不一樣，可以一直重練。</p><div class="tiles">${tiles}</div></div></header>
+  app.innerHTML=`<header><div class="wrap">${self!==top?'':'<a class="back" href="./">← 贏家習作練習</a>'}<h1>元素週期表練習卷</h1><p>選一份卷開始：選擇題加填空題，答完立刻看解析，最後算分數。每次題目和選項順序都不一樣，可以一直重練。</p><div class="tiles">${tiles}</div></div></header>
 <main><div class="wrap">
 <h2>考前複習</h2><p class="lead">先看一遍口訣，再去考卷裡挑戰。</p>
 <h3>前 20 號元素口訣</h3>
