@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDEN 數學 訂正｜4-2 配方法與公式解（基礎卷 10）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#1B3A2F; --bg2:#163026; --paper:#F7F3E8; --yellow:#E8B94A; --green:#7FB69A; --red:#D97A6C; --brown:#B08B5A; --blue:#8FB3D9; --line:#2A4A3C; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--paper); font-family:'Noto Sans TC', sans-serif; line-height:1.65; }
+  header{ position:relative; padding:50px 24px 26px; text-align:center; border-bottom:1px solid var(--line); }
+  .home-link{ position:absolute; top:16px; left:16px; color:#C9D3CB; text-decoration:none; font-size:13px; font-weight:600;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; }
+  .home-link:hover{ border-color:var(--yellow); color:#fff; }
+  #ptsHome{ position:absolute; top:14px; right:16px; z-index:50; }
+  #ptsHome .pts-banner:not(.compact){ display:none; }
+  .eyebrow{ font-family:'Space Mono', monospace; font-size:12px; letter-spacing:4px; color:var(--blue); font-weight:700; margin-bottom:8px; }
+  h1{ font-size:24px; font-weight:900; margin-bottom:6px; }
+  .sub{ font-size:13.5px; color:#9AA89C; }
+  @media (max-width:640px){ header{ padding-top:62px; } h1{ font-size:20px; } }
+  main{ max-width:1000px; margin:0 auto; padding:24px 16px 80px; }
+  .bar{ position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .bar button{ font:inherit; font-size:13px; background:var(--bg2); color:var(--paper); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .bar button.on{ border-color:var(--yellow); color:var(--yellow); }
+  .bar a{ font-size:13px; color:#C9D3CB; text-decoration:none; border-bottom:1px dotted #5B6B60; }
+  .bar .hint{ font-size:12px; color:#9AA89C; }
+  h2{ font-size:18px; margin:30px 0 4px; color:var(--yellow); }
+  .meta{ font-size:12.5px; color:#9AA89C; margin-bottom:10px; }
+  .wrapT{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; background:var(--bg2); border-radius:12px; overflow:hidden; }
+  th, td{ padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th{ font-size:12px; color:var(--green); font-weight:700; background:#13291F; white-space:nowrap; }
+  td:nth-child(1){ white-space:nowrap; color:var(--blue); font-weight:700; }
+  td.mine{ color:var(--red); white-space:nowrap; }
+  td.ok{ color:var(--green); font-weight:700; }
+  td.why{ min-width:280px; }
+  td.typ{ white-space:nowrap; font-size:12.5px; color:var(--yellow); }
+  body.hide .ans{ filter:blur(6px); cursor:pointer; user-select:none; }
+  body.hide .ans.peek{ filter:none; }
+  .tb{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; color:#C9D3CB; background:rgba(232,185,74,.08); border-left:4px solid var(--yellow); border-radius:10px; padding:10px 12px; margin:6px 0 4px; }
+  .tb a{ color:var(--paper); text-decoration:none; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:4px 11px; font-size:12.5px; }
+  .tb a:hover{ border-color:var(--yellow); }
+  .type{ background:var(--bg2); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .type h3{ font-size:16.5px; color:var(--paper); margin-bottom:4px; }
+  .type h3 .n{ display:inline-block; background:var(--red); color:#1B3A2F; border-radius:999px; padding:0 9px; margin-right:6px; font-size:13px; }
+  .type .from{ font-size:12.5px; color:var(--red); margin-bottom:8px; }
+  .type .key{ font-size:14px; background:rgba(127,182,154,.1); border-radius:8px; padding:8px 12px; margin-bottom:10px; }
+  .type .key b{ color:var(--yellow); }
+  .type .key li{ margin-left:18px; }
+  .xp-t{ font-size:13px; color:var(--green); font-weight:700; margin:8px 0 4px; }
+  .xp{ border-top:1px dashed var(--line); padding:8px 0; font-size:14.5px; }
+  .xp .qn{ color:var(--blue); font-weight:700; margin-right:4px; }
+  .xp details{ margin-top:4px; }
+  .xp summary{ display:inline-block; cursor:pointer; font-size:12.5px; color:var(--yellow); border:1px solid var(--line); border-radius:999px; padding:2px 10px; list-style:none; }
+  .xp summary::-webkit-details-marker{ display:none; }
+  .xp details[open] summary{ border-color:var(--yellow); }
+  .xp .a{ margin-top:6px; font-size:13.5px; color:#C9D3CB; background:#13291F; border-radius:8px; padding:8px 12px; }
+  .xp .a b{ color:var(--green); }
+  .go{ display:inline-block; margin-top:6px; font-size:13px; color:var(--paper); text-decoration:none; background:#13291F; border:1px solid var(--line); border-radius:999px; padding:4px 12px; }
+  .go:hover{ border-color:var(--yellow); }
+  .note{ font-size:13px; color:#C9D3CB; margin-top:8px; }
+  footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html">← 贏家習作練習</a>
+  <div id="ptsHome"></div>
+  <div class="eyebrow">BRANDEN · 第三次段考 · 數學 · 2026-12-18</div>
+  <h1>數學 4-2 配方法與公式解 訂正</h1>
+  <div class="sub">隨堂基礎卷 10（40 分）逐題重算：錯的題目、正解和錯在哪裡；再依「錯誤的題型」分成 4 類，每類附額外練習</div>
+</header>
+<main>
+  <div class="bar">
+    <button type="button" id="hideBtn">🙈 遮住正解和原因（先自己重算）</button>
+    <span class="hint">遮住時點一下格子可以偷看</span>
+    <a href="#s1">錯題總表</a><a href="#types">依題型分類＋額外練習</a><a href="branden-science-20261218.html">→ 看自然訂正（第 12 回）</a>
+  </div>
+  <div class="tb"><b>📖 對應課本習作（第三次段考）：</b><a href="/textbook-review/#/l/g8_math/main/4-2">4-2 配方法與公式解</a></div>
+  <div class="tb"><b>📄 做成網頁試題卷（重新練習：手寫、計分、訂正、問 AI）：</b><a href="branden-math-b10.html">隨堂基礎卷 10</a></div>
+
+  <h2 id="s1">數學（三）隨堂基礎卷 10（4-2 配方法與一元二次方程式的公式解）</h2>
+  <div class="meta">2026-12-18・40 分（選擇 25 全對＋填充只對 (5)(6)(7) 15 分，計算 0 分）・老師在題號畫斜線的 12 處。卷子上的紫紅筆多半是自己後來訂正的，這裡記第一次的答案。</div>
+  <div class="wrapT"><table>
+    <tr><th>題號</th><th>BRANDEN</th><th>正解</th><th>題型</th><th>錯在哪裡</th></tr>
+    <tr><td>填 1(1)</td><td class="mine">無解</td><td class="ok ans">8 或 −2</td><td class="typ">① 平方根解法</td><td class="why ans">(x−3)²＝25 → x−3＝±5。平方等於<b>正數</b>有兩個解，等於<b>負數</b>才無解。</td></tr>
+    <tr><td>填 1(2)</td><td class="mine">−3 或 0</td><td class="ok ans">0 或 −3</td><td class="typ">（要問老師）</td><td class="why ans"><b>答案其實對</b>：(2x+3)²＝9 → 2x+3＝±3 → 0、−3，代回去都成立。老師畫了斜線，可能是後來補寫或改錯，拿去問老師。</td></tr>
+    <tr><td>填 1(3)</td><td class="mine">（看不清楚）</td><td class="ok ans">−1±√5</td><td class="typ">② 配方法</td><td class="why ans">x²+2x＝4，兩邊加 1：(x+1)²＝5。用公式解要把 √20 化成 2√5 再約分。</td></tr>
+    <tr><td>填 1(4)</td><td class="mine">（被蓋掉看不清楚）</td><td class="ok ans">(−1±5√2)/4</td><td class="typ">③ 開根號與分數寫法</td><td class="why ans">不要展開成 16x²…，把 (4x+1) 當一整塊：4x+1＝±5√2，−1 也要一起除以 4。</td></tr>
+    <tr><td>填 1(8)</td><td class="mine">18 或 −18</td><td class="ok ans">22 或 −18</td><td class="typ">① 平方根解法</td><td class="why ans">兩邊<b>都加 4</b>：(x−2)²＝400 → x−2＝±20 → <b>再加 2</b>。代回驗算 18 就不對。</td></tr>
+    <tr><td>填 2</td><td class="mine">−31 或 −29</td><td class="ok ans">29 或 −31</td><td class="typ">① 平方根解法</td><td class="why ans">(x+1)²＝900 → x＝−1±30，−1+30＝<b>29</b>（正的）。</td></tr>
+    <tr><td>填 3</td><td class="mine">（看不清楚，像 39）</td><td class="ok ans">19</td><td class="typ">② 配方法</td><td class="why ans">(x−q)²＝1 展開：x²−2qx+q²−1＝0，和原式比較：q＝4、p＝15。</td></tr>
+    <tr><td>填 4</td><td class="mine">5/2 ± √41</td><td class="ok ans">(5±√41)/2</td><td class="typ">③ 公式解寫法</td><td class="why ans"><b>分數線要蓋住整個分子</b>，√41 也要除以 2。</td></tr>
+    <tr><td>填 5</td><td class="mine">−8</td><td class="ok ans">6</td><td class="typ">④ 由解反推</td><td class="why ans">x+3＝±√3 → 兩邊平方 (x+3)²＝3 → x²+6x+6＝0。</td></tr>
+    <tr><td>填 6</td><td class="mine">（空白）</td><td class="ok ans">2</td><td class="typ">④ 整體代入</td><td class="why ans">2x＝3+√7 → 2x−3＝√7 → 7−5＝2。先湊出 (2x−3) 那一整塊。</td></tr>
+    <tr><td>計算 1</td><td class="mine">m＝4/9</td><td class="ok ans">m＝1/3</td><td class="typ">② 配方法／判別式</td><td class="why ans">同除 3 時 <b>m 沒有除</b>，而且配方要用一次項係數的<b>一半</b>再平方。重根直接用判別式：4−12m＝0。</td></tr>
+    <tr><td>計算 2</td><td class="mine">x＝−1±2√2/3</td><td class="ok ans">(−3±2√2)/3</td><td class="typ">③ 答案寫法</td><td class="why ans"><b>值是對的</b>。被扣分可能是：每一行開頭都寫「＝」（把兩個方程式用等號串起來是錯的寫法），或答案沒通分。可以問老師是扣哪裡。</td></tr>
+  </table></div>
+  <p class="note">答對的題目：選擇 1～5（第 5 題原本塗黑，後來寫 A），填 1(5) 2 或 −1/2、1(6) 無解、1(7) −3（重根）。</p>
+
+  <h2 id="types">依錯誤的題型分類＋額外練習</h2>
+  <div class="meta">先看「觀念」，再自己做練習題（寫在紙上），做完按「👀 看答案」對。想在網頁上手寫、計分、訂正，到 <a href="branden-math-b10.html" style="color:var(--green)">基礎卷 10 試題卷</a> 的「錯題重新練習」和「額外練習」。</div>
+
+  <div class="type">
+    <h3><span class="n">1</span>平方根解法：開根號要 ±、移項的正負號</h3>
+    <div class="from">錯了 3 題：填 1(1)（寫成無解）、填 1(8)（沒加 4、答案寫成 ±18）、填 2（29 寫成 −29）</div>
+    <div class="key"><ul>
+      <li>(□)²＝<b>正數 k</b> → □＝<b>±√k</b>，兩個解；(□)²＝0 → 重根；(□)²＝<b>負數</b> → 無解。</li>
+      <li>開根號後再移項：x+1＝±30 → x＝<b>−1+30</b> 或 <b>−1−30</b>，一個一個算，不要兩個都加負號。</li>
+      <li>寫完一定<b>代回去驗算</b>其中一個答案（用比較小的數）。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>解 (x−5)²＝49。
+      <details><summary>👀 看答案</summary><div class="a">x−5＝±7 → x＝<b>12 或 −2</b>。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>解 (2x+1)²＝25。
+      <details><summary>👀 看答案</summary><div class="a">2x+1＝±5 → 2x＝4 或 −6 → x＝<b>2 或 −3</b>。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>解 (x+3)²＝−4。
+      <details><summary>👀 看答案</summary><div class="a">平方不可能是負數 → <b>無解</b>。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>用配方法解 x²+2x＝24。
+      <details><summary>👀 看答案</summary><div class="a">兩邊加 1：(x+1)²＝25 → x＝−1±5 → <b>4 或 −6</b>。</div></details></div>
+    <div class="xp"><span class="qn">5.</span>用配方法解 x²−10x−600＝0。
+      <details><summary>👀 看答案</summary><div class="a">x²−10x＝600，兩邊加 25：(x−5)²＝625 → x＝5±25 → <b>30 或 −20</b>。</div></details></div>
+  </div>
+
+  <div class="type">
+    <h3><span class="n">2</span>配方法的步驟（首項係數化成 1、加「一半的平方」、比較係數）</h3>
+    <div class="from">錯了 3 題：填 1(3)、填 3（p+q）、計算 1（同除 3 時 m 沒除、沒取一半）</div>
+    <div class="key"><ul>
+      <li>步驟：① x² 的係數不是 1 → <b>每一項都除</b>（常數、字母 m 也要除）② 常數移到右邊 ③ 兩邊加<b>（一次項係數÷2）²</b> ④ 寫成 (x+□)²＝△ ⑤ 開根號。</li>
+      <li>題目給「配方成 (x−q)²＝1」→ <b>展開、移項，再和原式逐項比較</b>。</li>
+      <li>問「有重根」「完全平方」→ 直接用<b>判別式 b²−4ac＝0</b>最快。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>用配方法解 x²−6x+2＝0。
+      <details><summary>👀 看答案</summary><div class="a">x²−6x＝−2，加 9：(x−3)²＝7 → x＝<b>3±√7</b>。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>用配方法解 2x²+8x−1＝0。
+      <details><summary>👀 看答案</summary><div class="a">同除 2：x²+4x＝1/2，加 4：(x+2)²＝9/2 → x+2＝±3/√2＝±3√2/2 → x＝<b>(−4±3√2)/2</b>。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>若 x²−6x+p＝0 可配方成 (x−q)²＝5，則 p+q＝？
+      <details><summary>👀 看答案</summary><div class="a">展開 x²−2qx+q²−5＝0：q＝3、p＝9−5＝4 → p+q＝<b>7</b>。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>已知 3x²−6x+k＝0 有重根，求 k。
+      <details><summary>👀 看答案</summary><div class="a">b²−4ac＝36−12k＝0 → k＝<b>3</b>。（驗算：3x²−6x+3＝3(x−1)²）</div></details></div>
+    <div class="xp"><span class="qn">5.</span>若 x²+8x+1 加上 k 後可以化為完全平方式，則 k＝？
+      <details><summary>👀 看答案</summary><div class="a">要變成 x²+8x+16 → 1+k＝16 → k＝<b>15</b>。</div></details></div>
+  </div>
+
+  <div class="type">
+    <h3><span class="n">3</span>公式解與答案的寫法（分數線、根號化簡、不要用「＝」串方程式）</h3>
+    <div class="from">錯了 3 題：填 4（√41 沒除以 2）、填 1(4)（整塊開根號、−1 也要除）、計算 2（值對但寫法被扣分）</div>
+    <div class="key"><ul>
+      <li>公式 x＝<b>(−b±√(b²−4ac))÷2a</b>：分數線要蓋住<b>整個分子</b>。</li>
+      <li>根號要化簡：√20＝2√5、√50＝5√2、√8＝2√2；能約分就約分（(−2±2√5)/2＝−1±√5）。</li>
+      <li>(ax+b)²＝k 型的<b>不要展開</b>，整塊開根號再移項、除以 a。</li>
+      <li>解方程式每一行寫新的方程式，<b>行首不要寫「＝」</b>；答案通分成一個分數。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>用公式解解 2x²−3x−1＝0。
+      <details><summary>👀 看答案</summary><div class="a">b²−4ac＝9+8＝17 → x＝<b>(3±√17)/4</b>（分母是 2a＝4）。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>用公式解解 x²+4x−2＝0，答案要化到最簡。
+      <details><summary>👀 看答案</summary><div class="a">x＝(−4±√24)/2＝(−4±2√6)/2＝<b>−2±√6</b>。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>解 (2x−1)²＝12。
+      <details><summary>👀 看答案</summary><div class="a">2x−1＝±2√3 → x＝<b>(1±2√3)/2</b>。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>小明寫 x²−5x+3＝0 的解是「x＝5/2±√13」。哪裡錯了？正確答案是什麼？
+      <details><summary>👀 看答案</summary><div class="a">√13 也要除以 2 → x＝<b>(5±√13)/2</b>。</div></details></div>
+  </div>
+
+  <div class="type">
+    <h3><span class="n">4</span>由解反推方程式、整體代入</h3>
+    <div class="from">錯了 2 題：填 5（a 算成 −8）、填 6（空白）</div>
+    <div class="key"><ul>
+      <li>給「x＝h±√k 是解」→ 寫成 <b>x−h＝±√k</b>，兩邊平方 (x−h)²＝k，展開移項再和原式比較。</li>
+      <li>要算的式子裡有一整塊（例如 2x−3）→ 從已知條件<b>先湊出那一整塊</b>，不要把 x 硬代進去。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>若 1±√2 為 x²−2x+a＝0 的解，則 a＝？
+      <details><summary>👀 看答案</summary><div class="a">(x−1)²＝2 → x²−2x−1＝0 → a＝<b>−1</b>。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>若 −2±√6 為 x²+bx+c＝0 的解，求 b、c。
+      <details><summary>👀 看答案</summary><div class="a">(x+2)²＝6 → x²+4x−2＝0 → b＝<b>4</b>、c＝<b>−2</b>。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>若 x＝(5−√3)/2，則 (2x−5)²+1＝？
+      <details><summary>👀 看答案</summary><div class="a">2x−5＝−√3 → (−√3)²+1＝<b>4</b>。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>若 x²−4x＝1，則 2x²−8x+3＝？
+      <details><summary>👀 看答案</summary><div class="a">2x²−8x＝2(x²−4x)＝2 → 2+3＝<b>5</b>。</div></details></div>
+  </div>
+
+  <a class="go" href="branden-math-b10.html">📄 到基礎卷 10 試題卷：錯題重新練習（11 題）＋每題的額外練習</a>
+</main>
+<footer>答案與錯誤原因由本站重新計算整理；照片上看不清楚的字跡已註明。額外練習是本站自編。</footer>
+<script>
+(function(){
+  var btn = document.getElementById('hideBtn'), K = 'winnerHide';
+  function set(on){ document.body.classList.toggle('hide', on); btn.classList.toggle('on', on);
+    btn.textContent = on ? '👀 顯示全部正解和原因' : '🙈 遮住正解和原因（先自己重算）';
+    try{ localStorage.setItem(K, on ? '1' : ''); }catch(e){} }
+  btn.addEventListener('click', function(){ set(!document.body.classList.contains('hide')); });
+  document.addEventListener('click', function(e){ var a = e.target.closest('.ans');
+    if (a && document.body.classList.contains('hide')) a.classList.toggle('peek'); });
+  try{ set(localStorage.getItem(K) === '1'); }catch(e){ set(false); }
+})();
+</script>
+<script src="/points.js?v=20261129a"></script>
+<script>if (window.Points) Points.mount(document.getElementById('ptsHome'), { compact: true });</script>
+<script src="/dict/dict.js?v=20261118a" defer></script>
+</body>
+</html>

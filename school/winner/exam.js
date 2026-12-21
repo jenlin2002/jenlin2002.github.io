@@ -471,10 +471,44 @@
     var g = gcd(n, d); n /= g; d /= g;
     return d === 1 ? String(n) : n + '/' + d;
   }
+  // 根號答案（2026-12-22）：-1±√5、(5±√41)/2、-1±2√2/3 → 算成小數再比；√ 可打 r 或 sqrt，± 可打 +-
+  function evalExpr(t){
+    var i = 0;
+    function peek(){ return t[i]; }
+    function atom(){
+      var c = peek();
+      if (c === '(') { i++; var v = expr(); if (peek() !== ')') throw 0; i++; return v; }
+      if (c === '√') { i++; var r = atom(); if (r < 0) throw 0; return Math.sqrt(r); }
+      var m = /^\d+(?:\.\d+)?/.exec(t.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]);
+    }
+    function unary(){ if (peek() === '-') { i++; return -unary(); } if (peek() === '+') { i++; return unary(); } return atom(); }
+    function term(){
+      var v = unary();
+      for (;;){ var c = peek();
+        if (c === '*') { i++; v *= unary(); }
+        else if (c === '/') { i++; var d = unary(); if (!d) throw 0; v /= d; }
+        else if (c === '√' || c === '(' || (c && /\d/.test(c))) { v *= atom(); }   // 2√2、3(…) 省略乘號
+        else return v; }
+    }
+    function expr(){ var v = term(); for (;;){ var c = peek(); if (c === '+') { i++; v += term(); } else if (c === '-') { i++; v -= term(); } else return v; } }
+    var v = expr(); if (i !== t.length) throw 0; return v;
+  }
+  function canonRoot(s){
+    s = s.replace(/[a-z]\s*=/gi, ' ').replace(/\bor\b/gi, ',').replace(/sqrt|r/gi, '√').replace(/\+-|\+\/-/g, '±')
+         .replace(/重根|或|和|及|答/g, ',').replace(/[（]/g, '(').replace(/[）]/g, ')').replace(/[×xX]/g, '*');
+    var out = [], bad = false;
+    s.split(/[,，、;；]+/).forEach(function(p){
+      p = p.replace(/\s+/g, ''); if (!p) return;
+      var alts = p.indexOf('±') >= 0 ? [p.replace('±', '+'), p.replace('±', '-')] : [p];
+      alts.forEach(function(a){ try{ var v = evalExpr(a); if (!isFinite(v)) throw 0; var k = (Math.round(v * 1e6) / 1e6).toFixed(6); if (out.indexOf(k) < 0) out.push(k); }catch(e){ bad = true; } });
+    });
+    return bad ? '?' : 'R' + out.sort().join(',');
+  }
   function canon(s, letter){
     s = String(s || '').normalize('NFKC').replace(/[−－–—]/g, '-').replace(/／/g, '/').trim();
     if (letter === 'T'){ return s.replace(/[\s,，、。．.]/g, ''); }
     if (letter){ var m = /[A-D]/i.exec(s.replace(/[()（）]/g, '')); return m ? m[0].toUpperCase() : (s ? '?' : ''); }
+    if (/[√±]|sqrt|\+-|\dr\d|(^|[^o])r\d/i.test(s)) return canonRoot(s);
     s = s.replace(/[a-z]\s*=/gi, ' ').replace(/重根|或|和|及|\bor\b|\band\b|答/gi, ',').replace(/[()（）]/g, '')
          .replace(/大卡|卡|公克|克|分鐘|°C|℃|°|倍|度/g, '');
     var out = [], bad = false;
@@ -514,7 +548,7 @@
     }
     function trapMsg(id, i, val){
       var k = KEY[id], v = k.parts[i], L = isLetter(v), c = canon(val, L);
-      if (c === '?') return L ? '請填 A、B、C、D 其中一個。' : '看不懂這個答案的寫法：只寫數字，兩個答案用逗號隔開，分數寫成 6/5，負號寫 -。';
+      if (c === '?') return L ? '請填 A、B、C、D 其中一個。' : '看不懂這個答案的寫法：只寫數字，兩個答案用逗號隔開，分數寫成 6/5，負號寫 -；根號打 √ 或 r（例如 -1±r5、(5+-r41)/2）。';
       for (var j = 0; j < k.traps.length; j++){ var t = k.traps[j]; if (t[0] === i && same(val, L === 'T' ? 'T:' + t[1] : t[1])) return t[2]; }
       return '答案不對。對照下面的正確算式，一步一步找出是哪一步和你寫的不一樣。';
     }

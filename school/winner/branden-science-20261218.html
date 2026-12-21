@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDEN 自然 訂正｜熱對物質的影響＋熱的傳播（第 12 回）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#1B3A2F; --bg2:#163026; --paper:#F7F3E8; --yellow:#E8B94A; --green:#7FB69A; --red:#D97A6C; --brown:#B08B5A; --blue:#8FB3D9; --line:#2A4A3C; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--paper); font-family:'Noto Sans TC', sans-serif; line-height:1.65; }
+  header{ position:relative; padding:50px 24px 26px; text-align:center; border-bottom:1px solid var(--line); }
+  .home-link{ position:absolute; top:16px; left:16px; color:#C9D3CB; text-decoration:none; font-size:13px; font-weight:600;
+    border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:6px 12px; }
+  .home-link:hover{ border-color:var(--yellow); color:#fff; }
+  #ptsHome{ position:absolute; top:14px; right:16px; z-index:50; }
+  #ptsHome .pts-banner:not(.compact){ display:none; }
+  .eyebrow{ font-family:'Space Mono', monospace; font-size:12px; letter-spacing:4px; color:var(--blue); font-weight:700; margin-bottom:8px; }
+  h1{ font-size:24px; font-weight:900; margin-bottom:6px; }
+  .sub{ font-size:13.5px; color:#9AA89C; }
+  @media (max-width:640px){ header{ padding-top:62px; } h1{ font-size:20px; } }
+  main{ max-width:1000px; margin:0 auto; padding:24px 16px 80px; }
+  .bar{ position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .bar button{ font:inherit; font-size:13px; background:var(--bg2); color:var(--paper); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .bar button.on{ border-color:var(--yellow); color:var(--yellow); }
+  .bar a{ font-size:13px; color:#C9D3CB; text-decoration:none; border-bottom:1px dotted #5B6B60; }
+  .bar .hint{ font-size:12px; color:#9AA89C; }
+  h2{ font-size:18px; margin:30px 0 4px; color:var(--yellow); }
+  .meta{ font-size:12.5px; color:#9AA89C; margin-bottom:10px; }
+  .wrapT{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; background:var(--bg2); border-radius:12px; overflow:hidden; }
+  th, td{ padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th{ font-size:12px; color:var(--green); font-weight:700; background:#13291F; white-space:nowrap; }
+  td:nth-child(1){ white-space:nowrap; color:var(--blue); font-weight:700; }
+  td.mine{ color:var(--red); white-space:nowrap; }
+  td.ok{ color:var(--green); font-weight:700; }
+  td.why{ min-width:280px; }
+  td.typ{ white-space:nowrap; font-size:12.5px; color:var(--yellow); }
+  body.hide .ans{ filter:blur(6px); cursor:pointer; user-select:none; }
+  body.hide .ans.peek{ filter:none; }
+  .tb{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; color:#C9D3CB; background:rgba(232,185,74,.08); border-left:4px solid var(--yellow); border-radius:10px; padding:10px 12px; margin:6px 0 4px; }
+  .tb a{ color:var(--paper); text-decoration:none; background:var(--bg2); border:1px solid var(--line); border-radius:999px; padding:4px 11px; font-size:12.5px; }
+  .tb a:hover{ border-color:var(--yellow); }
+  .type{ background:var(--bg2); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .type h3{ font-size:16.5px; color:var(--paper); margin-bottom:4px; }
+  .type h3 .n{ display:inline-block; background:var(--red); color:#1B3A2F; border-radius:999px; padding:0 9px; margin-right:6px; font-size:13px; }
+  .type .from{ font-size:12.5px; color:var(--red); margin-bottom:8px; }
+  .type .key{ font-size:14px; background:rgba(127,182,154,.1); border-radius:8px; padding:8px 12px; margin-bottom:10px; }
+  .type .key b{ color:var(--yellow); }
+  .type .key li{ margin-left:18px; }
+  .xp-t{ font-size:13px; color:var(--green); font-weight:700; margin:8px 0 4px; }
+  .xp{ border-top:1px dashed var(--line); padding:8px 0; font-size:14.5px; }
+  .xp .qn{ color:var(--blue); font-weight:700; margin-right:4px; }
+  .xp details{ margin-top:4px; }
+  .xp summary{ display:inline-block; cursor:pointer; font-size:12.5px; color:var(--yellow); border:1px solid var(--line); border-radius:999px; padding:2px 10px; list-style:none; }
+  .xp summary::-webkit-details-marker{ display:none; }
+  .xp details[open] summary{ border-color:var(--yellow); }
+  .xp .a{ margin-top:6px; font-size:13.5px; color:#C9D3CB; background:#13291F; border-radius:8px; padding:8px 12px; }
+  .xp .a b{ color:var(--green); }
+  .go{ display:inline-block; margin-top:6px; font-size:13px; color:var(--paper); text-decoration:none; background:#13291F; border:1px solid var(--line); border-radius:999px; padding:4px 12px; }
+  .go:hover{ border-color:var(--yellow); }
+  .note{ font-size:13px; color:#C9D3CB; margin-top:8px; }
+  footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <a class="home-link" href="index.html">← 贏家習作練習</a>
+  <div id="ptsHome"></div>
+  <div class="eyebrow">BRANDEN · 第三次段考 · 自然 · 2026-12-18</div>
+  <h1>自然 熱對物質的影響＋熱的傳播 訂正</h1>
+  <div class="sub">加強輔導第 12 回（71 分）逐題重算：錯的題目、正解和錯在哪裡；再依「錯誤的題型」分成 4 類，每類附額外練習</div>
+</header>
+<main>
+  <div class="bar">
+    <button type="button" id="hideBtn">🙈 遮住正解和原因（先自己重算）</button>
+    <span class="hint">遮住時點一下格子可以偷看</span>
+    <a href="#s1">錯題總表</a><a href="#types">依題型分類＋額外練習</a><a href="branden-math-20261218.html">→ 看數學訂正（4-2）</a>
+  </div>
+  <div class="tb"><b>📖 對應課本習作（第三次段考）：</b><a href="/textbook-review/#/l/g8_nature/main/5-4">5-4 熱對物質的影響</a><a href="/textbook-review/#/l/g8_nature/main/5-5">5-5 熱的傳播方式</a></div>
+  <div class="tb"><b>📄 做成網頁試題卷（重新練習：手寫、計分、訂正、問 AI）：</b><a href="branden-sci-k12.html">加強輔導第 12 回</a></div>
+
+  <h2 id="s1">自然 加強輔導 第 12 回（5-3 熱對物質的影響、5-4 熱的傳播方式）</h2>
+  <div class="meta">2026-12-18・71 分（基礎題 −16、填充 −4、進階題 −9）・錯 9 處。考卷的 5-3、5-4 就是課本習作的 5-4、5-5。</div>
+  <div class="wrapT"><table>
+    <tr><th>題號</th><th>BRANDEN</th><th>正解</th><th>題型</th><th>錯在哪裡</th></tr>
+    <tr><td>基礎 6</td><td class="mine">C 蒸發</td><td class="ok ans">A 凝結</td><td class="typ">① 三態變化</td><td class="why ans">鏡片起霧是出現小水滴：熱湯的水蒸氣碰到冷鏡片<b>凝結</b>。蒸發是水變成看不見的水蒸氣，方向剛好相反。</td></tr>
+    <tr><td>基礎 7</td><td class="mine">（空白）</td><td class="ok ans">B 放熱、溫度不變</td><td class="typ">① 三態變化</td><td class="why ans">沒作答（扣 16 分＝4 題，紅筆只標 6、12、14，第 4 題應是這題；B 是訂正時寫在括號外）。氣→液是凝結，<b>放熱</b>；兩態共存＝變化進行中，<b>溫度不變</b>。</td></tr>
+    <tr><td>基礎 12</td><td class="mine">B</td><td class="ok ans">A</td><td class="typ">④ 蒸發與沸騰／讀題</td><td class="why ans">98°C 還沒到 100°C，不會沸騰，兩杯都是<b>蒸發</b>減少。題目問<b>錯誤</b>的，(B) 是正確敘述，選它就答反了。</td></tr>
+    <tr><td>基礎 14</td><td class="mine">D</td><td class="ok ans">C</td><td class="typ">③ 熱的傳播</td><td class="why ans">瓶蓋用絕熱材質是擋<b>傳導</b>（和對流），不是擋輻射；擋輻射的是鍍銀內壁。(D) 保溫瓶也能保冷，是對的。這題也是問「錯誤」。</td></tr>
+    <tr><td>填充 2(1)</td><td class="mine">甲</td><td class="ok ans">丙</td><td class="typ">② 加熱曲線</td><td class="why ans">熔點看<b>平的那段的高度（溫度）</b>，丙最低。甲是升溫最快、最早開始熔化，不是熔點最低。（2(2) 比熱最小的是甲，答對了。）</td></tr>
+    <tr><td>填充 3(2)</td><td class="mine">（看不清楚，像 ＞）</td><td class="ok ans">＜</td><td class="typ">③ 比熱</td><td class="why ans">中午陸地比較熱，是因為陸地<b>比熱比較小</b>、升溫快。（填充扣 4 分＝2 格，依訂正痕跡判斷是這格。）</td></tr>
+    <tr><td>進階 2</td><td class="mine">D</td><td class="ok ans">A</td><td class="typ">③ 比熱＋熱的方向</td><td class="why ans">吸熱一樣多時，鐵的比熱 0.11 很小 → <b>鐵升溫比較多、比較燙</b>；熱從高溫的鐵傳到水。把「比熱小」想成「溫度低」了。</td></tr>
+    <tr><td>進階 5</td><td class="mine">C 丙</td><td class="ok ans">B 乙</td><td class="typ">② 加熱曲線</td><td class="why ans">同一個熱源，吸熱多少看<b>加熱時間</b>：甲 5、乙 10、丙 3、丁 6 分鐘，乙最多。丙只是溫度升最多。</td></tr>
+    <tr><td>進階 6</td><td class="mine">B 昇華</td><td class="ok ans">C 熔化</td><td class="typ">① 三態變化</td><td class="why ans">兩個平台：<b>第一個＝熔化（固→液）、第二個＝汽化</b>。昇華是固體直接變氣體，不會有兩個平台。</td></tr>
+  </table></div>
+  <p class="note">答對的題目：基礎 1～5、8～11、13、15，填充 1、2(2)、3(1)，進階 1、3、4、7～10。基礎 15 旁邊的紅筆斜線是打勾，答案 (A) 粉紅色是對的。</p>
+
+  <h2 id="types">依錯誤的題型分類＋額外練習</h2>
+  <div class="meta">先看「觀念」，再自己做練習題（寫在紙上），做完按「👀 看答案」對。想在網頁上手寫、計分、訂正，到 <a href="branden-sci-k12.html" style="color:var(--green)">第 12 回試題卷</a> 的「錯題重新練習」和「額外練習」。</div>
+
+  <div class="type">
+    <h3><span class="n">1</span>三態變化：吸熱還是放熱？溫度變不變？</h3>
+    <div class="from">錯了 3 題：基礎 6（凝結看成蒸發）、基礎 7（沒作答）、進階 6（熔化看成昇華）</div>
+    <div class="key"><ul>
+      <li>變得更<b>鬆散</b>（固→液→氣）：<b>吸熱</b>——熔化、汽化（蒸發、沸騰）、昇華。</li>
+      <li>變得更<b>緊密</b>（氣→液→固）：<b>放熱</b>——凝結、凝固、凝華。</li>
+      <li>兩種狀態同時存在＝正在變化，<b>溫度不變</b>（熱都用來改變狀態）。</li>
+      <li>看到「起霧、出現水珠」→ 水蒸氣<b>凝結</b>；看到「慢慢變少、乾掉」→ <b>蒸發</b>。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>冬天對著冰冷的窗戶哈氣，玻璃上出現一層白霧。這是哪一種三態變化？是吸熱還是放熱？
+      <details><summary>👀 看答案</summary><div class="a">口中的水蒸氣碰到冷玻璃 → <b>凝結</b>成小水滴，<b>放熱</b>。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>衣櫃裡的樟腦丸放久了越來越小，卻沒有留下液體。這是哪一種變化？吸熱還是放熱？
+      <details><summary>👀 看答案</summary><div class="a">固體直接變成氣體 → <b>昇華</b>，<b>吸熱</b>。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>一大氣壓下，水沸騰後繼續用大火加熱 5 分鐘，水溫會怎樣？加進去的熱用來做什麼？
+      <details><summary>👀 看答案</summary><div class="a">水溫<b>保持 100°C 不變</b>；熱用來讓水<b>汽化</b>成水蒸氣。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>下列哪一個變化會<b>放出</b>熱量？ (A) 冰塊熔化　(B) 酒精蒸發　(C) 水結成冰　(D) 乾冰昇華
+      <details><summary>👀 看答案</summary><div class="a"><b>(C)</b>：液→固是凝固，放熱。其他三個都是變鬆散、吸熱。</div></details></div>
+    <div class="xp"><span class="qn">5.</span>某物質的加熱曲線有兩段是平的。第一段平的時候，物質是什麼狀態？
+      <details><summary>👀 看答案</summary><div class="a">第一段是熔化 → <b>固態和液態共存</b>（第二段是沸騰，液態和氣態共存）。</div></details></div>
+  </div>
+
+  <div class="type">
+    <h3><span class="n">2</span>加熱曲線（溫度—時間圖）怎麼讀</h3>
+    <div class="from">錯了 2 題：填充 2(1)（熔點看成最早熔化的）、進階 5（吸熱多少看成溫度升多少）；進階 6 也跟這張圖有關</div>
+    <div class="key"><ul>
+      <li><b>平的那段的高度</b>＝熔點（第一段）、沸點（第二段）。比熔點高低要看「平台在幾度」，不是看哪個先平。</li>
+      <li>同一個熱源：<b>水平方向的時間越長，吸收的熱越多</b>（平的那段溫度沒變，但一直在吸熱）。</li>
+      <li>同熱源、同質量：斜的那段<b>越陡＝升溫越快＝比熱越小</b>。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習（第 1～4 題用同一個物質）</div>
+    <div class="xp">某固體用穩定熱源加熱：0～4 分鐘從 20°C 升到 50°C；4～12 分鐘停在 50°C；12～15 分鐘從 50°C 升到 120°C；15～25 分鐘停在 120°C。</div>
+    <div class="xp"><span class="qn">1.</span>這個物質的熔點、沸點各是多少？
+      <details><summary>👀 看答案</summary><div class="a">熔點 <b>50°C</b>（第一個平台）、沸點 <b>120°C</b>（第二個平台）。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>四段之中，哪一段吸收的熱最多？
+      <details><summary>👀 看答案</summary><div class="a">比時間：4、8、3、10 分鐘 → <b>15～25 分鐘</b>（沸騰那段）最多。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>4～12 分鐘，熱源的熱用來做什麼？這時物質是什麼狀態？
+      <details><summary>👀 看答案</summary><div class="a">用來<b>熔化</b>；<b>固液共存</b>。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>第 13 分鐘時物質是什麼狀態？
+      <details><summary>👀 看答案</summary><div class="a">12～15 分鐘是熔化完、還沒沸騰的液體在升溫 → <b>液態</b>。</div></details></div>
+    <div class="xp"><span class="qn">5.</span>同一個熱源加熱質量相同的 A、B、C 三種固體：A 在 70°C 開始熔化、B 在 30°C、C 在 55°C；一開始的固體階段，A 的線最平緩、B 最陡。哪一個熔點最低？哪一個固態時比熱最大？
+      <details><summary>👀 看答案</summary><div class="a">熔點最低 <b>B</b>（30°C）；固態比熱最大是線最平緩的 <b>A</b>。</div></details></div>
+  </div>
+
+  <div class="type">
+    <h3><span class="n">3</span>熱的傳播方式與比熱的應用</h3>
+    <div class="from">錯了 3 題：基礎 14（保溫瓶瓶蓋擋哪一種）、填充 3(2)（陸地比熱比較小）、進階 2（比熱小的升溫快、熱由高溫傳到低溫）</div>
+    <div class="key"><ul>
+      <li><b>傳導</b>：靠物質一個傳一個（固體最明顯，金屬傳得快）；<b>對流</b>：液體、氣體熱的上升、冷的下沉；<b>輻射</b>：不用物質，真空也能傳，淺色、亮面反射多。</li>
+      <li>保溫瓶：<b>真空夾層</b>擋傳導＋對流、<b>鍍銀內壁</b>擋輻射、<b>瓶蓋</b>擋傳導＋對流。熱傳不進也傳不出，所以也能保冷。</li>
+      <li><b>比熱小＝溫度容易變</b>：升溫快、降溫也快（陸地、沙、金屬）。吸一樣多熱時，比熱小的溫度比較高。</li>
+      <li>熱<b>一定從高溫傳到低溫</b>，直到溫度一樣。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>用金屬湯匙攪拌熱湯，過一會兒湯匙柄也變燙了，主要是哪一種熱的傳播？
+      <details><summary>👀 看答案</summary><div class="a"><b>傳導</b>（熱沿著金屬一個傳一個）。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>冷氣機通常裝在牆壁的高處，是利用哪一種熱的傳播？為什麼？
+      <details><summary>👀 看答案</summary><div class="a"><b>對流</b>：冷空氣密度大會往下沉，熱空氣上升到冷氣機附近再被冷卻，整個房間很快變涼。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>質量相同、溫度都是 25°C 的沙子（比熱約 0.2）和水，用相同熱源加熱相同時間（都沒到 100°C）。哪一個溫度比較高？把它們放在一起，熱怎麼傳？
+      <details><summary>👀 看答案</summary><div class="a">沙子比熱小、升溫多 → <b>沙子比較熱</b>，熱<b>由沙子傳到水</b>。</div></details></div>
+    <div class="xp"><span class="qn">4.</span>晚上海邊吹陸風（從陸地吹向海洋），原因是陸地比熱＿＿海水比熱，晚上陸地降溫比較＿＿。
+      <details><summary>👀 看答案</summary><div class="a"><b>小於（＜）</b>；<b>快</b>，陸地比較冷。</div></details></div>
+    <div class="xp"><span class="qn">5.</span>下列有關保溫瓶的敘述，何者<b>錯誤</b>？ (A) 真空夾層可減少傳導　(B) 鍍銀內壁可減少輻射　(C) 瓶蓋可減少對流　(D) 保溫瓶只能保熱，不能保冷
+      <details><summary>👀 看答案</summary><div class="a"><b>(D)</b>：保溫瓶擋的是熱的傳遞，冰水也能保冷。</div></details></div>
+  </div>
+
+  <div class="type">
+    <h3><span class="n">4</span>蒸發和沸騰分清楚＋看清楚題目問「錯誤」</h3>
+    <div class="from">錯了 2 題：基礎 12（98°C 的水不是沸騰；問錯誤卻選了正確的敘述）、基礎 14（也是問錯誤）</div>
+    <div class="key"><ul>
+      <li><b>蒸發</b>：只在液面、任何溫度都會發生，溫度越高、面積越大、有風越快。</li>
+      <li><b>沸騰</b>：要到沸點（一大氣壓下水 100°C），液體內部也冒泡，沸騰時溫度不變。</li>
+      <li>作答習慣：題目有「<b>錯誤</b>」「<b>不正確</b>」「<b>不可能</b>」先<b>圈起來</b>；每個選項旁邊標 ○ 或 ✕，最後選 ✕ 的那個。</li>
+    </ul></div>
+    <div class="xp-t">✏️ 額外練習</div>
+    <div class="xp"><span class="qn">1.</span>一大氣壓下，下列敘述何者<b>錯誤</b>？ (A) 蒸發只發生在液面　(B) 水沸騰時溫度保持不變　(C) 溫度越高，水蒸發越快　(D) 90°C 的水會沸騰
+      <details><summary>👀 看答案</summary><div class="a"><b>(D)</b>：一大氣壓下水要到 100°C 才沸騰；90°C 只會蒸發。</div></details></div>
+    <div class="xp"><span class="qn">2.</span>晒在陽台的濕衣服，沒有到 100°C 也會乾，是因為水發生了什麼變化？
+      <details><summary>👀 看答案</summary><div class="a"><b>蒸發</b>（任何溫度都會發生）。</div></details></div>
+    <div class="xp"><span class="qn">3.</span>同樣 200 毫升的水，一杯 80°C、一杯 30°C，放在室內一天，下列何者<b>錯誤</b>？ (A) 兩杯都會因蒸發而減少　(B) 80°C 那杯蒸發得比較快　(C) 80°C 那杯會沸騰　(D) 30°C 那杯剩得比較多
+      <details><summary>👀 看答案</summary><div class="a"><b>(C)</b>：80°C 沒到沸點，而且放著會變涼，不會沸騰。</div></details></div>
+  </div>
+
+  <a class="go" href="branden-sci-k12.html">📄 到第 12 回試題卷：錯題重新練習（9 題）＋每題的額外練習</a>
+</main>
+<footer>答案與錯誤原因由本站重新計算整理；照片上看不清楚的字跡已註明。額外練習是本站自編。</footer>
+<script>
+(function(){
+  var btn = document.getElementById('hideBtn'), K = 'winnerHide';
+  function set(on){ document.body.classList.toggle('hide', on); btn.classList.toggle('on', on);
+    btn.textContent = on ? '👀 顯示全部正解和原因' : '🙈 遮住正解和原因（先自己重算）';
+    try{ localStorage.setItem(K, on ? '1' : ''); }catch(e){} }
+  btn.addEventListener('click', function(){ set(!document.body.classList.contains('hide')); });
+  document.addEventListener('click', function(e){ var a = e.target.closest('.ans');
+    if (a && document.body.classList.contains('hide')) a.classList.toggle('peek'); });
+  try{ set(localStorage.getItem(K) === '1'); }catch(e){ set(false); }
+})();
+</script>
+<script src="/points.js?v=20261129a"></script>
+<script>if (window.Points) Points.mount(document.getElementById('ptsHome'), { compact: true });</script>
+<script src="/dict/dict.js?v=20261118a" defer></script>
+</body>
+</html>
