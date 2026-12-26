@@ -159,3 +159,5 @@
 - 版本：`fixkit.js?v=20261216a`（國家地理 `points-glue.js?v=20261216a`，72 頁；首頁 `cards/index.html`）、`lifefix.js?v=20261216a`（47 頁）、`eqfix.js?v=20261216a`（54 頁）、`exam.js`／`exam.css?v=20261216a`（贏家 4 頁＋`tools/winner/build_exam.py`）。
 - 測試（127.0.0.1、假名字 ZZTEST、`Points.earn` 換成記錄函式、擋掉試算表）：國家地理第 1 週閱讀理解、美式生活館速食點餐聽力測驗（全對、答錯 3 題兩種）、圖解單字 home-4 拼字、第二期 W3 和第一期第 1 週文法測驗、贏家自然週考 10：交卷時都沒有記點、沒送試算表；訂正到全對才出現送出成績；送出後點數＝第一次分數＋補 1 點、試算表兩筆；送出前離開會跳確認、送出後不會。我的字卡小測驗用同一支 fixkit，沒有另外跑。真的後端沒測。
 - 這個 repo：`cards/fixkit.js`（和國家地理那份一樣）、`dict/dict.js`（圖解單字規則）、`school/winner/exam.js`。
+
+- **每日紀錄顯示段考題庫作答時間（2026-12-26，`progress.js?v=20261226a`）**：「第一次答錯」欄開頭的「⏱ N 分 N 秒｜」拆出來顯示「⏱ 作答時間」，其餘照舊當答錯清單。計時在 exam-bank `sync.js`，細節見 exam-bank 的 CLAUDE.md「測驗計時」。

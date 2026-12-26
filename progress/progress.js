@@ -148,10 +148,12 @@
     if (!recs.length && !fx.length) h += '<p style="color:#8A7A5C">這一天沒有送出測驗。</p>';
     recs.slice().reverse().forEach(function (r) {
       var f = findItem(r[1], r[2]), pct = r[4] ? Math.round(r[3] / r[4] * 100) : 0;
+      // 段考題庫的作答時間放在「第一次答錯」欄開頭：「⏱ 12 分 34 秒｜第 …題」（2026-12-26）
+      var tm = /^⏱ ([^｜]*)(?:｜|$)/.exec(r[5] || ''), wr = tm ? r[5].slice(tm[0].length) : r[5];
       h += '<div class="pg-rec"><span class="t">' + esc(r[0].slice(11, 16)) + '</span><span>' +
         (f ? f.hub.icon + ' <a href="' + esc(f.it.u) + '">' + esc(f.it.t) + '</a>' : esc(r[1])) +
-        '<small>' + esc(r[2] || '') + (/交卷$/.test(r[2]) ? '（還沒訂正完、沒按「送出成績」，點數還沒記）' : '') + '</small>' +
-        (r[5] ? '<span class="w">✗ 答錯：' + r[5].split('｜').map(esc).join('<i>｜</i>') + '</span>' : '') + '</span>' +
+        '<small>' + esc(r[2] || '') + (/交卷$/.test(r[2]) ? '（還沒訂正完、沒按「送出成績」，點數還沒記）' : '') + (tm ? '　⏱ 作答時間 ' + esc(tm[1]) : '') + '</small>' +
+        (wr ? '<span class="w">✗ 答錯：' + wr.split('｜').map(esc).join('<i>｜</i>') + '</span>' : '') + '</span>' +
         '<span class="s ' + (pct >= 80 ? 'ok' : pct >= 60 ? 'mid' : 'bad') + '">' + r[3] + ' / ' + r[4] + '（' + pct + '%）</span></div>';
     });
     fx.slice().reverse().forEach(function (f) {
