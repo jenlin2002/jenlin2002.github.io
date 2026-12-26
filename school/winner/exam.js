@@ -577,7 +577,7 @@
       if (S.phase === 'first'){ msg.innerHTML = '共 ' + qs.length + ' 題、' + T + ' 格。全部寫完再交卷。'; btn.textContent = '✅ 確認交卷'; btn.hidden = false; rbtn.hidden = true; }
       else {
         var f = S.first, pct = Math.round(f.right / f.total * 100);
-        var base = '第一次成績：答對 <b>' + f.right + ' / ' + f.total + '</b> 格，<b class="big">' + pct + ' 分</b>';
+        var base = '第一次成績：答對 <b>' + f.right + ' / ' + f.total + '</b> 格，<b class="big">' + pct + ' 分</b>' + (f.ms != null ? '　⏱ 作答時間 <b>' + timeText(f.ms) + '</b>' : '');
         if (S.phase === 'fix'){
           var left = qs.filter(function(q){ return !S.ok[q.dataset.id].every(Boolean); }).length;
           msg.innerHTML = base + '<br><span class="r">還有 ' + left + ' 題要訂正</span>：看紅色的提示和正確算式，在答案格重新寫，再按「送出訂正」。全部訂正完按「📤 送出成績」才記點數（再補送 1 點）。';
@@ -594,7 +594,8 @@
     btn.addEventListener('click', function(){
       if (S.phase === 'ready'){   // 送出成績：第一次的分數記點；有訂正再補送 1 點
         var F = S.first;
-        if (window.Points && who) Points.earn({ name: who, label: window.EXAM_LABEL, mode: '贏家重新練習', correct: F.right, total: F.total, wrong: (F.wrong || []).join('、') });
+        if (window.Points && who) Points.earn({ name: who, label: window.EXAM_LABEL, mode: '贏家重新練習', correct: F.right, total: F.total,
+          wrong: [F.ms != null ? '⏱ ' + timeText(F.ms) : '', (F.wrong || []).join('、')].filter(Boolean).join('｜') });   // 首頁每日紀錄會把「⏱ …｜」拆開顯示成作答時間
         if (F.right < F.total && window.Points && who) setTimeout(function(){ Points.earn({ name: who, label: window.EXAM_LABEL, mode: '訂正完成', correct: 1, total: 1, kind: 'fix-bonus' }); }, 2500);
         S.phase = 'done'; save(); render();
         document.getElementById('score').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -615,21 +616,60 @@
       var allDone = qs.every(function(q){ return S.ok[q.dataset.id].every(Boolean); });
       if (S.phase === 'first'){
         var T = total(), R = qs.reduce(function(a, q){ return a + S.ok[q.dataset.id].filter(Boolean).length; }, 0);
-        S.first = { right: R, total: T, at: Date.now(), wrong: wrongList };
+        if (run) addTime();
+        run = false;
+        S.first = { right: R, total: T, at: Date.now(), wrong: wrongList, ms: S.ms || 0 };
         S.phase = allDone ? 'ready' : 'fix';
       } else if (allDone){
         S.phase = 'ready';
       }
-      save(); render();
+      save(); render(); tick();
       document.getElementById('score').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     rbtn.addEventListener('click', function(){
       if (!confirm('清除這次的成績和答案，重新作答？（點數只算第一次）')) return;
-      S = { phase: 'first', ans: {}, ok: {}, hist: {} }; save();
+      S = { phase: 'first', ans: {}, ok: {}, hist: {}, ms: 0 }; save();
       qs.forEach(function(q){ inputs(q).forEach(function(x){ x.value = ''; x.classList.remove('good', 'wrong'); }); });
       render();
     });
     window.addEventListener('beforeunload', function(e){ if (S.phase === 'fix' || S.phase === 'ready'){ e.preventDefault(); e.returnValue = ''; } });
+
+    /* ---------- ⏱ 測驗計時（2026-12-26 使用者要求，規則同段考題庫 exam-bank/sync.js） ----------
+       第一次打開「錯題重新練習」分頁（已登入）開始計時，第一次「確認交卷」成功才停；訂正不計時。
+       離開頁面暫停，已經寫了答案或算式的話下次接著算（存在 S.ms）；休眠超過 30 分鐘的空檔不算。 */
+    var clk = document.createElement('div'), run = false, lastT = 0, savedT = 0, redoSec = document.getElementById('redo');
+    clk.className = 'exam-clock'; clk.hidden = true; clk.setAttribute('role', 'timer'); clk.setAttribute('aria-label', '測驗時間');
+    document.body.appendChild(clk);
+    var began = Object.keys(S.ans).some(function(id){ return (S.ans[id] || []).some(function(v){ return v && v.trim(); }); }) ||
+      [].some.call(redoSec.querySelectorAll('.ws'), function(w){ return get(K('Pad', w.dataset.k)) || get(K('Photo', w.dataset.k)); });
+    if (S.phase === 'first' && !began) S.ms = 0;
+    function p2(n){ return (n < 10 ? '0' : '') + n; }
+    function timeText(ms){
+      var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+      return (h ? h + ' 小時 ' : '') + (h || m ? m + ' 分 ' : '') + (s % 60) + ' 秒';
+    }
+    function addTime(){ var now = Date.now(), d = now - lastT; if (d > 0 && d < 1800000) S.ms = (S.ms || 0) + d; lastT = now; }
+    function placeClock(){   // 固定在右上角：避開上面的分頁列；手寫區全螢幕時移到工具列下面（真的全螢幕只看得到手寫區裡面的東西）
+      var full = document.querySelector('.pad.full'), host = full || document.body, bar = full ? full.querySelector('.bar') : document.querySelector('.tabs');
+      if (clk.parentNode !== host) host.appendChild(clk);
+      var r = bar.getBoundingClientRect();
+      clk.style.top = (full || r.top <= 1 ? Math.max(full ? 0 : 54, r.bottom + 6) : 54) + 'px';
+    }
+    function tick(){
+      if (S.phase !== 'first') run = false;
+      else if (!run && !redoSec.hidden && !document.querySelector('.pts-gate')){ run = true; lastT = Date.now(); }
+      if (run){ addTime(); if (Date.now() - savedT > 5000){ savedT = Date.now(); save(); } }
+      var ms = S.phase === 'first' ? S.ms || 0 : S.first && S.first.ms;
+      clk.hidden = S.phase === 'first' ? !run && redoSec.hidden : ms == null;   // 還沒打開重新練習、或計時功能之前的舊成績，不顯示
+      if (clk.hidden) return;
+      var s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
+      clk.classList.toggle('stop', S.phase !== 'first');
+      clk.textContent = (S.phase !== 'first' ? '✅ 用時 ' : '⏱ ') + (h ? h + ':' : '') + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60);
+      placeClock();
+    }
+    setInterval(tick, 500);
+    window.addEventListener('scroll', placeClock, { passive: true }); window.addEventListener('resize', placeClock);
+    window.addEventListener('pagehide', function(){ if (run && S.phase === 'first'){ addTime(); save(); } });
 
     /* 問 AI */
     qs.forEach(function(q){

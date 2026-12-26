@@ -179,3 +179,8 @@ body.padfull{ overflow:hidden; }
 .ask-a pre{ white-space:pre-wrap; font-size:12px; color:#C9D3CB; }
 footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-top:1px solid var(--line); }
 @media print{ .tabs, .tb, .pad .bar, .photo, .reveal, .all, #ptsHome, .home-link{ display:none !important; } section[hidden]{ display:block !important; } body{ background:#fff; color:#000; } }
+/* ⏱ 測驗時鐘（2026-12-26）：右上角固定，top 由 exam.js 算 */
+.exam-clock{ position:fixed; top:54px; right:14px; z-index:1001; background:#0F241B; color:#fff; border:2px solid var(--yellow); border-radius:999px; padding:5px 14px; font:800 17px/1.3 'Noto Sans TC', sans-serif; font-variant-numeric:tabular-nums; box-shadow:0 3px 10px rgba(0,0,0,.35); pointer-events:none; }
+.exam-clock.stop{ background:#2e7d4f; border-color:var(--green); }
+.exam-clock[hidden]{ display:none; }
+@media print{ .exam-clock{ display:none; } }
