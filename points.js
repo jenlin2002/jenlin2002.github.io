@@ -664,6 +664,8 @@
       document.body.appendChild(celeEl);
     }
     if (d.per != null && d.rate != null && d.earned > 0) line += '📊 答對率 <b>' + Math.round(d.rate * 100) + '%</b>，每題 <b>' + d.per + ' 點</b>' + (d.per < 1 ? '（答對率到 60% 就有每題 1 點）' : d.per < 1.5 ? '（答對率到 90% 每題 1.5 點！）' : d.per < 2 ? '（全對每題 2 點！）' : '（全對，最高級！）') + '<br>';
+    // 一般測驗（2026-12-26）：每題 1 點，全對多送；答對率太低每題 0.25 點
+    if (d.basicPer != null && d.earned > 0) line += '📊 答對率 <b>' + Math.round(d.rate * 100) + '%</b>，每題 <b>' + d.basicPer + ' 點</b>' + (d.extra ? '，🌟 全對多送 <b>' + d.extra + ' 點</b>！' : d.basicPer < 1 ? '（答對率到 30% 就有每題 1 點）' : '') + '<br>';
     line += streakText(d);
     if (milestone) {
       title = '🏆 恭喜 ' + who + '，達到 ' + (Math.floor(bal / step) * step) + ' 點！';
@@ -693,7 +695,7 @@
     var n = ruleNums(), lim = n.lim;
     return '<div class="pts-rules"><div class="pts-rt">📖 點數規則</div>' +
       '<div class="pts-rs">怎麼賺點數</div><ul>' +
-      '<li>答對 1 題得幾點，看這份測驗的<b>答對率</b>（測驗做完會自動加，四捨五入成整數）：' + tiersText(true) + '</li>' +
+      earnRulesHtml() +
       '<li>同一份測驗，<b>每天只有第一次</b>會加點，重做不再加</li>' +
       '<li>每天最多賺 <b>' + n.cap + ' 點</b></li>' +
       '<li>✏️ <b>測驗後的訂正</b>：送出成績後有錯題，要按「訂正錯誤」把錯的題目重新作答，直到全對才能離開；訂正時答對<b>不另外加點</b>（點數只算第一次作答），錯題<b>全部訂正完成再補送 ' + n.fix + ' 點</b>（同一份測驗每天一次，不算在每天上限內）</li>' +
@@ -703,6 +705,17 @@
       '<li><b>' + n.money.points + ' 點</b> = ' + esc(n.money.label) + '</li>' +
       '<li>按「兌換」後<b>馬上扣點</b>，系統會寄信通知爸媽，由爸媽幫你處理</li>' +
       '<li>每一筆賺到和用掉的點數，都會記在下面的明細裡</li></ul></div>';
+  }
+  // 一般測驗每題 1 點＋全對多送，段考題庫照答對率（2026-12-26；後端 rules.basic，還沒更新的後端沒有，照舊全部看答對率）
+  function earnRulesHtml() {
+    var b = state.rules && state.rules.basic, tail = '（測驗做完會自動加，四捨五入成整數）：' + tiersText(true) + '</li>';
+    if (!b) return '<li>答對 1 題得幾點，看這份測驗的<b>答對率</b>' + tail;
+    var from = b.bonusMin, ex = b.bonus.map(function (x, i) {
+      var s = (i < b.bonus.length - 1 ? from + '～' + x.max + ' 題' : from + ' 題以上') + ' <b>+' + x.add + ' 點</b>'; from = x.max + 1; return s;
+    }).join('、');
+    return '<li>一般測驗：答對 1 題 <b>' + b.per + ' 點</b>；答對率低於 ' + Math.round(b.lowRate * 100) + '% 時每題 <b>' + b.lowPer + ' 點</b>（要認真想，不要用猜的）</li>' +
+      '<li>🌟 一般測驗<b>全對多送</b>：' + ex + '（' + (b.bonusMin - 1) + ' 題以下不送）</li>' +
+      '<li><b>國中段考題庫</b>：答對 1 題得幾點，看這份測驗的<b>答對率</b>' + tail;
   }
   // 答對率級距（後端 rules.rateTiers；還沒更新的後端沒有，用預設）
   function tiers() {
@@ -718,7 +731,7 @@
   }
   function rulesLine() {
     var n = ruleNums();
-    return '答對 1 題 = 0.25～2 點（答對率越高越多）・' + n.time.points + ' 點 = ' + n.time.minutes + ' 分鐘電腦・' + n.money.points + ' 點 = NT$50';
+    return (state.rules && state.rules.basic ? '答對 1 題 = ' + state.rules.basic.per + ' 點，全對多送（段考題庫看答對率）・' : '答對 1 題 = 0.25～2 點（答對率越高越多）・') + n.time.points + ' 點 = ' + n.time.minutes + ' 分鐘電腦・' + n.money.points + ' 點 = NT$50';
   }
 
   function renderModal() {
