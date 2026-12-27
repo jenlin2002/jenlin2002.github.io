@@ -3,6 +3,8 @@
 // 用法：
 //   { mode:'ocr', n, image }：辨識整理，圖上 n 行（左邊紅色編號）→ 回 { lines:[n 個字串] }
 //   { mode:'ocr1', image }：訂正一行 → 回 { lines:[1 個字串] }
+//   { mode:'page', image }：好幾行黏在一起，AI 自己分行 → 回 { lines:[不固定幾行] }（2026-12-27）
+//   { mode:'tutor', kind:'hint'|'example'|'stuck', q, ans, work, lines 或 image（可省略）, prev } → 提示，不給答案 → { answer }
 //   { lines:[…], q, ans, work, mine }：孩子確認過的算式文字 → 文字模型逐行批改 → { answer }
 //   沒有 mode、沒有 lines，有 image：直接看圖批改 → { answer }
 // 只有登入（Cloudflare Access＋USER_MAP 裡的人）才能用。
@@ -37,6 +39,22 @@ export async function onRequestPost({ request, env }) {
   const info = { q: String(b.q || '').slice(0, 1500), ans: String(b.ans || '').slice(0, 300), work: (Array.isArray(b.work) ? b.work : []).slice(0, 12).map((x) => String(x).slice(0, 300)), mine: String(b.mine || '').slice(0, 300) };
   let r;
 
+  if (b.mode === 'tutor') {
+    const ask = {
+      hint: '學生說「給我提示」。看學生寫到哪裡，只提示下一步的方向或要用的觀念，用一個問題引導，最多 3 句。',
+      example: '學生說「舉個例子」。出一題觀念相同、數字不同而且比較簡單的題目，一步一步示範怎麼做，最後請學生回到原題試試看。',
+      stuck: '學生說「還是不懂」。換一種更簡單的說法解釋觀念，再示範原題的下一步（只有一步），最多 5 句。',
+    }[b.kind];
+    if (!ask) return json({ ok: false, error: 'kind' }, 400);
+    const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
+    const im = String(b.image || ''), useImg = !ls.length && /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
+    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 600, timeoutMs: 30000, text: head(info) +
+      '（正確答案和算式只給你參考，絕對不要告訴學生最後答案，也不要把整題做完。）\n' +
+      (ls.length ? '學生目前寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生目前寫的算式。\n' : '學生還沒有寫算式。\n') +
+      (b.prev ? '你上一次的提示：' + String(b.prev).slice(0, 800) + '\n' : '') + ask });
+    return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+  }
+
   if (Array.isArray(b.lines) && b.lines.length) {
     // 孩子已經「辨識整理」並確認過每一行：用文字批改（文字模型算數學比看圖模型準）
     const lines = b.lines.slice(0, 30).map((x) => String(x).slice(0, 200));
@@ -49,6 +67,13 @@ export async function onRequestPost({ request, env }) {
 
   const img = String(b.image || '');
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 4e6) return json({ ok: false, error: 'image' }, 400);
+
+  if (b.mode === 'page') {
+    r = await runAI(env, { sys: OCR_SYS, image: img, maxT: 900, jsonOut: true, accept: parseList, timeoutMs: 25000, text:
+      '圖片裡是學生手寫的數學算式，可能有好幾行，行距很近，也可能寫歪。直式分數的分子、分數線、分母是同一行。' +
+      '請由上到下，一行算式抄成一個字串，只輸出一個 JSON 陣列，例如 ["5x²−x＝6","5x²−x−6＝0"]。' });
+    return r.value ? json({ ok: true, aiReady: true, lines: r.value.filter(Boolean).slice(0, 40), model: r.model }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+  }
 
   if (b.mode === 'ocr' || b.mode === 'ocr1') {
     const n = b.mode === 'ocr' ? Math.max(1, Math.min(12, +b.n || 1)) : 1;

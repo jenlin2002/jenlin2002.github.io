@@ -7,10 +7,10 @@
 export const VISION_MODELS = [
   '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/mistralai/mistral-small-3.1-24b-instruct',
-  '@cf/google/gemma-3-12b-it',
   '@cf/meta/llama-3.2-11b-vision-instruct',
+  '@cf/google/gemma-4-26b-a4b-it',   // 2026-12-27：gemma-3-12b、llama-3.1-8b-instruct 已列入 Cloudflare 停用名單，換掉
 ];
-export const TEXT_MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct'];
+export const TEXT_MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fp8'];
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
 
 export function ready(env) { return !!(env.AI || env.GEMINI_API_KEY); }

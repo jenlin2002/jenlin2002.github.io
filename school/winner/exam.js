@@ -65,7 +65,10 @@
   }
   document.addEventListener('click', function(e){
     var b = e.target.closest('.chkbtn'); if (!b) return;
-    var q = b.closest('.q'), out = q.querySelector('.chk-out'), info = JSON.parse(q.querySelector('.qtext').textContent);
+    var q = b.closest('.q'); grade(q, q.querySelector('.chk-out'), b);
+  });
+  function grade(q, out, b){
+    var info = JSON.parse(q.querySelector('.qtext').textContent);
     var dk = 'winnerChk:' + new Date().toISOString().slice(0, 10), n = +(get(dk) || 0);
     out.hidden = false;
     if (n >= 20){ out.textContent = '今天在這台裝置已經請 AI 看了 20 次，明天再試。'; return; }
@@ -90,7 +93,59 @@
         .catch(function(m){ out.textContent = '本站 AI 現在用不了：' + (typeof m === 'string' ? m : '連不上（在本機測試時不會有 AI）。') + ' 也可以把手寫區截圖，用「到 Gemini 問」或「到 ChatGPT 問」貼上圖片。'; })
         .then(function(){ b.disabled = false; });
     });
-  });
+  }
+
+  /* ---------- 🤖 全螢幕：左邊手寫、右邊 AI 老師（2026-12-27） ----------
+     左下角的手寫框固定 16:10（和 Wacom Intuos S／M 的書寫區一樣），貼齊螢幕左邊和下緣，所以數位板只要框選一次。
+     錯題重新練習在「確認交卷」之前，提示、批改、完整解答都鎖住（不影響第一次的分數）；額外練習不計分，隨時可以用。 */
+  function locked(q){ return q.classList.contains('rq') && q.querySelector('.chkbox').hidden; }
+  function tutorKit(el, q){
+    var side = el.querySelector('.tw-side'), out = side.querySelector('.tw-out'), top = el.querySelector('.tw-q'), info = JSON.parse(q.querySelector('.qtext').textContent), prev = '';
+    var ans = q.querySelector('.ansrow'), mark = document.createComment('ansrow'), body = document.createElement('div');
+    body.className = 'tw-body';
+    function lock(){ var L = locked(q); side.classList.toggle('locked', L); side.querySelector('.tw-lock').hidden = !L; return L; }
+    function say(t){ out.hidden = false; out.textContent = t; }
+    function act(kind, b){
+      if (lock()){ say('🔒 先自己算完。全部題目按「✅ 確認交卷」之後，這裡就可以要提示、請 AI 批改。'); return; }
+      out.hidden = false;
+      if (kind === 'grade') return grade(q, out, b);
+      if (kind === 'full'){ out.innerHTML = q.querySelector('.sol').innerHTML; return; }
+      var cap = dayCount('Tutor', 40);
+      if (cap.over) return say('今天在這台裝置已經問了 40 次，明天再試。');
+      var lines = el._ocr.lines();
+      say('🤖 AI 老師想一下…'); b.disabled = true;
+      (lines ? Promise.resolve(null) : workImage(q)).then(function(img){
+        var body = { mode: 'tutor', kind: kind, q: info.q, ans: info.ans, work: info.work, prev: prev };
+        if (lines) body.lines = lines; else if (img) body.image = img;
+        return aiPost(body);
+      }).then(function(j){
+        cap.add(); prev = j.answer || '';
+        out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(prev).replace(/\n/g, '<br>') + '<div class="legend">AI 也可能說錯，自己再想一想。</div>';
+      }).catch(function(m){ say('AI 老師現在用不了：' + (typeof m === 'string' ? m : '發生錯誤。')); }).then(function(){ b.disabled = false; });
+    }
+    side.addEventListener('click', function(e){ var b = e.target.closest('[data-tw]'); if (b) act(b.dataset.tw, b); });
+    function size(){   // 手寫框 16:10；觸控平板不用配合數位板，直接用滿高度
+      var w = innerWidth, h = innerHeight, sw = Math.max(320, w * 0.208), th = Math.max(84, h * 0.12);
+      var zw = Math.min(w - sw, (h - th) * 1.6), zh = zw / 1.6;
+      if (window.matchMedia && matchMedia('(pointer:coarse)').matches){ zw = w - sw; zh = h - th; }
+      el.style.setProperty('--zw', Math.floor(zw) + 'px'); el.style.setProperty('--zh', Math.floor(zh) + 'px');
+      if (body.parentNode !== top) top.appendChild(body);   // 題目太長、上面放不下時，移到右邊欄
+      top.classList.remove('long'); if (top.scrollHeight > top.clientHeight + 4){ top.classList.add('long'); side.prepend(body); }
+      var d = window.devicePixelRatio || 1;
+      side.querySelector('.tw-px').textContent = '左 0、上 ' + Math.round((h - Math.floor(zh)) * d) + '、右 ' + Math.round(Math.floor(zw) * d) + '、下 ' + Math.round(h * d);
+    }
+    return { act: act, size: size,
+      open: function(){
+        top.innerHTML = '<b class="no">' + q.querySelector('.no').innerHTML + '</b><span class="tw-see">題目在右邊 ➡</span>';
+        body.innerHTML = q.querySelector('.qt').innerHTML + (q.querySelector('.opts') ? q.querySelector('.opts').outerHTML : '');
+        if (ans && ans.parentNode === q){ ans.before(mark); side.querySelector('.tw-ans').appendChild(ans); }
+        side.appendChild(el.querySelector('.ocr')); lock(); size();
+      },
+      close: function(){
+        if (mark.parentNode) mark.replaceWith(ans);
+        el.querySelector('.pad-area').after(el.querySelector('.ocr'));
+      } };
+  }
 
   /* ---------- 手寫區 ---------- */
   // 手寫區寬 1000、高預設 640（可按「加長」每次 +480，最多 4800）；外框固定高度，右邊有可以拖的捲動條；右上角全螢幕。
@@ -98,13 +153,22 @@
   function initPad(el){
     if (el.dataset.ready) return; el.dataset.ready = '1';
     var wk = el.closest('.ws').dataset.k, k = K('Pad', wk), hk = K('PadH', wk), H = Math.min(HMAX, Math.max(H0, +get(hk) || H0));
-    el.innerHTML = '<div class="bar"><button type="button" data-t="pen" class="on">✏️ 黑筆</button><button type="button" data-t="red">🖍 紅筆</button>' +
+    el.innerHTML = '<div class="tw-q"></div><div class="tw-zone"><div class="bar"><button type="button" data-t="pen" class="on">✏️ 黑筆</button><button type="button" data-t="red">🖍 紅筆</button>' +
       '<button type="button" data-t="eraser">🧽 橡皮擦</button><button type="button" data-a="undo">↩ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
       '<button type="button" data-a="longer">➕ 加長</button><button type="button" data-a="ocr" class="ocrbtn">🔎 辨識整理</button><button type="button" data-a="typed" class="typedbtn" hidden>📝 顯示打字版</button>' +
-      '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕</button></div>' +
+      '<button type="button" data-a="tip" class="tw">💡 提示</button><button type="button" data-a="grade" class="tw">🤖 批改</button>' +
+      '<button type="button" data-a="prev" class="tw">◀ 上一題</button><button type="button" data-a="next" class="tw">下一題 ▶</button>' +
+      '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕＋AI 老師</button></div>' +
       '<div class="pad-area"><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
       '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div></div>' +
-      '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動；寫完按「🔎 辨識整理」，算式會一行一行變成文字給你檢查。</div>';
+      '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動；寫完按「🔎 辨識整理」，算式會一行一行變成文字給你檢查。</div></div>' +
+      '<div class="tw-side"><div class="tw-ans"></div><div class="tw-h">🤖 AI 老師</div>' +
+      '<div class="tw-lock">🔒 確認交卷後才能用提示和批改</div>' +
+      '<div class="tw-btns"><button type="button" data-tw="hint">💡 給我提示</button><button type="button" data-tw="example">🧩 舉個例子</button>' +
+      '<button type="button" data-tw="stuck">🤔 還是不懂</button><button type="button" data-tw="full">📖 完整解答</button>' +
+      '<button type="button" data-tw="grade" class="main">🤖 批改我的算式</button></div><div class="tw-out" hidden></div>' +
+      '<details class="tw-set"><summary>🖊 Wacom 數位板怎麼設定</summary>在 Wacom Center 的「鏡射」把螢幕範圍框到<b>左下角的黃色框</b>（數位板那邊維持整塊）。以這個螢幕的左上角為 0，框的位置是：<b class="tw-px"></b>。每一題的框都在同一個位置，設定一次就好。</details></div>';
+    var qEl = el.closest('.q'), T = tutorKit(el, qEl);
     var c = el.querySelector('canvas'), ctx = c.getContext('2d'), tool = 'pen', down = false, last = null, hist = [];
     var sc = el.querySelector('.pad-scroll'), vb = el.querySelector('.vbar'), th = el.querySelector('.vthumb'), fb = el.querySelector('.fullbtn');
     c.style.aspectRatio = W + '/' + H;
@@ -142,8 +206,10 @@
     if (window.ResizeObserver) new ResizeObserver(upd).observe(sc);
     /* 全螢幕：支援的瀏覽器用真的全螢幕；iPhone 等不支援的，用整個畫面蓋滿的方式 */
     function setFull(on){
-      el.classList.toggle('full', on); document.body.classList.toggle('padfull', on);
-      fb.textContent = on ? '🗗 縮小' : '⛶ 全螢幕';
+      var tw = on && innerWidth >= 1000 && innerWidth > innerHeight, was = el.classList.contains('tutor');
+      el.classList.toggle('full', on); el.classList.toggle('tutor', tw); document.body.classList.toggle('padfull', on);
+      fb.textContent = on ? '🗗 縮小' : '⛶ 全螢幕＋AI 老師';
+      if (tw && !was) T.open(); else if (!tw && was) T.close(); else if (tw) T.size();
       requestAnimationFrame(function(){
         if (on && sc.clientWidth){   // 全螢幕時寫字區至少填滿整個畫面（手機直拿時特別需要）
           var need = Math.ceil(sc.clientHeight * W / sc.clientWidth);
@@ -152,12 +218,15 @@
         upd();
       });
     }
+    el._setFull = setFull;
+    window.addEventListener('resize', function(){ if (el.classList.contains('full')) setFull(true); });
     fb.addEventListener('click', function(){
       var on = !el.classList.contains('full');
       setFull(on);
       try{
-        if (on && el.requestFullscreen) el.requestFullscreen().catch(function(){});
-        else if (on && el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        var de = document.documentElement;   // 整頁全螢幕，換題時才不用離開再進來
+        if (on && de.requestFullscreen) de.requestFullscreen().catch(function(){});
+        else if (on && de.webkitRequestFullscreen) de.webkitRequestFullscreen();
         else if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       }catch(err){}
     });
@@ -180,7 +249,9 @@
     });
     c.addEventListener('pointermove', function(e){
       if (!down) return; e.preventDefault();
-      var p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p;
+      var L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!L.length) L = [e];   // 數位板取樣比畫面更新快，全部的點都畫，寫快時才不會變折線
+      ctx.beginPath(); ctx.moveTo(last.x, last.y);
+      L.forEach(function(ev){ last = pt(ev); ctx.lineTo(last.x, last.y); }); ctx.stroke();
     });
     function up(){ if (!down) return; down = false; save(); }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
@@ -191,11 +262,18 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.t){ tool = b.dataset.t; el.querySelectorAll('[data-t]').forEach(function(x){ x.classList.toggle('on', x === b); }); }
       else if (b.dataset.a === 'undo'){ if (hist.length){ ctx.putImageData(hist.pop(), 0, 0); save(); } }
-      else if (b.dataset.a === 'clear'){ if (!blank() && confirm('清除這一題的手寫？')){ hist.push(ctx.getImageData(0, 0, W, H)); ctx.clearRect(0, 0, W, H); save(); } }
+      else if (b.dataset.a === 'clear'){ if (!blank() && (el.classList.contains('full') || confirm('清除這一題的手寫？')))   /* 跳確認框會離開全螢幕；全螢幕時直接清，可按復原 */{ hist.push(ctx.getImageData(0, 0, W, H)); ctx.clearRect(0, 0, W, H); save(); } }
       else if (b.dataset.a === 'longer'){
         if (H >= HMAX){ alert('已經是最長了。'); return; }
         var top = sc.scrollTop; setH(Math.min(HMAX, H + STEP)); save();
         requestAnimationFrame(function(){ sc.scrollTop = top + sc.clientHeight * 0.6; upd(); });
+      }
+      else if (b.dataset.a === 'tip') T.act('hint', b);
+      else if (b.dataset.a === 'grade') T.act('grade', b);
+      else if (b.dataset.a === 'prev' || b.dataset.a === 'next'){
+        var ps = [].slice.call(el.closest('section').querySelectorAll('.pad')), to = ps[ps.indexOf(el) + (b.dataset.a === 'next' ? 1 : -1)];
+        if (!to) return;
+        setFull(false); to._setFull(true); to._wasFs = !!(document.fullscreenElement || document.webkitFullscreenElement); to.closest('.q').scrollIntoView({ block: 'start' });
       }
       else if (b.dataset.a === 'ocr') O.run(b);
       else if (b.dataset.a === 'typed') O.typed();
@@ -212,7 +290,12 @@
       .then(function(j){
         if (j.status === 401) throw '要在 bmlearn 網站登入才能用。';
         if (j.aiReady === false) throw '網站還沒設定 AI（家長要在 Cloudflare 開 Workers AI 綁定，或加 Gemini 金鑰）。';
-        if (!j.ok) throw 'AI 這次沒有回答，等一下再試。';
+        if (!j.ok){
+          var why = (j.tried || []).join('｜'); if (why) console.warn('AI tried:', why);
+          if (/neuron|quota|allocation|429/i.test(why)) throw '今天的免費 AI 額度可能用完了（每天早上 8 點重新計算）。';
+          if (/timeout/i.test(why)) throw 'AI 太久沒有回應，等一下再試。';
+          throw 'AI 這次沒有回答，等一下再試。' + (why ? '（原因：' + why.slice(0, 160) + '）' : '');
+        }
         return j;
       });
   }
@@ -236,6 +319,8 @@
     });
     return bands.map(function(B){ return [Math.max(0, B.t - 8), Math.min(h, B.b + 9), Math.max(0, B.l - 8), Math.min(w, B.r + 9)]; });
   }
+  var TALL = 130;   // 比這個高＝好幾行黏在一起（行距太近、寫歪），整塊送出請 AI 自己分行，不能縮成一行的高度
+  function tall(B){ return B[1] - B[0] > TALL; }
   function stackImage(c, boxes, from){   // 把幾行疊成一張圖，每行左邊寫紅色編號（給 AI 對照）
     // 2026-12-16 加快：每行縮到最高 80px、最寬 760px，JPEG 0.75（圖小，上傳和 AI 看圖都比較快）
     var LW = 60, maxW = 760, maxH = 80, gap = 20, parts = boxes.map(function(B){
@@ -280,6 +365,7 @@
     function load(){ try{ return JSON.parse(get(LK) || 'null'); }catch(e){ return null; } }
     function store(S){ put(LK, S ? JSON.stringify(S) : null); }
     function thumb(it){
+      if (it.pg && !it.fix) return '';
       if (it.fix) return '<img class="thumb" src="' + it.fix + '" alt="">';
       if (!it.box) return '<span class="thumb none">（打字）</span>';
       return '<canvas class="thumb" data-box="' + it.box.join(',') + '"></canvas>';
@@ -343,8 +429,8 @@
       };
     }
     function plainImage(src, B){   // 一行的圖（白底）
-      var bw = B[3] - B[2], bh = B[1] - B[0], o = document.createElement('canvas'); o.width = bw + 40; o.height = bh + 40;
-      var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(src, B[2], B[0], bw, bh, 20, 20, bw, bh);
+      var bw = B[3] - B[2], bh = B[1] - B[0], s = Math.min(1, 1400 / Math.max(bw, bh)), o = document.createElement('canvas'); o.width = Math.round(bw * s) + 40; o.height = Math.round(bh * s) + 40;
+      var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(src, B[2], B[0], bw, bh, 20, 20, bw * s, bh * s);
       return o.toDataURL('image/jpeg', 0.85);
     }
     box.addEventListener('click', function(e){
@@ -363,11 +449,15 @@
       var C = cache(), todo = [];
       boxes.forEach(function(B, i){ if (C[fps[i]] == null) todo.push(i); });
       if (!todo.length) return Promise.resolve({ texts: fps.map(function(f){ return C[f]; }), sent: 0 });
-      var groups = []; for (var i = 0; i < todo.length; i += 4) groups.push(todo.slice(i, i + 4));
+      var one = todo.filter(function(i){ return !tall(boxes[i]); }), groups = todo.filter(function(i){ return tall(boxes[i]); }).map(function(i){ return [i]; });
+      for (var i = 0; i < one.length; i += 4) groups.push(one.slice(i, i + 4));
       var next = 0;
       function worker(){
         if (next >= groups.length) return Promise.resolve();
         var g = groups[next++];
+        if (tall(boxes[g[0]])) return aiPost({ mode: 'page', image: plainImage(c, boxes[g[0]]) }).then(function(j){
+          var C1 = cache(); C1[fps[g[0]]] = (j.lines || []).join('\n') || '?'; putCache(C1);
+        }).then(worker);
         return aiPost({ mode: 'ocr', n: g.length, image: stackImage(c, g.map(function(i){ return boxes[i]; }), 0) }).then(function(j){
           var C2 = cache(); g.forEach(function(i, k2){ var t = (j.lines || [])[k2]; C2[fps[i]] = t == null ? '?' : String(t).trim(); }); putCache(C2);
         }).then(worker);
@@ -375,11 +465,12 @@
       var ws = []; for (var w = 0; w < Math.min(3, groups.length); w++) ws.push(worker());
       return Promise.all(ws).then(function(){ var C3 = cache(); return { texts: fps.map(function(f){ return C3[f] == null ? '?' : C3[f]; }), sent: todo.length }; });
     }
+    function bandFP(B){ return (tall(B) ? 'P' : '') + lineFP(c, B); }
     function auto(){   // 背景辨識（不顯示錯誤、不改畫面），每台裝置每天最多 200 次
       if (aiOff || busy || document.hidden) return;
       var r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-      var boxes = inkBands(c); if (!boxes.length) return;
-      var fps = boxes.map(function(B){ return lineFP(c, B); }), C = cache();
+      var boxes = inkBands(c).filter(function(B){ return !tall(B); }); if (!boxes.length) return;   // 整塊的每寫一筆都會變，背景先不送，省 AI 額度
+      var fps = boxes.map(function(B){ return bandFP(B); }), C = cache();
       if (fps.every(function(f){ return C[f] != null; })) return;
       var capA = dayCount('OcrAuto', 200); if (capA.over) return;
       busy = recognize(boxes, fps).then(function(res){ if (res.sent) capA.add(); }, function(e){ if (/還沒設定 AI|登入|連不上/.test(String(e))) aiOff = true; }).then(function(){ busy = null; });
@@ -388,15 +479,20 @@
       var boxes = inkBands(c);
       if (!boxes.length){ msg('手寫區還沒有寫字。'); return; }
       var old = load();
-      if (old && old.items.some(function(it){ return it.fix || !it.box; }) && !confirm('重新辨識會把你訂正過的行換掉，確定嗎？')) return;
+      if (old && old.items.some(function(it){ return it.fix || (!it.box && !it.pg); }) && !confirm('重新辨識會把你訂正過的行換掉，確定嗎？')) return;
       var cap = dayCount('Ocr', 60);
       if (cap.over){ msg('今天這台裝置辨識的次數用完了（60 次），明天再試。'); return; }
-      var fps = boxes.map(function(B){ return lineFP(c, B); }), C = cache(), need = fps.filter(function(f){ return C[f] == null; }).length;
+      var fps = boxes.map(bandFP), C = cache(), need = fps.filter(function(f){ return C[f] == null; }).length;
       btn.disabled = true; msg(need ? '🔎 切出 ' + boxes.length + ' 行，' + (need < boxes.length ? '其中 ' + need + ' 行是新的，' : '') + 'AI 辨識中…' : '🔎 整理中…');
       Promise.resolve(busy).then(function(){ return recognize(boxes, fps); }).then(function(res){
         if (res.sent) cap.add();
         var all = res.texts;
-        var items = boxes.map(function(B, i){ return { t: all[i] == null ? '?' : String(all[i]).trim(), box: B, fix: null }; });
+        var items = [];
+        boxes.forEach(function(B, i){
+          var t = all[i] == null ? '?' : String(all[i]).trim();
+          if (tall(B)) t.split('\n').forEach(function(s){ items.push({ t: s.trim(), box: null, fix: null, pg: 1 }); });
+          else items.push({ t: t, box: B, fix: null });
+        });
         var kept = items.filter(function(it){ return it.t !== ''; });   // AI 認為是塗鴉、雜點的行（回空字串）拿掉
         store({ sig: sig(), items: kept.length ? kept : items }); render();
         if (kept.length < items.length) msg('有 ' + (items.length - kept.length) + ' 處看起來不是算式（例如小點、短線），已經略過；如果其實是算式，按「➕ 新增一行」補上。');
@@ -652,6 +748,7 @@
     function placeClock(){   // 固定在右上角：避開上面的分頁列；手寫區全螢幕時移到工具列下面（真的全螢幕只看得到手寫區裡面的東西）
       var full = document.querySelector('.pad.full'), host = full || document.body, bar = full ? full.querySelector('.bar') : document.querySelector('.tabs');
       if (clk.parentNode !== host) host.appendChild(clk);
+      if (full && full.classList.contains('tutor')){ clk.style.top = '10px'; return; }
       var r = bar.getBoundingClientRect();
       clk.style.top = (full || r.top <= 1 ? Math.max(full ? 0 : 54, r.bottom + 6) : 54) + 'px';
     }
