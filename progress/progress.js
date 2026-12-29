@@ -32,6 +32,12 @@
     '.pg-grp{margin:8px 0 4px;font-weight:700;font-size:14px;color:#6B5A3A}' +
     '.pg-grp small{font-weight:500;color:#8A7A5C;margin-left:6px}' +
     '.pg-items{display:flex;flex-wrap:wrap;gap:6px}' +
+    '.pg-subs{border:1px solid #EADFC4;border-radius:12px;overflow:hidden;margin:4px 0 14px}' +
+    '.pg-sub{display:grid;grid-template-columns:104px 1fr;border-top:1px solid #EADFC4}' +
+    '.pg-sub:first-child{border-top:0}' +
+    '.pg-sub>b{padding:10px 8px 10px 10px;font-size:14px;line-height:1.4;border-left:5px solid #8A7A5C;background:#F6ECD2;color:#3B2F1E}' +
+    '.pg-sub>b small{display:block;font-weight:500;font-size:12px;color:#6B5A3A}' +
+    '.pg-sub>.pg-items{padding:10px;align-content:flex-start}' +
     '.pg-it{display:inline-block;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid #E3D6B8;background:#fff;color:#7A6A4C;text-decoration:none}' +
     '.pg-it.done{background:#E3F2E8;border-color:#9CCBAE;color:#2F6B4A;font-weight:600}' +
     '.pg-it.low{background:#FFF1DC;border-color:#E8B94A;color:#8A5A10}' +
@@ -89,7 +95,7 @@
     '.an-det .x{color:#B23A2A;font-weight:800}.an-det .o{color:#2F6B4A;font-weight:800}' +
     '.an-det small{display:block;color:#8A7A5C}' +
     '@media (max-width:640px){.an-r{min-width:80px}.an-det div{grid-template-columns:70px 18px 1fr}}' +
-    '@media (max-width:640px){.pg-row{grid-template-columns:1fr;gap:6px}.pg-num{text-align:left}.pg-card{padding:16px 14px}}';
+    '@media (max-width:640px){.pg-row{grid-template-columns:1fr;gap:6px}.pg-num{text-align:left}.pg-card{padding:16px 14px}.pg-sub{grid-template-columns:1fr}.pg-sub>b{padding:6px 10px}.pg-sub>b small{display:inline;margin-left:8px}}';
   document.head.appendChild(css);
 
   var cat = null, data = {}, who = '', kid = '', msg = '';
@@ -332,6 +338,19 @@
     });
     return best;
   }
+  // 國中段考：同一組裡混了好幾科（課本習作＝國文／英語／社會・地歷公；社會題庫＝地理／歷史／公民）就一科一列（2026-12-29）
+  // 科目從單元名稱開頭看，分列後單元名稱不再重複寫科目；只有一科的組照舊
+  var SUBJ = /^(國文|英語|數學|自然|(?:社會・)?(?:地理|歷史|公民))\s*(?=\S)/;
+  var SUBJ_C = { '國文': '#B5533C', '英語': '#3F6FA8', '數學': '#7A5BA6', '自然': '#3E8E7E', '地理': '#4E9A6E', '歷史': '#B07A12', '公民': '#A84E7C' };
+  function splitSubj(its) {
+    var rows = [], by = {};
+    for (var i = 0; i < its.length; i++) {
+      var m = SUBJ.exec(its[i].t);
+      if (!m) return null;
+      if (!by[m[1]]) rows.push(by[m[1]] = { name: m[1], n: 0, done: 0, chips: '' });
+    }
+    return rows.length > 1 ? { rows: rows, by: by } : null;
+  }
   function forKid(arr, k) { return arr.filter(function (x) { return !x.k || x.k === k; }); }
 
   function render() {
@@ -357,15 +376,18 @@
       var groups = hub.groups.filter(function (g) { return !g.kid || g.kid === kid; });
       var all = 0, done = 0, sum = 0, inner = '';
       groups.forEach(function (g) {
-        var its = forKid(g.items, kid), gd = 0, chips = '';
+        var its = forKid(g.items, kid), gd = 0, chips = '', sp = hub.id === 'school' ? splitSubj(its) : null;
         its.forEach(function (it) {
           var s = stat(it, keys, items);
           all++;
           if (s) { done++; gd++; sum += s[0]; }
           var tip = s ? '第一次 ' + s[0] + '%、最高 ' + s[1] + '%、做過 ' + s[2] + ' 次、最後 ' + s[3] : '還沒做';
-          chips += '<a class="pg-it' + (s ? (s[1] < 60 ? ' low' : ' done') : '') + '" href="' + esc(it.u) + '" title="' + esc(tip) + '">' + (s ? '✓ ' : '') + esc(it.t) + (s ? '　' + s[1] + '%' : '') + '</a>';
+          var sm = sp && SUBJ.exec(it.t), row = sm && sp.by[sm[1]], chip = '<a class="pg-it' + (s ? (s[1] < 60 ? ' low' : ' done') : '') + '" href="' + esc(it.u) + '" title="' + esc(tip) + '">' + (s ? '✓ ' : '') + esc(sm ? it.t.slice(sm[0].length) : it.t) + (s ? '　' + s[1] + '%' : '') + '</a>';
+          if (row) { row.n++; if (s) row.done++; row.chips += chip; } else chips += chip;
         });
-        if (its.length) inner += '<div class="pg-grp">' + esc(g.name) + '<small>' + gd + ' / ' + its.length + '</small></div><div class="pg-items">' + chips + '</div>';
+        if (its.length) inner += '<div class="pg-grp">' + esc(g.name) + '<small>' + gd + ' / ' + its.length + '</small></div>' + (sp ? '<div class="pg-subs">' + sp.rows.map(function (r) {
+          return '<div class="pg-sub"><b style="border-left-color:' + SUBJ_C[r.name.replace('社會・', '')] + '">' + esc(r.name) + '<small>' + r.done + ' / ' + r.n + '</small></b><div class="pg-items">' + r.chips + '</div></div>';
+        }).join('') + '</div>' : '<div class="pg-items">' + chips + '</div>');
       });
       if (!all) return;
       var pct = Math.round(done / all * 100);
