@@ -168,13 +168,13 @@
 ### 贏家習作練習：辨識整理、請 AI 看算式、問 AI（/api/check-work、/api/ask-math，2026-12-13）
 - 和上面「AI 看過程」同一套：先 Workers AI（綁定 `AI`），沒開或失敗再用 Gemini（`GEMINI_API_KEY`），程式在 `functions/_ai.js`。**不用另外設定**，兩個有一個就能用；兩個都沒有時頁面顯示「網站還沒設定 AI」。
 
-### 贏家習作的批改、提示改用 Claude（2027-01-01，付費）
-「🤖 批改我的算式」「給我提示／舉個例子／還是不懂」先用 Claude，沒設金鑰或失敗才用上面免費的 Workers AI、Gemini。「辨識整理」會在背景自動送，照舊只用免費的。
+### 贏家習作的批改、提示、追問：免費 AI 失敗時用 Claude（2027-01-01，付費）
+「🤖 批改我的算式」「給我提示／舉個例子／還是不懂」「💬 追問」先用上面免費的 Workers AI、Gemini，都失敗才用 Claude（扣儲值）。「辨識整理」會在背景自動送，照舊只用免費的。
 1. 家長到 https://platform.claude.com 登入 Claude Console（和 claude.ai 是分開的帳務）→ Billing 儲值，並設每月花費上限、關掉自動儲值。
 2. API keys → Create key（名稱例如 bmlearn）→ 複製。
 3. Cloudflare → Workers & Pages → **bmlearn** → **Settings** → **Variables and Secrets** → **Add** → Type 選 **Secret**，名稱 **`ANTHROPIC_API_KEY`**，值貼金鑰 → Save。（金鑰只貼在這裡，不放 repo、不貼在對話裡。）
 4. GitHub Actions 按一次 Run workflow（重新部署才生效）。
-5. 測試：按「批改我的算式」，回答最下面寫「由 Claude 回答」就成功；寫「由備用 AI」就是 Claude 沒成功。
+5. 測試：按「批改我的算式」，回答最下面寫「由免費 AI」＝沒有花錢；免費的都失敗時才會寫「由 Claude 回答」。
 - 預設模型 `claude-opus-5-6`（每百萬 token 輸入 4 美元、輸出 20 美元；估計批改一題約 0.02～0.05 美元，實際看 Console 的用量）。想省錢：Variables 加 `CLAUDE_MODEL` = `claude-sonnet-5-6`（單價一半）。
 - 每台裝置每天最多批改 40 次、提示 40 次。送出的只有題目、答案和手寫圖片，沒有姓名。Claude Opus 5.6 的資料會保留 30 天。
 
