@@ -7,6 +7,7 @@
 //      可選：Variables 設 GEMINI_MODEL 指定模型（預設 gemini-flash-latest，失敗再試 gemini-3.6-flash、gemini-3.5-flash-lite）
 // 都沒有時回 aiReady:false。AI 意見只給孩子參考，不影響計分、點數。只有登入的人能用。
 import { whoAmI, json } from '../_auth.js';
+import { runAI } from '../_ai.js';
 
 const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 const MODELS = [
@@ -41,6 +42,7 @@ const SYSTEM =
 
 function task(b) {
   return describe(b) + '\n\n' +
+    (b.fig ? 'The top part of the image, ABOVE the red line, is the printed figure of the problem (use it to understand the problem, never copy it as working). The student\'s handwriting is BELOW the red line.\n' : '') +
     'Look at the handwritten working in the image. Do this:\n' +
     '1. Copy each handwritten line in order (plain text math, e.g. 3x+5=20, x^2, sqrt(2), 3/4). If a symbol is unreadable, write ? for it. Do not invent lines that are not in the image. ' +
     'IGNORE anything that is not math working: doodles, drawings, scribbled-over or blacked-out marks, and lines that are crossed out with a stroke. ' +
@@ -122,7 +124,7 @@ async function runGemini(env, m, b) {
 export async function onRequestPost({ request, env }) {
   const me = await whoAmI(request, env);
   if (!me || !me.name) return json({ ok: false, error: 'auth' }, 401);
-  if (!env.AI && !env.GEMINI_API_KEY) return json({ ok: false, aiReady: false });
+  if (!env.AI && !env.GEMINI_API_KEY && !env.ANTHROPIC_API_KEY) return json({ ok: false, aiReady: false });
   let b = {};
   try { b = await request.json(); } catch (e) {}
   const img = String(b.image || '');
@@ -154,6 +156,12 @@ export async function onRequestPost({ request, env }) {
         if (/gemini 429/.test(String(e && e.message))) break;   // Gemini 今天免費額度也用完
       }
     }
+  }
+  // 3. Claude（付費）：只有數學頁（b.claude），前面免費的都失敗才用（2027-01-02，和贏家頁同一個順序）
+  if (b.claude && env.ANTHROPIC_API_KEY) {
+    const r = await runAI({ ANTHROPIC_API_KEY: env.ANTHROPIC_API_KEY, CLAUDE_MODEL: env.CLAUDE_MODEL }, { sys: SYSTEM, text: task(b), image: img, accept: parse, claude: 'last', effort: 'low' });
+    if (r.value) return json({ ok: true, aiReady: true, ai: Object.assign(r.value, { model: r.model }) });
+    tried.push(...r.tried);
   }
   return json({ ok: false, aiReady: true, error: 'ai', tried });
 }

@@ -6,7 +6,7 @@
 //   { mode:'ocr', n, image }：辨識整理，圖上 n 行（左邊紅色編號）→ 回 { lines:[n 個字串] }
 //   { mode:'ocr1', image }：訂正一行 → 回 { lines:[1 個字串] }
 //   { mode:'page', image }：好幾行黏在一起，AI 自己分行 → 回 { lines:[不固定幾行] }（2026-12-27）
-//   { mode:'tutor', kind:'hint'|'example'|'stuck', q, ans, work, lines 或 image（可省略）, prev } → 提示，不給答案 → { answer }
+//   { mode:'tutor', kind:'hint'|'example'|'stuck'|'full'（完整解答，段考題庫數學用）, q, ans, work, lines 或 image（可省略）, prev } → 提示，不給答案 → { answer }
 //   { mode:'ask', open, q, ans, work, lines 或 image（可省略）, log:[{r:'ai'|'me', t}], ask } → 💬 追問，帶前面的對話 → { answer }
 //   { lines:[…], q, ans, work, mine }：孩子確認過的算式文字 → 文字模型逐行批改 → { answer }
 //   { mode:'final', q, slots:['x＝',…], lines 或 image }：從算式抄出最後答案（只用免費 AI）→ { answers:[和 slots 一樣多個字串，沒寫的是空字串] }
@@ -15,14 +15,14 @@
 import { whoAmI, json } from '../_auth.js';
 import { ready, runAI } from '../_ai.js';
 
-const SYS = '你是台灣的國中數學、理化老師，正在批改國二學生寫在紙上或平板上的算式。一律用台灣繁體中文（不要簡體字），' +
+const SYS = '你是台灣的國中數學、理化老師，正在批改國中學生寫在紙上或平板上的算式。一律用台灣繁體中文（不要簡體字），' +
   '語氣親切、簡短。數學式用一般文字寫（例如 x²、(2x+3)(x−1)＝0、6/5），不要用 LaTeX，也不要用 Markdown（不要 **、#）。如果圖片看不清楚或沒有算式，就老實說看不清楚，不要亂猜。';
 const OCR_SYS = '你是把手寫數學算式抄成文字的助手。照學生寫的抄，不要計算、不要幫忙改錯、不要加說明。' +
   '用一般文字：次方寫 x²、x³，乘號 ×，除號 ÷，減號 −，等號 ＝，根號 √，分數寫 a/b（分子或分母有好幾項時加括號，例如 (x+1)/2），「或」照寫。' +
   '不是算式的塗鴉、單獨的點或短線，抄成空字串 ""。看不清楚的字寫 ?。';
 
 function head(b) {
-  return '題目：' + b.q + '\n正確答案：' + b.ans + '\n正確算式：' + b.work.join('；') + '\n' + (b.mine ? '學生填的最後答案：' + b.mine + '\n' : '');
+  return '題目：' + b.q + '\n正確答案：' + b.ans + (b.work.length ? '\n正確算式：' + b.work.join('；') : '') + '\n' + (b.mine ? '學生填的最後答案：' + b.mine + '\n' : '');
 }
 
 function parseList(a) {
@@ -42,19 +42,22 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch (e) {}
   const info = { q: String(b.q || '').slice(0, 1500), ans: String(b.ans || '').slice(0, 300), work: (Array.isArray(b.work) ? b.work : []).slice(0, 12).map((x) => String(x).slice(0, 300)), mine: String(b.mine || '').slice(0, 300) };
   let r;
+  // 段考題庫數學（exam-bank/scratchpad.js，2027-01-02）：圖上可能有題目附圖（b.fig），紅線下面才是手寫（b.hand）；沒有帶這兩個欄位的是贏家頁，圖片就是手寫
+  const seeImg = (now) => !b.fig ? '圖片是學生' + now + '寫的算式。\n' : b.hand ? '圖片上面是題目的附圖，紅線下面是學生' + now + '寫的算式。\n' : '圖片是題目的附圖；學生還沒有寫算式。\n';
 
   if (b.mode === 'tutor') {
     const ask = {
       hint: '學生說「給我提示」。看學生寫到哪裡，只提示下一步的方向或要用的觀念，用一個問題引導，最多 3 句。',
       example: '學生說「舉個例子」。出一題觀念相同、數字不同而且比較簡單的題目，一步一步示範怎麼做，最後請學生回到原題試試看。',
       stuck: '學生說「還是不懂」。換一種更簡單的說法解釋觀念，再示範原題的下一步（只有一步），最多 5 句。',
+      full: '學生已經作答完，要看完整解答。請照題目一步一步寫出完整解法，每步一行，說明用了什麼觀念；最後的答案要和上面的正確答案一致。自己先驗算，不確定的步驟要說不確定，不要硬湊。',
     }[b.kind];
     if (!ask) return json({ ok: false, error: 'kind' }, 400);
     const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
     const im = String(b.image || ''), useImg = !ls.length && /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
-    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 600, timeoutMs: 20000, claude: 'last', effort: 'low', text: head(info) +
-      '（正確答案和算式只給你參考，絕對不要告訴學生最後答案，也不要把整題做完。）\n' +
-      (ls.length ? '學生目前寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生目前寫的算式。\n' : '學生還沒有寫算式。\n') +
+    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: b.kind === 'full' ? 1000 : 600, timeoutMs: 20000, claude: 'last', effort: 'low', text: head(info) +
+      (b.kind === 'full' ? '' : '（正確答案和算式只給你參考，絕對不要告訴學生最後答案，也不要把整題做完。）\n') +
+      (ls.length ? '學生目前寫的算式：\n' + ls.join('\n') + '\n' : useImg ? seeImg('目前') : '學生還沒有寫算式。\n') +
       (b.prev ? '你上一次的提示：' + String(b.prev).slice(0, 800) + '\n' : '') + ask });
     return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
   }
@@ -67,19 +70,19 @@ export async function onRequestPost({ request, env }) {
     const log = (Array.isArray(b.log) ? b.log : []).slice(0, 10).map((x) => (x && x.r === 'me' ? '學生：' : '老師（你）：') + String((x && x.t) || '').slice(0, 1500));
     r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 700, timeoutMs: 20000, claude: 'last', effort: 'low', text: head(info) +
       (b.open ? '' : '（正確答案和算式只給你參考，不要告訴學生最後答案，也不要把整題做完。）\n') +
-      (ls.length ? '學生寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生寫的算式。\n' : '') +
+      (ls.length ? '學生寫的算式：\n' + ls.join('\n') + '\n' : useImg ? seeImg('') : '') +
       '\n前面的對話：\n' + log.join('\n\n') + '\n\n學生現在追問：' + ask + '\n\n' +
       '請直接回答這個問題，說明為什麼，需要時用簡單的數字舉例；不要重複前面整段批改，最多 8 行。如果前面批改說錯了，就更正。和這一題或數學、理化無關的問題，請學生回到題目。' });
     return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
   }
 
   if (b.mode === 'final') {   // 2027-01-01：孩子不用另外填最後答案。不給 AI 正確答案，免得它照抄正解
-    const slots = (Array.isArray(b.slots) ? b.slots : []).slice(0, 4).map((x) => String(x).slice(0, 40));
+    const slots = (Array.isArray(b.slots) ? b.slots : []).slice(0, 8).map((x) => String(x).slice(0, 40));
     const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
     const im = String(b.image || ''), okImg = /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
     if (!slots.length || (!ls.length && !okImg)) return json({ ok: false, error: 'final' }, 400);
     const one = (s) => { const v = parseList(s); return v && /\[/.test(s) && v.length === slots.length ? v : null; };
-    r = await runAI(env, { sys: OCR_SYS, image: ls.length ? undefined : im, maxT: 200, jsonOut: true, accept: (s) => one(String(s || '')), timeoutMs: 15000, text:
+    r = await runAI(env, { sys: OCR_SYS, image: ls.length ? undefined : im, maxT: 300, jsonOut: true, accept: (s) => one(String(s || '')), timeoutMs: 15000, text:
       '題目：' + info.q + '\n' + (ls.length ? '學生寫的算式：\n' + ls.join('\n') + '\n' : '圖片是學生手寫的算式。\n') +
       '請找出學生自己寫的最後答案（通常在最後一行），照他寫的抄下來。就算寫錯也照抄，絕對不要自己計算或改正；沒有寫出最後答案就抄成空字串 ""。\n' +
       '要抄的答案依序是：' + slots.map((s, i) => (i + 1) + '. 「' + s + '」').join('；') + '\n' +
