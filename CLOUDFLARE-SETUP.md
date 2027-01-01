@@ -162,11 +162,21 @@
 2. Cloudflare → Workers & Pages → **bmlearn** → **Settings** → **Variables and Secrets** → **Add** → Type 選 **Secret**，名稱 **`GEMINI_API_KEY`**，值貼金鑰 → Save。（金鑰只貼在這裡，不放 repo、不貼給 Claude。）
 3. 回 GitHub 的 Actions 按一次 Run workflow（重新部署才生效）。
 4. 測試：孩子帳號做一份數學考卷、寫算式、交卷 → 按「🤖 AI 看過程」，結果最下面括號顯示「Gemini …」就是 Gemini 批改的；顯示 `meta/…` 等就是 Workers AI 備援。
-- 想換 Gemini 模型：Variables 加 `GEMINI_MODEL`（預設 `gemini-flash-latest`，失敗再試 `gemini-2.5-flash`）。
+- 想換 Gemini 模型：Variables 加 `GEMINI_MODEL`（預設 `gemini-flash-latest`，失敗再試 `gemini-3.6-flash`、`gemini-3.5-flash-lite`）。
 - 隱私：Google 免費方案的條款寫明送進去的內容可能被用來改進 Google 產品、可能有人工審查（付費方案不會）。送出的只有手寫算式圖片和題目，沒有姓名。
 
 ### 贏家習作練習：辨識整理、請 AI 看算式、問 AI（/api/check-work、/api/ask-math，2026-12-13）
 - 和上面「AI 看過程」同一套：先 Workers AI（綁定 `AI`），沒開或失敗再用 Gemini（`GEMINI_API_KEY`），程式在 `functions/_ai.js`。**不用另外設定**，兩個有一個就能用；兩個都沒有時頁面顯示「網站還沒設定 AI」。
+
+### 贏家習作的批改、提示改用 Claude（2027-01-01，付費）
+「🤖 批改我的算式」「給我提示／舉個例子／還是不懂」先用 Claude，沒設金鑰或失敗才用上面免費的 Workers AI、Gemini。「辨識整理」會在背景自動送，照舊只用免費的。
+1. 家長到 https://platform.claude.com 登入 Claude Console（和 claude.ai 是分開的帳務）→ Billing 儲值，並設每月花費上限、關掉自動儲值。
+2. API keys → Create key（名稱例如 bmlearn）→ 複製。
+3. Cloudflare → Workers & Pages → **bmlearn** → **Settings** → **Variables and Secrets** → **Add** → Type 選 **Secret**，名稱 **`ANTHROPIC_API_KEY`**，值貼金鑰 → Save。（金鑰只貼在這裡，不放 repo、不貼在對話裡。）
+4. GitHub Actions 按一次 Run workflow（重新部署才生效）。
+5. 測試：按「批改我的算式」，回答最下面寫「由 Claude 回答」就成功；寫「由備用 AI」就是 Claude 沒成功。
+- 預設模型 `claude-opus-5-6`（每百萬 token 輸入 4 美元、輸出 20 美元；估計批改一題約 0.02～0.05 美元，實際看 Console 的用量）。想省錢：Variables 加 `CLAUDE_MODEL` = `claude-sonnet-5-6`（單價一半）。
+- 每台裝置每天最多批改 40 次、提示 40 次。送出的只有題目、答案和手寫圖片，沒有姓名。Claude Opus 5.6 的資料會保留 30 天。
 
 ### 國文手寫練習：AI 認字（/api/char-check，2026-12-09）
 - textbook-review 的「✍️ 手寫練習」國字題，按對答案時送手寫圖來認字。用同一把 Secret `GEMINI_API_KEY`，不用另外設定。

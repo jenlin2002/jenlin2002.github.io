@@ -1,5 +1,6 @@
 // POST /api/check-work（贏家習作練習：🔎 辨識整理、🤖 請 AI 看我的算式，2026-12-13）
 // AI 順序和段考題庫 /api/work-check 一樣（共用 ../_ai.js）：Workers AI（綁定 AI）→ Gemini（Secret GEMINI_API_KEY）。
+// 批改和提示（answer 那幾種）先用 Claude（Secret ANTHROPIC_API_KEY，2027-01-01），沒設或失敗才用上面的；辨識不用 Claude。
 // 用法：
 //   { mode:'ocr', n, image }：辨識整理，圖上 n 行（左邊紅色編號）→ 回 { lines:[n 個字串] }
 //   { mode:'ocr1', image }：訂正一行 → 回 { lines:[1 個字串] }
@@ -12,7 +13,7 @@ import { whoAmI, json } from '../_auth.js';
 import { ready, runAI } from '../_ai.js';
 
 const SYS = '你是台灣的國中數學、理化老師，正在批改國二學生寫在紙上或平板上的算式。一律用台灣繁體中文（不要簡體字），' +
-  '語氣親切、簡短。數學式用一般文字寫（例如 x²、(2x+3)(x−1)＝0、6/5），不要用 LaTeX。如果圖片看不清楚或沒有算式，就老實說看不清楚，不要亂猜。';
+  '語氣親切、簡短。數學式用一般文字寫（例如 x²、(2x+3)(x−1)＝0、6/5），不要用 LaTeX，也不要用 Markdown（不要 **、#）。如果圖片看不清楚或沒有算式，就老實說看不清楚，不要亂猜。';
 const OCR_SYS = '你是把手寫數學算式抄成文字的助手。照學生寫的抄，不要計算、不要幫忙改錯、不要加說明。' +
   '用一般文字：次方寫 x²、x³，乘號 ×，除號 ÷，減號 −，等號 ＝，根號 √，分數寫 a/b（分子或分母有好幾項時加括號，例如 (x+1)/2），「或」照寫。' +
   '不是算式的塗鴉、單獨的點或短線，抄成空字串 ""。看不清楚的字寫 ?。';
@@ -48,21 +49,21 @@ export async function onRequestPost({ request, env }) {
     if (!ask) return json({ ok: false, error: 'kind' }, 400);
     const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
     const im = String(b.image || ''), useImg = !ls.length && /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
-    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 600, timeoutMs: 30000, text: head(info) +
+    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 600, timeoutMs: 30000, claude: true, effort: 'low', text: head(info) +
       '（正確答案和算式只給你參考，絕對不要告訴學生最後答案，也不要把整題做完。）\n' +
       (ls.length ? '學生目前寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生目前寫的算式。\n' : '學生還沒有寫算式。\n') +
       (b.prev ? '你上一次的提示：' + String(b.prev).slice(0, 800) + '\n' : '') + ask });
-    return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+    return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
   }
 
   if (Array.isArray(b.lines) && b.lines.length) {
     // 孩子已經「辨識整理」並確認過每一行：用文字批改（文字模型算數學比看圖模型準）
     const lines = b.lines.slice(0, 30).map((x) => String(x).slice(0, 200));
-    r = await runAI(env, { sys: SYS, maxT: 900, text: head(info) +
+    r = await runAI(env, { sys: SYS, maxT: 900, claude: true, text: head(info) +
       '學生自己寫的算式（已經確認過辨識沒錯）：\n' + lines.map((t, i) => (i + 1) + '. ' + t).join('\n') + '\n\n' +
       '請照下面格式回答：\n【逐行批改】每一行寫「行號. ✔ 對」或「行號. ✘ 錯：錯在哪裡、應該是什麼」（第一個錯的地方要說清楚，後面因為前面錯而跟著錯的可以一起說）。\n' +
       '【結論】最後答案對不對，一句話。\n【建議】下次要注意什麼，1～2 句。' });
-    return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+    return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
   }
 
   const img = String(b.image || '');
@@ -89,10 +90,10 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, aiReady: true, lines: arr, model: r.model });
   }
 
-  r = await runAI(env, { sys: SYS, image: img, maxT: 900, text: head(info) +
+  r = await runAI(env, { sys: SYS, image: img, maxT: 900, claude: true, text: head(info) +
     '圖片是學生自己寫的算式。請照下面三點回答（每點 1～3 行）：\n' +
     '1.【我看到的算式】把圖片上的算式一行一行抄出來（看不清楚的地方寫「看不清楚」）。\n' +
     '2.【批改】和正確算式比對，指出從哪一步開始錯、錯在哪裡；如果都對，就說哪裡做得好。\n' +
     '3.【建議】下次要注意什麼。' });
-  return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+  return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
 }

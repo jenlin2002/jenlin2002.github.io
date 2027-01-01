@@ -4,11 +4,11 @@
 //   1. Cloudflare Workers AI 看圖模型（和寫作園地同一個 AI 綁定，CLOUDFLARE-SETUP.md 第九節）
 //      可選：Variables 設 VISION_MODEL 指定先用哪個模型。
 //   2. Google Gemini API 備援（有設 Secret `GEMINI_API_KEY` 才用；免費方案）：Workers AI 額度用完或都失敗時才用。
-//      可選：Variables 設 GEMINI_MODEL 指定模型（預設 gemini-flash-latest，失敗再試 gemini-2.5-flash）
+//      可選：Variables 設 GEMINI_MODEL 指定模型（預設 gemini-flash-latest，失敗再試 gemini-3.6-flash、gemini-3.5-flash-lite）
 // 都沒有時回 aiReady:false。AI 意見只給孩子參考，不影響計分、點數。只有登入的人能用。
 import { whoAmI, json } from '../_auth.js';
 
-const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
+const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 const MODELS = [
   '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/mistralai/mistral-small-3.1-24b-instruct',

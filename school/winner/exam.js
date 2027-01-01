@@ -101,7 +101,7 @@
           if (!j.answer) throw 'AI 這次沒有回答，等一下再試。';
           put(dk, String(n + 1));
           out.innerHTML = '<div class="lb">🤖 AI 批改我的算式' + (lines ? '（照確認過的 ' + lines.length + ' 行）' : '') + '</div>' + esc(j.answer).replace(/\n/g, '<br>') +
-            '<div class="legend">' + (lines ? 'AI 也可能算錯，' : 'AI 看手寫字可能看錯，') + '請和上面的正確算式對照；看不懂可以再用「問 AI」。</div>';
+            '<div class="legend">' + aiBy(j) + (lines ? 'AI 也可能算錯，' : 'AI 看手寫字可能看錯，') + '請和上面的正確算式對照；看不懂可以再用「問 AI」。</div>';
         })
         .catch(function(m){ out.textContent = '本站 AI 現在用不了：' + (typeof m === 'string' ? m : '連不上（在本機測試時不會有 AI）。') + ' 也可以把手寫區截圖，用「到 Gemini 問」或「到 ChatGPT 問」貼上圖片。'; })
         .then(function(){ b.disabled = false; });
@@ -137,7 +137,7 @@
         return aiPost(body);
       }).then(function(j){
         cap.add(); prev = j.answer || '';
-        out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(prev).replace(/\n/g, '<br>') + '<div class="legend">AI 也可能說錯，自己再想一想。</div>';
+        out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(prev).replace(/\n/g, '<br>') + '<div class="legend">' + aiBy(j) + 'AI 也可能說錯，自己再想一想。</div>';
       }).catch(function(m){ say('AI 老師現在用不了：' + (typeof m === 'string' ? m : '發生錯誤。')); }).then(function(){ b.disabled = false; });
     }
     new MutationObserver(function(){   // 筆捲不到右邊欄：回答超出畫面時自動捲到「AI 老師」
@@ -310,15 +310,21 @@
       .then(function(r){ return r.json().catch(function(){ return { ok: false }; }).then(function(j){ j.status = r.status; return j; }); }, function(){ throw '連不上（在本機測試時不會有 AI）。'; })
       .then(function(j){
         if (j.status === 401) throw '要在 bmlearn 網站登入才能用。';
-        if (j.aiReady === false) throw '網站還沒設定 AI（家長要在 Cloudflare 開 Workers AI 綁定，或加 Gemini 金鑰）。';
+        if (j.aiReady === false) throw '網站還沒設定 AI（家長要在 Cloudflare 開 Workers AI 綁定，或加 Claude、Gemini 金鑰）。';
         if (!j.ok){
           var why = (j.tried || []).join('｜'); if (why) console.warn('AI tried:', why);
+          if (/credit balance/i.test(why)) throw 'Claude 額度用完了，備用的 AI 也沒有回答，請家長儲值。';
           if (/neuron|quota|allocation|429/i.test(why)) throw '今天的免費 AI 額度可能用完了（每天早上 8 點重新計算）。';
           if (/timeout/i.test(why)) throw 'AI 太久沒有回應，等一下再試。';
           throw 'AI 這次沒有回答，等一下再試。' + (why ? '（原因：' + why.slice(0, 160) + '）' : '');
         }
         return j;
       });
+  }
+  function aiBy(j){   // 註明是哪個 AI 回答的；Claude 失敗改用備用時也寫出來，家長才知道要處理
+    var m = j.model || '', t = (j.tried || []).join('｜');
+    return (/^Claude/.test(m) ? '由 Claude 回答。' : m ? '由備用 AI（' + esc(m) + '）回答。' : '') +
+      (/claude/i.test(t) ? (/credit balance/i.test(t) ? 'Claude 額度用完了，請家長儲值。' : 'Claude 這次沒有回答。') : '');
   }
   function dayCount(kind, max){   // 每台裝置每天的次數
     var dk = 'winner' + kind + ':' + new Date().toISOString().slice(0, 10), n = +(get(dk) || 0);
