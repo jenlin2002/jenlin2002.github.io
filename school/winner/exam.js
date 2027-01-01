@@ -364,7 +364,7 @@
   }
   function aiBy(j){   // 註明是哪個 AI 回答的；Claude 失敗改用備用時也寫出來，家長才知道要處理
     var m = j.model || '', t = (j.tried || []).join('｜');
-    return (/^Claude/.test(m) ? '由 Claude 回答。' : m ? '由備用 AI（' + esc(m) + '）回答。' : '') +
+    return (/^Claude/.test(m) ? '由 Claude 回答。' : m ? '由免費 AI（' + esc(m) + '）回答。' : '') +
       (/claude/i.test(t) ? (/credit balance/i.test(t) ? 'Claude 額度用完了，請家長儲值。' : 'Claude 這次沒有回答。') : '');
   }
   function dayCount(kind, max){   // 每台裝置每天的次數

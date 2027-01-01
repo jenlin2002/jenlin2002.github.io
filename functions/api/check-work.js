@@ -1,6 +1,6 @@
 // POST /api/check-work（贏家習作練習：🔎 辨識整理、🤖 請 AI 看我的算式，2026-12-13）
 // AI 順序和段考題庫 /api/work-check 一樣（共用 ../_ai.js）：Workers AI（綁定 AI）→ Gemini（Secret GEMINI_API_KEY）。
-// 批改和提示（answer 那幾種）先用 Claude（Secret ANTHROPIC_API_KEY，2027-01-01），沒設或失敗才用上面的；辨識不用 Claude。
+// 批改先用 Claude（Secret ANTHROPIC_API_KEY，2027-01-01），沒設或失敗才用上面的；提示、舉例、追問先用上面免費的，都失敗才用 Claude；辨識不用 Claude。
 // 用法：
 //   { mode:'ocr', n, image }：辨識整理，圖上 n 行（左邊紅色編號）→ 回 { lines:[n 個字串] }
 //   { mode:'ocr1', image }：訂正一行 → 回 { lines:[1 個字串] }
@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
     if (!ask) return json({ ok: false, error: 'kind' }, 400);
     const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
     const im = String(b.image || ''), useImg = !ls.length && /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
-    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 600, timeoutMs: 30000, claude: true, effort: 'low', text: head(info) +
+    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 600, timeoutMs: 20000, claude: 'last', effort: 'low', text: head(info) +
       '（正確答案和算式只給你參考，絕對不要告訴學生最後答案，也不要把整題做完。）\n' +
       (ls.length ? '學生目前寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生目前寫的算式。\n' : '學生還沒有寫算式。\n') +
       (b.prev ? '你上一次的提示：' + String(b.prev).slice(0, 800) + '\n' : '') + ask });
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
     const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
     const im = String(b.image || ''), useImg = !ls.length && /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
     const log = (Array.isArray(b.log) ? b.log : []).slice(0, 10).map((x) => (x && x.r === 'me' ? '學生：' : '老師（你）：') + String((x && x.t) || '').slice(0, 1500));
-    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 700, timeoutMs: 30000, claude: true, effort: 'low', text: head(info) +
+    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 700, timeoutMs: 20000, claude: 'last', effort: 'low', text: head(info) +
       (b.open ? '' : '（正確答案和算式只給你參考，不要告訴學生最後答案，也不要把整題做完。）\n') +
       (ls.length ? '學生寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生寫的算式。\n' : '') +
       '\n前面的對話：\n' + log.join('\n\n') + '\n\n學生現在追問：' + ask + '\n\n' +

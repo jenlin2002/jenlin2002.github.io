@@ -5,6 +5,7 @@
 // 都沒有 → ready(env) 是 false。
 // 2027-01-01 使用者要求批改改用 Claude：呼叫時加 claude:true，而且有 Secret ANTHROPIC_API_KEY，就先用 Claude（付費），
 // 失敗才照上面的順序用免費的。辨識整理會在背景自動送，不加 claude，免得一直花錢。
+// claude:'last'（追問、提示、舉例，同一天使用者要求省錢）＝先用免費的，都失敗或免費的已經花了 40 秒，才用 Claude。
 // 網站沒有 package.json、部署時不跑 npm install，所以直接用 fetch 呼叫 Claude API，不用 SDK。
 
 export const VISION_MODELS = [
@@ -88,18 +89,23 @@ function withTimeout(p, ms) {
 export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false, accept, timeoutMs = 0, claude: useClaude = false, effort = 'medium' }) {
   const tried = [];
   const ok = accept || ((s) => (String(s || '').trim() ? String(s).trim() : null));
-  if (useClaude && env.ANTHROPIC_API_KEY) {
+  const last = useClaude === 'last' && !!env.ANTHROPIC_API_KEY, t0 = Date.now();
+  const late = () => last && Date.now() - t0 > 40000;
+  const byClaude = async () => {
     const m = env.CLAUDE_MODEL || CLAUDE_MODEL;
     try {
       const v = ok(await claude(env, m, sys, text, image, effort));
       if (v != null) return { value: v, model: 'Claude ' + m, tried };
       tried.push(m + ': unparsable');
     } catch (e) { tried.push(m + ': ' + String((e && e.message) || e).slice(0, 120)); }
-  }
+    return null;
+  };
+  if (useClaude && !last && env.ANTHROPIC_API_KEY) { const r = await byClaude(); if (r) return r; }
   if (env.AI) {
     const list = image ? (env.VISION_MODEL ? [env.VISION_MODEL].concat(VISION_MODELS) : VISION_MODELS)
                        : (env.AI_MODEL ? [env.AI_MODEL].concat(TEXT_MODELS) : TEXT_MODELS);
     for (const m of list) {
+      if (late()) break;
       try {
         const res = await withTimeout(image ? cfVision(env, m, sys, text, image, maxT)
                           : env.AI.run(m, { messages: [{ role: 'system', content: sys }, { role: 'user', content: text }], max_tokens: maxT, temperature: 0.2 }), timeoutMs);
@@ -112,6 +118,7 @@ export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false
   if (env.GEMINI_API_KEY) {
     const gl = env.GEMINI_MODEL ? [env.GEMINI_MODEL].concat(GEMINI_MODELS) : GEMINI_MODELS;
     for (const m of gl) {
+      if (late()) break;
       try {
         const v = ok(await withTimeout(gemini(env, m, sys, text, image, jsonOut), timeoutMs));
         if (v != null) return { value: v, model: 'Gemini ' + m, tried };
@@ -122,5 +129,6 @@ export async function runAI(env, { sys, text, image, maxT = 900, jsonOut = false
       }
     }
   }
+  if (last) { const r = await byClaude(); if (r) return r; }
   return { tried };
 }
