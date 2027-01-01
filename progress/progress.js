@@ -54,6 +54,7 @@
     '.pg-cal th.on{background:#E8B94A;color:#1B3A2F}' +
     '.pg-cal td.h{text-align:left;font-weight:700;padding-left:8px}' +
     '.pg-cal td.n{background:#E3F2E8;color:#2F6B4A;font-weight:700;cursor:pointer}' +
+    '.pg-cal td.p{background:#FFF1DC;color:#8A5A10}.pg-cal td.n small{display:block;font-size:11px;line-height:1.3;color:#8A5A10}' +
     '.pg-cal td.z{color:#C9BC9C}' +
     '.pg-day h4{margin:4px 0 8px;font-size:15px}' +
     '.pg-rec{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed #EADFC4;font-size:14px}' +
@@ -116,18 +117,28 @@
     });
     return (findCache[key] = hit);
   }
+  var PART = /・未完成$/;
   function renderDaily() {
     var hd = hist[kid];
     if (histMsg[kid]) return '<div class="pg-card">' + histMsg[kid] + '</div>';
     if (!hd) return '<div class="pg-card">讀取每日紀錄中…</div>';
-    var byDay = {}, fixDay = {}, cnt = {};
+    var byDay = {}, fixDay = {}, cnt = {}, half = {};
     // 段考題庫「交卷」那筆（2026-12-11）：同一天後來有「送出成績」就不重複算；沒有的話標「還沒訂正完」
     var sent = {};
     hd.rows.forEach(function (r) { if (!/交卷$/.test(r[2])) sent[r[0].slice(0, 10) + '|' + r[1]] = 1; });
-    hd.rows.filter(function (r) { return !(/交卷$/.test(r[2]) && sent[r[0].slice(0, 10) + '|' + r[1]]); }).forEach(function (r) {
+    // 單字測驗「・未完成」（2027-01-02，english-quiz vocab/match.js 的 VPart）：r[3]＝已作答幾題。rows 新的在前面，
+    // 同一天同一份只留最新一筆；後來送出成績的就不顯示。圖解單字同一個主題有三種測驗，要連模式一起比。
+    var newer = {};
+    var rows = hd.rows.filter(function (r) {
+      var k = r[0].slice(0, 10) + '|' + r[1] + (/^Vocab｜/.test(r[1]) ? '|' + r[2].replace(PART, '') : ''), old = newer[k];
+      newer[k] = 1;
+      return !(PART.test(r[2]) && old);
+    });
+    rows.filter(function (r) { return !(/交卷$/.test(r[2]) && sent[r[0].slice(0, 10) + '|' + r[1]]); }).forEach(function (r) {
       var s = r[0].slice(0, 10), f = findItem(r[1], r[2]), k = (f ? f.hub.id : '?') + '|' + s;
       (byDay[s] = byDay[s] || []).push(r);
-      cnt[k] = (cnt[k] || 0) + 1;
+      if (PART.test(r[2])) (half[k] = half[k] || []).push(Math.round(r[3] / r[4] * 100));
+      else cnt[k] = (cnt[k] || 0) + 1;
     });
     hd.fixes.forEach(function (f) { (fixDay[f[0].slice(0, 10)] = fixDay[f[0].slice(0, 10)] || []).push(f); });
     // 最近 14 天 × 各區
@@ -140,20 +151,27 @@
       return '<th data-day="' + s + '" class="' + (s === day ? 'on' : '') + '">' + (d.getMonth() + 1) + '/' + d.getDate() + '<br>' + WD.charAt(d.getDay()) + '</th>';
     }).join('') + '</tr>';
     hubs.forEach(function (hb) {
-      if (hb.id === '?' && !days.some(function (d) { return cnt['?|' + ymd(d)]; })) return;
+      if (hb.id === '?' && !days.some(function (d) { return cnt['?|' + ymd(d)] || half['?|' + ymd(d)]; })) return;
       h += '<tr><td class="h">' + esc(hb.name) + '</td>' + days.map(function (d) {
-        var s = ymd(d), n = cnt[hb.id + '|' + s] || 0;
+        var s = ymd(d), n = cnt[hb.id + '|' + s] || 0, p = half[hb.id + '|' + s];
+        if (p) return '<td class="n' + (n ? '' : ' p') + '" data-day="' + s + '" title="還有 ' + p.length + ' 份沒做完">' + (n ? n + '<br>' : '') + '<small>未完成<br>' + (p.length > 1 ? p.length + ' 份' : p[0] + '%') + '</small></td>';
         return n ? '<td class="n" data-day="' + s + '">' + n + '</td>' : '<td class="z">－</td>';
       }).join('') + '</tr>';
     });
     h += '</table></div>';
     // 選定那一天的明細
     var dd = new Date(day.replace(/-/g, '/'));
-    var recs = byDay[day] || [], fx = fixDay[day] || [];
-    h += '<div class="pg-day"><h4>📅 ' + (dd.getMonth() + 1) + '/' + dd.getDate() + '（' + WD.charAt(dd.getDay()) + '）　做了 ' + recs.length + ' 份測驗' + (fx.length ? '、訂正完成 ' + fx.length + ' 份' : '') + '</h4>';
+    var recs = byDay[day] || [], fx = fixDay[day] || [], nh = recs.filter(function (r) { return PART.test(r[2]); }).length;
+    h += '<div class="pg-day"><h4>📅 ' + (dd.getMonth() + 1) + '/' + dd.getDate() + '（' + WD.charAt(dd.getDay()) + '）　做了 ' + (recs.length - nh) + ' 份測驗' + (nh ? '、未完成 ' + nh + ' 份' : '') + (fx.length ? '、訂正完成 ' + fx.length + ' 份' : '') + '</h4>';
     if (!recs.length && !fx.length) h += '<p style="color:#8A7A5C">這一天沒有送出測驗。</p>';
     recs.slice().reverse().forEach(function (r) {
       var f = findItem(r[1], r[2]), pct = r[4] ? Math.round(r[3] / r[4] * 100) : 0;
+      if (PART.test(r[2])) {
+        h += '<div class="pg-rec"><span class="t">' + esc(r[0].slice(11, 16)) + '</span><span>' + (f ? f.hub.icon + ' <a href="' + esc(f.it.u) + '">' + esc(f.it.t) + '</a>' : esc(r[1])) +
+          '<small>' + esc(r[2].replace(PART, '')) + (r[3] >= r[4] ? '（全部作答了，還沒送出成績，點數還沒記）' : '（做到一半，打開會接著做）') + '</small></span>' +
+          '<span class="s mid">⏳ 未完成 ' + r[3] + ' / ' + r[4] + '（' + pct + '%）</span></div>';
+        return;
+      }
       // 段考題庫的作答時間放在「第一次答錯」欄開頭：「⏱ 12 分 34 秒｜第 …題」（2026-12-26）
       var tm = /^⏱ ([^｜]*)(?:｜|$)/.exec(r[5] || ''), wr = tm ? r[5].slice(tm[0].length) : r[5];
       h += '<div class="pg-rec"><span class="t">' + esc(r[0].slice(11, 16)) + '</span><span>' +
@@ -165,7 +183,7 @@
     fx.slice().reverse().forEach(function (f) {
       h += '<div class="pg-rec fix"><span class="t">' + esc(f[0].slice(11, 16)) + '</span><span>✅ 錯題全部訂正完成：' + esc((findItem(f[1], '') || { it: { t: f[1] } }).it.t) + '</span><span></span></div>';
     });
-    h += '</div><p class="pg-note" style="color:#8A7A5C">分數是每份測驗<b>第一次送出</b>的成績（訂正不另外算）；紅字是第一次答錯的字或題目（2026-12-06 起的單字、文法、聽力、寫作測驗和圖解單字才有）；點表格上的日期或數字看那一天的明細。紀錄從 ' + esc(hd.from) + ' 起。</p></div>';
+    h += '</div><p class="pg-note" style="color:#8A7A5C">分數是每份測驗<b>第一次送出</b>的成績（訂正不另外算）；「⏳ 未完成」是單字測驗做到一半、還沒送出成績，百分比是<b>已作答的題數</b>，不是答對率（2027-01-02 起）；紅字是第一次答錯的字或題目（2026-12-06 起的單字、文法、聽力、寫作測驗和圖解單字才有）；點表格上的日期或數字看那一天的明細。紀錄從 ' + esc(hd.from) + ' 起。</p></div>';
     return h;
   }
   function loadHist(name) {
@@ -370,7 +388,7 @@
       var cal = box.querySelector('.pg-cal'); if (cal) cal.scrollLeft = cal.scrollWidth;   // 手機上先看到最近幾天
       return;
     }
-    var items = d.items || {}, keys = Object.keys(items);
+    var items = d.items || {}, keys = Object.keys(items).filter(function (k) { return !PART.test(k); });   // 沒做完的不算「做過」
     h += '<div class="pg-card">';
     cat.hubs.forEach(function (hub) {
       var groups = hub.groups.filter(function (g) { return !g.kid || g.kid === kid; });
