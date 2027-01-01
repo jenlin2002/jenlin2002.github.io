@@ -217,6 +217,16 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .tw-set{ font-size:13px; color:#C9D3CB; }
 .tw-set summary{ cursor:pointer; color:var(--blue); }
 .tw-set b{ color:var(--yellow); }
+/* 💬 追問 */
+.fu, .pad.full.tutor .tw-fu{ display:flex; align-items:center; gap:8px; }
+.fu{ flex-basis:100%; }
+.fu[hidden], .pad .tw-fu, .pad.full.tutor .tw-fu[hidden]{ display:none; }
+.fu-lb{ flex:0 0 auto; font-weight:900; color:var(--yellow); font-size:14px; }
+.fu input, .tw-fu input{ flex:1 1 auto; min-width:0; font:inherit; font-size:16px; padding:4px 12px; border-radius:8px; border:2px solid var(--blue); background:#FBF8EF; color:#1E2A24; }
+.fu button, .pad .tw-fu button{ flex:0 0 auto; font:inherit; font-size:14px; font-weight:900; padding:5px 16px; border-radius:999px; border:1px solid var(--yellow); background:var(--yellow); color:#1B3A2F; cursor:pointer; }
+.fu button:disabled, .tw-fu button:disabled{ opacity:.5; cursor:wait; }
+.fu-turn{ margin-top:10px; padding-top:10px; border-top:1px dashed rgba(143,179,217,.5); }
+.fu-q{ font-weight:900; color:var(--yellow); margin-bottom:4px; }
 /* 辨識結果要用筆逐行訂正，所以也放在黃框裡（手寫區下方），可以收起來 */
 .pad.full.tutor .ocr{ max-height:50%; max-width:none; margin:6px 0 0; }
 .pad.full.tutor:not(.ocropen) .ocr{ display:none; }

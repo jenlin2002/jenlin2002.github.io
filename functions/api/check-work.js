@@ -6,6 +6,7 @@
 //   { mode:'ocr1', image }：訂正一行 → 回 { lines:[1 個字串] }
 //   { mode:'page', image }：好幾行黏在一起，AI 自己分行 → 回 { lines:[不固定幾行] }（2026-12-27）
 //   { mode:'tutor', kind:'hint'|'example'|'stuck', q, ans, work, lines 或 image（可省略）, prev } → 提示，不給答案 → { answer }
+//   { mode:'ask', open, q, ans, work, lines 或 image（可省略）, log:[{r:'ai'|'me', t}], ask } → 💬 追問，帶前面的對話 → { answer }
 //   { lines:[…], q, ans, work, mine }：孩子確認過的算式文字 → 文字模型逐行批改 → { answer }
 //   沒有 mode、沒有 lines，有 image：直接看圖批改 → { answer }
 // 只有登入（Cloudflare Access＋USER_MAP 裡的人）才能用。
@@ -53,6 +54,20 @@ export async function onRequestPost({ request, env }) {
       '（正確答案和算式只給你參考，絕對不要告訴學生最後答案，也不要把整題做完。）\n' +
       (ls.length ? '學生目前寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生目前寫的算式。\n' : '學生還沒有寫算式。\n') +
       (b.prev ? '你上一次的提示：' + String(b.prev).slice(0, 800) + '\n' : '') + ask });
+    return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+  }
+
+  if (b.mode === 'ask') {
+    const ask = String(b.ask || '').trim().slice(0, 300);
+    if (!ask) return json({ ok: false, error: 'ask' }, 400);
+    const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
+    const im = String(b.image || ''), useImg = !ls.length && /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
+    const log = (Array.isArray(b.log) ? b.log : []).slice(0, 10).map((x) => (x && x.r === 'me' ? '學生：' : '老師（你）：') + String((x && x.t) || '').slice(0, 1500));
+    r = await runAI(env, { sys: SYS, image: useImg ? im : undefined, maxT: 700, timeoutMs: 30000, claude: true, effort: 'low', text: head(info) +
+      (b.open ? '' : '（正確答案和算式只給你參考，不要告訴學生最後答案，也不要把整題做完。）\n') +
+      (ls.length ? '學生寫的算式：\n' + ls.join('\n') + '\n' : useImg ? '圖片是學生寫的算式。\n' : '') +
+      '\n前面的對話：\n' + log.join('\n\n') + '\n\n學生現在追問：' + ask + '\n\n' +
+      '請直接回答這個問題，說明為什麼，需要時用簡單的數字舉例；不要重複前面整段批改，最多 8 行。如果前面批改說錯了，就更正。和這一題或數學、理化無關的問題，請學生回到題目。' });
     return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
   }
 

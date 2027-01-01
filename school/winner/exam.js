@@ -82,6 +82,7 @@
   }
   function gradeAI(q, out, b){
     var info = JSON.parse(q.querySelector('.qtext').textContent);
+    chatStop(out);
     var dk = 'winnerChk:' + new Date().toISOString().slice(0, 10), n = +(get(dk) || 0);
     out.hidden = false;
     if (n >= 40){ out.textContent = '今天在這台裝置已經請 AI 看了 40 次，明天再試。'; return; }
@@ -101,11 +102,50 @@
           if (!j.answer) throw 'AI 這次沒有回答，等一下再試。';
           put(dk, String(n + 1));
           out.innerHTML = '<div class="lb">🤖 AI 批改我的算式' + (lines ? '（照確認過的 ' + lines.length + ' 行）' : '') + '</div>' + esc(j.answer).replace(/\n/g, '<br>') +
-            '<div class="legend">' + aiBy(j) + (lines ? 'AI 也可能算錯，' : 'AI 看手寫字可能看錯，') + '請和上面的正確算式對照；看不懂可以再用「問 AI」。</div>';
+            '<div class="legend">' + aiBy(j) + (lines ? 'AI 也可能算錯，' : 'AI 看手寫字可能看錯，') + '請和正確算式對照；還有疑問，在「💬 追問」輸入問題。</div>';
+          chatStart(q, out, j.answer, true);
         })
         .catch(function(m){ out.textContent = '本站 AI 現在用不了：' + (typeof m === 'string' ? m : '連不上（在本機測試時不會有 AI）。') + ' 也可以把手寫區截圖，用「到 Gemini 問」或「到 ChatGPT 問」貼上圖片。'; })
         .then(function(){ b.disabled = false; });
     });
+  }
+
+  /* ---------- 💬 追問（2027-01-01 使用者要求）：批改、提示、解答之後可以接著問，帶著前面的對話 ----------
+     輸入框：全螢幕在黃框裡（.tw-fu），一般畫面接在批改結果下面。對話只在這次打開頁面時有，換別的提示或重新批改就重新開始。 */
+  var FU = '<span class="fu-lb">💬 追問</span><input type="text" maxlength="300" autocomplete="off" aria-label="追問 AI 老師" placeholder="看不懂哪裡？例如：為什麼不能寫成 x²−9？"><button type="submit">送出</button>';
+  function fuForm(out, cls){
+    var f = document.createElement('form'); f.className = cls; f.hidden = true; f.innerHTML = FU; out._fu = f;
+    f.addEventListener('submit', function(e){ e.preventDefault(); follow(out); });
+    return f;
+  }
+  function chatStop(out){ out._chat = null; out._last = null; if (out._fu) out._fu.hidden = true; }
+  function chatStart(q, out, text, open){   // open：答案已經公開（批改、完整解答），追問時可以講到答案
+    if (!out._fu) out.after(fuForm(out, 'fu'));
+    out._last = null; out._chat = { q: q, open: !!open || q.classList.contains('opened'), log: [{ r: 'ai', t: text }] };
+    out._fu.hidden = false; out._fu.querySelector('input').value = '';
+  }
+  function follow(out){
+    var C = out._chat, inp = out._fu.querySelector('input'), b = out._fu.querySelector('button'), t = inp.value.trim();
+    if (!C || b.disabled) return;
+    if (!t){ inp.focus(); return; }
+    var box = document.createElement('div'), a = document.createElement('div'), cap = dayCount('Follow', 40);
+    box.className = 'fu-turn'; box.innerHTML = '<div class="fu-q">🙋 ' + esc(t) + '</div>'; box.appendChild(a); out._last = box; out.appendChild(box);
+    if (cap.over){ a.textContent = '今天在這台裝置已經追問了 40 次，明天再問。'; return; }
+    a.textContent = '🤖 AI 老師想一下…'; b.disabled = true; inp.value = '';
+    var info = JSON.parse(C.q.querySelector('.qtext').textContent), pad = C.q.querySelector('.pad'), lines = pad && pad._ocr ? pad._ocr.lines() : null;
+    (lines ? Promise.resolve(null) : workImage(C.q)).then(function(img){
+      var body = { mode: 'ask', open: C.open, q: info.q, ans: info.ans, work: info.work, log: C.log.slice(-9), ask: t };
+      if (C.log.length > 9) body.log = [C.log[0]].concat(C.log.slice(-8));   // 第一則（批改）一定要帶
+      if (lines) body.lines = lines; else if (img) body.image = img;
+      return aiPost(body);
+    }).then(function(j){
+      if (!j.answer) throw 'AI 這次沒有回答，等一下再試。';
+      cap.add(); C.log.push({ r: 'me', t: t }, { r: 'ai', t: j.answer });
+      a.innerHTML = esc(j.answer).replace(/\n/g, '<br>') + '<div class="legend">' + aiBy(j) + '</div>';
+    }).catch(function(m){
+      a.textContent = '這個問題沒有送成功：' + (typeof m === 'string' ? m : '發生錯誤。') + '（問題還在輸入框，可以再送一次）';
+      if (out._chat === C && !inp.value) inp.value = t;
+    }).then(function(){ b.disabled = false; });
   }
 
   /* ---------- 🤖 全螢幕：左邊手寫、右邊 AI 老師（2026-12-27） ----------
@@ -116,17 +156,17 @@
     var side = el.querySelector('.tw-side'), row = el.querySelector('.tw-row'), out = side.querySelector('.tw-out'), top = el.querySelector('.tw-q'), info = JSON.parse(q.querySelector('.qtext').textContent), prev = '';
     var ans = q.querySelector('.ansrow'), mark = document.createComment('ansrow'), body = document.createElement('div');
     var idle = side.querySelector('.tw-idle');
-    body.className = 'tw-body';
+    body.className = 'tw-body'; row.after(fuForm(out, 'bar tw-fu'));
     function lock(){ var L = locked(q); row.classList.toggle('locked', L); 
       var st = q._state ? q._state() : '', k = side.querySelector('.tw-lock'); k.innerHTML = st; k.hidden = !st;
       el.querySelector('[data-a="submit"]').hidden = !(q._allConf && q._allConf()); return L; }
     if (q.classList.contains('rq')) q._lock = lock;
-    function say(t){ idle.hidden = true; out.hidden = false; out.textContent = t; }
+    function say(t){ chatStop(out); idle.hidden = true; out.hidden = false; out.textContent = t; }
     function act(kind, b){
       if (lock() && kind !== 'grade'){ say('🔒 先自己算、填好最後答案，再按「🤖 批改我的算式」。這一題確認之後，就可以要提示、看例子和完整解答。'); return; }
       idle.hidden = true; out.hidden = false;
       if (kind === 'grade') return grade(q, out, b);
-      if (kind === 'full'){ out.innerHTML = q.querySelector('.sol').innerHTML; return; }
+      if (kind === 'full'){ out.innerHTML = q.querySelector('.sol').innerHTML; chatStart(q, out, '（顯示了這一題的完整解答）', true); return; }
       var cap = dayCount('Tutor', 40);
       if (cap.over) return say('今天在這台裝置已經問了 40 次，明天再試。');
       var lines = el._ocr.lines();
@@ -137,12 +177,13 @@
         return aiPost(body);
       }).then(function(j){
         cap.add(); prev = j.answer || '';
-        out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(prev).replace(/\n/g, '<br>') + '<div class="legend">' + aiBy(j) + 'AI 也可能說錯，自己再想一想。</div>';
+        out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(prev).replace(/\n/g, '<br>') + '<div class="legend">' + aiBy(j) + 'AI 也可能說錯，自己再想一想；還有疑問，在「💬 追問」輸入問題。</div>';
+        chatStart(q, out, prev, false);
       }).catch(function(m){ say('AI 老師現在用不了：' + (typeof m === 'string' ? m : '發生錯誤。')); }).then(function(){ b.disabled = false; });
     }
     new MutationObserver(function(){   // 筆捲不到右邊欄：回答超出畫面時自動捲到「AI 老師」
-      side.scrollTop = 0; var h = side.querySelector('.tw-h');
-      if (out.getBoundingClientRect().bottom > side.getBoundingClientRect().bottom) side.scrollTop = h.getBoundingClientRect().top - side.getBoundingClientRect().top - 8;
+      side.scrollTop = 0; var h = side.querySelector('.tw-h');   // 追問時捲到最新的那一題
+      if (out.getBoundingClientRect().bottom > side.getBoundingClientRect().bottom) side.scrollTop = (out._last || h).getBoundingClientRect().top - side.getBoundingClientRect().top - 8;
     }).observe(out, { childList: true, characterData: true, subtree: true });
     row.addEventListener('click', function(e){ var b = e.target.closest('[data-tw]'); if (b) act(b.dataset.tw, b); });
     function size(){   // 手寫框 16:10；觸控平板不用配合數位板，直接用滿高度
