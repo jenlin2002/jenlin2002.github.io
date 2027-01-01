@@ -1,6 +1,7 @@
-// POST /api/check-work（贏家習作練習：🔎 辨識整理、🤖 請 AI 看我的算式，2026-12-13）
+// POST /api/check-work（贏家習作練習：🤖 批改我的算式、提示、追問、讀最後答案，2026-12-13）
 // AI 順序和段考題庫 /api/work-check 一樣（共用 ../_ai.js）：Workers AI（綁定 AI）→ Gemini（Secret GEMINI_API_KEY）。
 // 批改、提示、舉例、追問都先用上面免費的，都失敗才用 Claude（Secret ANTHROPIC_API_KEY，扣儲值；2027-01-01 使用者決定）；辨識不用 Claude。
+// 2027-01-01 使用者要求拿掉「🔎 辨識整理」：ocr、ocr1、page 和各處的 lines 頁面已經不用，留著給還開著舊頁面的人。
 // 用法：
 //   { mode:'ocr', n, image }：辨識整理，圖上 n 行（左邊紅色編號）→ 回 { lines:[n 個字串] }
 //   { mode:'ocr1', image }：訂正一行 → 回 { lines:[1 個字串] }

@@ -4,7 +4,7 @@
 //   2. Google Gemini（Secret GEMINI_API_KEY，第十節）：Workers AI 沒開、額度用完或都失敗時才用
 // 都沒有 → ready(env) 是 false。
 // 2027-01-01 使用者要求批改改用 Claude：呼叫時加 claude:true，而且有 Secret ANTHROPIC_API_KEY，就先用 Claude（付費），
-// 失敗才照上面的順序用免費的。辨識整理會在背景自動送，不加 claude，免得一直花錢。
+// 失敗才照上面的順序用免費的。讀最後答案（mode:'final'）不加 claude。
 // claude:'last'（追問、提示、舉例，同一天使用者要求省錢）＝先用免費的，都失敗或免費的已經花了 40 秒，才用 Claude。
 // 網站沒有 package.json、部署時不跑 npm install，所以直接用 fetch 呼叫 Claude API，不用 SDK。
 

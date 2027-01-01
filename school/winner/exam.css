@@ -72,51 +72,8 @@ h3.sec{ font-size:16px; color:var(--yellow); margin:26px 0 8px; }
 .vbar .vthumb{ position:absolute; left:3px; right:3px; top:0; min-height:36px; background:var(--yellow); border-radius:999px; opacity:.85; }
 .vbar.off{ opacity:.35; cursor:default; }
 .pad .hint{ font-size:12px; color:#9AA89C; margin-top:4px; }
-/* 🔎 辨識整理 */
-.pad .bar .ocrbtn{ border-color:var(--blue); background:rgba(143,179,217,.18); font-weight:700; }
-.pad .bar .ocrbtn:disabled{ opacity:.5; cursor:wait; }
-.ocr{ margin-top:8px; background:rgba(143,179,217,.08); border:1px solid rgba(143,179,217,.45); border-radius:12px; padding:10px 12px; font-size:14px; }
-.ocr[hidden]{ display:none; }
-.ocr-h{ color:var(--blue); margin-bottom:6px; }
-.ocr-msg{ color:var(--yellow); margin-bottom:6px; }
-.ocr-stale{ color:#F0A35E; margin-bottom:6px; font-size:13px; }
-.ocr-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
-.ocr-list li{ display:flex; align-items:center; gap:8px; background:#0F241B; border:1px solid var(--line); border-radius:10px; padding:6px 8px; }
-.ocr-list li.just{ border-color:var(--yellow); }
-.ocr-list .no{ flex:0 0 26px; height:26px; border-radius:50%; background:var(--blue); color:#0B1A14; font-weight:800; display:flex; align-items:center; justify-content:center; }
-.ocr-list .ln{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
-.ocr-list .thumb{ display:block; max-width:100%; height:auto; max-height:56px; object-fit:contain; object-position:left; background:#FBF8EF; border-radius:6px; }
-.ocr-list .thumb.none{ background:none; color:#9AA89C; font-size:12px; }
-.ocr-list .txt{ font-size:16px; font-weight:700; color:var(--paper); word-break:break-all; }
-.ocr-list .txt .empty{ color:#9AA89C; font-weight:400; font-size:13px; }
-.ocr-list .ob{ display:flex; gap:4px; flex:0 0 auto; }
-.ocr button{ font:inherit; font-size:13px; background:#0F241B; color:var(--paper); border:1px solid var(--line); border-radius:999px; padding:4px 10px; cursor:pointer; }
-.ocr .ofix{ border-color:var(--yellow); color:var(--yellow); }
-.ocr .odone{ border-color:var(--green, #7FC8A0); background:rgba(127,200,160,.15); font-weight:700; }
-.ocr .odone:disabled{ opacity:.5; cursor:wait; }
-.ocr-foot{ margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
-.ofixbox{ background:rgba(232,193,88,.08); border:1px dashed var(--yellow); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px; }
-.ofixbox canvas.mini{ width:100%; aspect-ratio:1000/300; touch-action:none; background:#FBF8EF; border-radius:8px; cursor:crosshair; }
-.ofrow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.ofrow .otxt{ flex:1 1 180px; min-width:0; font:inherit; font-size:15px; padding:5px 8px; border-radius:8px; border:1px solid var(--line); background:#FBF8EF; color:#1E2A24; }
-.ofmsg{ color:var(--yellow); font-size:13px; }
-.pad.full .ocr{ max-height:34vh; overflow:auto; width:100%; max-width:1400px; margin:8px auto 0; flex:0 0 auto; }
-/* 📝 打字版 */
-.pad .bar .typedbtn{ border-color:var(--green); background:rgba(127,182,154,.18); font-weight:700; }
-.pad .bar .typedbtn[hidden]{ display:none; }
-.typed{ display:none; }
-.pad.typedview .typed{ display:block; flex:1; min-width:0; aspect-ratio:1000/640; max-height:78vh; overflow:auto; border-radius:10px; padding:16px 20px;
-  background-color:#FBF8EF; background-image:linear-gradient(#E4DDCB 1px, transparent 1px); background-size:100% 44px; background-position:0 14px; color:#1E2A24; }
-.pad.typedview .pad-scroll, .pad.typedview .vbar,
-.pad.typedview .bar [data-t], .pad.typedview .bar [data-a="undo"], .pad.typedview .bar [data-a="clear"], .pad.typedview .bar [data-a="longer"]{ display:none; }
+/* 第一次算式的標題 */
 .typed-h{ font-size:13px; color:#5A6B60; margin-bottom:4px; }
-.typed .ocr-stale{ color:#B5651D; }
-.typed-list{ margin:0; padding-left:2.2em; font-family:"Cambria Math","STIX Two Math","Times New Roman",serif; font-size:24px; line-height:44px; }
-.typed-list li::marker{ color:#2F6FA8; font-weight:700; font-family:inherit; }
-.typed-list .empty{ color:#9AA89C; font-size:15px; font-family:sans-serif; }
-.pad.full.typedview .typed{ aspect-ratio:auto; max-height:none; height:100%; }
-@media (max-width:600px){ .typed-list{ font-size:19px; line-height:38px; } .pad.typedview .typed{ background-size:100% 38px; aspect-ratio:auto; min-height:220px; } }
-@media print{ .pad.typedview .typed{ max-height:none; overflow:visible; aspect-ratio:auto; } }
 /* 全螢幕 */
 .pad.full{ position:fixed; inset:0; z-index:1000; background:#0B1A14; padding:10px; display:flex; flex-direction:column; }
 .pad.full .pad-area{ flex:1; min-height:0; width:100%; max-width:1400px; margin:0 auto; }
@@ -185,7 +142,7 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .exam-clock[hidden]{ display:none; }
 @media print{ .exam-clock{ display:none; } }
 /* 🤖 全螢幕：左下 16:10 手寫框（對應 Wacom Intuos）、右邊 AI 老師（2026-12-27） */
-.tw-q, .tw-side, .pad .tw-row, .pad .ochide{ display:none; }
+.tw-q, .tw-side, .pad .tw-row{ display:none; }
 .pad.full:not(.tutor) .tw-zone{ flex:1; min-height:0; display:flex; flex-direction:column; }
 .pad.full.tutor{ display:grid; grid-template-columns:var(--zw) minmax(0,1fr); grid-template-rows:minmax(0,1fr) var(--zh); padding:0; }
 .tutor .tw-q{ grid-column:1 / -1; display:flex; gap:12px; align-items:flex-start; overflow:auto; padding:12px 170px 8px 16px; font-size:19px; }
@@ -209,7 +166,6 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .tw-lock .g{ color:var(--green); font-weight:900; } .tw-lock .r{ color:var(--red); font-weight:900; }
 .pad .tw-nav .main{ background:var(--yellow); color:#1B3A2F; border-color:var(--yellow); font-weight:900; }
 .tw-nav{ margin-left:auto; display:flex; gap:5px; }
-.pad.full.tutor.ocropen .ochide{ display:inline-block; border-color:var(--orange); }
 .pad.full.tutor .bar button{ padding:4px 10px; }
 .pad.full.tutor .bar button[hidden]{ display:none; }
 .pad.full.tutor .pad-area{ max-width:none; }
@@ -232,7 +188,7 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .pad.full.firstview .pad-first{ aspect-ratio:auto; max-height:none; height:100%; }
 .pad-first img{ display:block; width:100%; margin-bottom:8px; }
 .pad-first .typed-h b{ color:#C8372D; }
-.pad.firstview .pad-scroll, .pad.firstview .vbar, .pad.firstview .typed, .pad.firstview .ocr, .pad.firstview .bar .typedbtn, .pad.firstview .bar .ocrbtn,
+.pad.firstview .pad-scroll, .pad.firstview .vbar,
 .pad.firstview .bar [data-t], .pad.firstview .bar [data-a="undo"], .pad.firstview .bar [data-a="clear"], .pad.firstview .bar [data-a="longer"]{ display:none !important; }
 /* 💬 追問 */
 .fu, .pad.full.tutor .tw-fu{ display:flex; align-items:center; gap:8px; }
@@ -244,9 +200,6 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .fu button:disabled, .tw-fu button:disabled{ opacity:.5; cursor:wait; }
 .fu-turn{ margin-top:10px; padding-top:10px; border-top:1px dashed rgba(143,179,217,.5); }
 .fu-q{ font-weight:900; color:var(--yellow); margin-bottom:4px; }
-/* 辨識結果要用筆逐行訂正，所以也放在黃框裡（手寫區下方），可以收起來 */
-.pad.full.tutor .ocr{ max-height:50%; max-width:none; margin:6px 0 0; }
-.pad.full.tutor:not(.ocropen) .ocr{ display:none; }
 .tw-see{ display:none; color:#9AA89C; font-size:15px; line-height:2; }
 .tw-q.long .tw-see{ display:inline; }
 .tw-side .tw-body{ font-size:16px; border-bottom:1px solid var(--line); padding-bottom:10px; }

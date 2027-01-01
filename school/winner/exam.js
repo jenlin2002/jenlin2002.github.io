@@ -73,22 +73,20 @@
     var first = locked(q), fix = !first && q._canRefix && q._canRefix();
     if (!first && !fix) return gradeAI(q, out, b);
     out.hidden = false;
-    var pad = q.querySelector('.pad'), lines = pad && pad._ocr ? pad._ocr.lines() : null;
-    (lines ? Promise.resolve(1) : workImage(q)).then(function(w){
+    workImage(q).then(function(w){
       if (!w){ chatStop(out); out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。（這一題還沒' + (fix ? '批改' : '確認') + '，答案還可以改）'; return; }
-      if (!q._filled()) return readAns(q, out, b, fix, lines, w);
+      if (!q._filled()) return readAns(q, out, b, fix, w);
       if (first){ if (locked(q)) q._confirm(); gradeAI(q, out, b); }
       else { gradeAI(q, out, b); q._refix(); }   // 先把答案交給 AI，再判斷對錯（答錯會清空答案格）
     });
   }
   /* 最後答案沒填（2027-01-01 使用者要求可以省略）：請 AI 從手寫算式把最後答案抄出來填進答案格。
      第一次作答要孩子看過、再按一次才算確認（AI 可能看錯字，計分只算這一次）；訂正時讀到的答案是對的就直接批改。 */
-  function readAns(q, out, b, fix, lines, img){
+  function readAns(q, out, b, fix, img){
     var info = JSON.parse(q.querySelector('.qtext').textContent), cap = dayCount('Read', 60), pk = K('Pad', q.querySelector('.ws').dataset.k), was = get(pk), SL = q._slots();
     chatStop(out);
     if (cap.over){ out.textContent = '今天在這台裝置請 AI 讀答案的次數用完了（60 次），請自己填「最後答案」，再按一次。'; return; }
-    var body = { mode: 'final', q: info.q, slots: SL.map(function(s){ return s.label; }) };
-    if (lines) body.lines = lines; else body.image = img;
+    var body = { mode: 'final', q: info.q, slots: SL.map(function(s){ return s.label; }), image: img };
     b.disabled = true; out.textContent = '🔎 AI 正在從你的算式找最後答案…';
     aiPost(body).then(function(j){
       cap.add(); b.disabled = false;
@@ -109,21 +107,17 @@
     var dk = 'winnerChk:' + new Date().toISOString().slice(0, 10), n = +(get(dk) || 0);
     out.hidden = false;
     if (n >= 40){ out.textContent = '今天在這台裝置已經請 AI 看了 40 次，明天再試。'; return; }
-    var pad = q.querySelector('.pad'), lines = pad && pad._ocr ? pad._ocr.lines() : null;
-    var hasOcr = pad && pad.querySelector('.ocr:not([hidden]) .ocr-list');
-    (lines ? Promise.resolve(null) : workImage(q)).then(function(img){
-      if (!lines && !img){ out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。'; return; }
-      var body = { q: info.q, ans: info.ans, work: info.work, mine: mine };
-      if (lines) body.lines = lines; else body.image = img;
+    workImage(q).then(function(img){
+      if (!img){ out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。'; return; }
+      var body = { q: info.q, ans: info.ans, work: info.work, mine: mine, image: img };
       b.disabled = true;
-      out.textContent = lines ? '🤖 AI 正在照你確認過的 ' + lines.length + ' 行算式批改…' :
-        '🤖 AI 正在看你的算式…（大約 10～20 秒）' + (hasOcr ? '（辨識結果還有「?」、空白的行，或手寫改過了，所以這次直接看圖）' : '');
+      out.textContent = '🤖 AI 正在看你的算式…（大約 10～20 秒）';
       aiPost(body)
         .then(function(j){
           if (!j.answer) throw 'AI 這次沒有回答，等一下再試。';
           put(dk, String(n + 1));
-          out.innerHTML = '<div class="lb">🤖 AI 批改我的算式' + (lines ? '（照確認過的 ' + lines.length + ' 行）' : '') + '</div>' + esc(j.answer).replace(/\n/g, '<br>') +
-            '<div class="legend">' + aiBy(j) + (lines ? 'AI 也可能算錯，' : 'AI 看手寫字可能看錯，') + '請和正確算式對照；還有疑問，在「💬 追問」輸入問題。</div>';
+          out.innerHTML = '<div class="lb">🤖 AI 批改我的算式</div>' + esc(j.answer).replace(/\n/g, '<br>') +
+            '<div class="legend">' + aiBy(j) + 'AI 看手寫字可能看錯，請和正確算式對照；還有疑問，在「💬 追問」輸入問題。</div>';
           chatStart(q, out, j.answer, true);
         })
         .catch(function(m){ out.textContent = '本站 AI 現在用不了：' + (typeof m === 'string' ? m : '連不上（在本機測試時不會有 AI）。') + ' 也可以把手寫區截圖，用「到 Gemini 問」或「到 ChatGPT 問」貼上圖片。'; })
@@ -153,11 +147,11 @@
     box.className = 'fu-turn'; box.innerHTML = '<div class="fu-q">🙋 ' + esc(t) + '</div>'; box.appendChild(a); out._last = box; out.appendChild(box);
     if (cap.over){ a.textContent = '今天在這台裝置已經追問了 40 次，明天再問。'; return; }
     a.textContent = '🤖 AI 老師想一下…'; b.disabled = true; inp.value = '';
-    var info = JSON.parse(C.q.querySelector('.qtext').textContent), pad = C.q.querySelector('.pad'), lines = pad && pad._ocr ? pad._ocr.lines() : null;
-    (lines ? Promise.resolve(null) : workImage(C.q)).then(function(img){
+    var info = JSON.parse(C.q.querySelector('.qtext').textContent);
+    workImage(C.q).then(function(img){
       var body = { mode: 'ask', open: C.open, q: info.q, ans: info.ans, work: info.work, log: C.log.slice(-9), ask: t };
       if (C.log.length > 9) body.log = [C.log[0]].concat(C.log.slice(-8));   // 第一則（批改）一定要帶
-      if (lines) body.lines = lines; else if (img) body.image = img;
+      if (img) body.image = img;
       return aiPost(body);
     }).then(function(j){
       if (!j.answer) throw 'AI 這次沒有回答，等一下再試。';
@@ -192,11 +186,10 @@
       if (kind === 'full'){ out.innerHTML = q.querySelector('.sol').innerHTML; chatStart(q, out, '（顯示了這一題的完整解答）', true); return; }
       var cap = dayCount('Tutor', 40);
       if (cap.over) return say('今天在這台裝置已經問了 40 次，明天再試。');
-      var lines = el._ocr.lines();
       say('🤖 AI 老師想一下…'); b.disabled = true;
-      (lines ? Promise.resolve(null) : workImage(q)).then(function(img){
+      workImage(q).then(function(img){
         var body = { mode: 'tutor', kind: kind, q: info.q, ans: info.ans, work: info.work, prev: prev };
-        if (lines) body.lines = lines; else if (img) body.image = img;
+        if (img) body.image = img;
         return aiPost(body);
       }).then(function(j){
         cap.add(); prev = j.answer || '';
@@ -268,8 +261,7 @@
     var wk = el.closest('.ws').dataset.k, k = K('Pad', wk), hk = K('PadH', wk), H = Math.min(HMAX, Math.max(H0, +get(hk) || H0));
     el.innerHTML = '<div class="tw-q"></div><div class="tw-zone"><div class="bar"><button type="button" data-t="pen" class="on">✏️ 黑筆</button><button type="button" data-t="red">🖍 紅筆</button>' +
       '<button type="button" data-t="eraser">🧽 橡皮擦</button><button type="button" data-a="undo">↩ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
-      '<button type="button" data-a="longer">➕ 加長</button><button type="button" data-a="ocr" class="ocrbtn">🔎 辨識整理</button><button type="button" data-a="typed" class="typedbtn" hidden>📝 顯示打字版</button>' +
-      '<button type="button" data-a="ocrhide" class="ochide">✕ 收起辨識結果</button>' +
+      '<button type="button" data-a="longer">➕ 加長</button>' +
       '<button type="button" data-a="fix" class="fixbtn" hidden>✏️ 訂正這一題</button><button type="button" data-a="first" class="firstbtn" hidden>👀 看第一次</button>' +
       '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕＋AI 老師</button></div>' +
       /* 要按的全部放在黃框裡：數位板只對應黃框，筆點不到右邊欄（2027-01-01） */
@@ -278,7 +270,7 @@
       '<span class="tw-nav"><button type="button" data-a="submit" class="main" hidden>✅ 全部做完，計分</button><button type="button" data-a="prev">◀ 上一題</button><button type="button" data-a="next">下一題 ▶</button></span></div>' +
       '<div class="pad-area"><div class="pad-first"></div><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
       '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div></div>' +
-      '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動；寫完按「🔎 辨識整理」，算式會一行一行變成文字給你檢查。</div></div>' +
+      '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動。</div></div>' +
       '<div class="tw-side"><div class="tw-h">🤖 AI 老師</div>' +
       '<div class="tw-lock" hidden></div>' +
       '<div class="tw-idle">按左邊黃框裡的按鈕，提示、解答和批改結果會顯示在這裡。</div><div class="tw-out" hidden></div>' +
@@ -288,7 +280,7 @@
     var sc = el.querySelector('.pad-scroll'), vb = el.querySelector('.vbar'), th = el.querySelector('.vthumb'), fb = el.querySelector('.fullbtn');
     c.style.aspectRatio = W + '/' + H;
     var saved = get(k);
-    if (saved){ var im = new Image(); im.onload = function(){ ctx.drawImage(im, 0, 0); if (O) O.check(); }; im.src = saved; }
+    if (saved){ var im = new Image(); im.onload = function(){ ctx.drawImage(im, 0, 0); }; im.src = saved; }
     function setH(h){   // 改高度，保留已經寫的內容
       if (h === H) return;
       var keep = ctx.getImageData(0, 0, W, Math.min(H, h));
@@ -371,8 +363,7 @@
     function up(){ if (!down) return; down = false; save(); }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     function blank(){ var d = ctx.getImageData(0, 0, W, H).data; for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
-    function save(){ if (!put(k, blank() ? null : c.toDataURL('image/png'))) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); if (O){ O.check(); O.idle(); } }
-    var O = null;
+    function save(){ if (!put(k, blank() ? null : c.toDataURL('image/png'))) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); }
     el.querySelector('.tw-zone').addEventListener('click', function(e){
       var b = e.target.closest('.bar button'); if (!b) return;
       if (b.dataset.t){ tool = b.dataset.t; el.querySelectorAll('[data-t]').forEach(function(x){ x.classList.toggle('on', x === b); }); }
@@ -388,15 +379,11 @@
         if (!to) return;
         setFull(false); to._setFull(true); to._wasFs = !!(document.fullscreenElement || document.webkitFullscreenElement); to.closest('.q').scrollIntoView({ block: 'start' });
       }
-      else if (b.dataset.a === 'ocr'){ el.classList.add('ocropen'); O.run(b); }
       else if (b.dataset.a === 'submit'){ fb.click(); document.getElementById('submitBtn').click(); }
-      else if (b.dataset.a === 'ocrhide') el.classList.remove('ocropen');
-      else if (b.dataset.a === 'typed') O.typed();
       else if (b.dataset.a === 'fix') qEl._fix();
       else if (b.dataset.a === 'first') firstView(!el.classList.contains('firstview'));
     });
-    O = el._ocr = ocrKit(el, c, function(){ return H; }, k, K('Lines', wk));
-    el._clear = function(){ ctx.clearRect(0, 0, W, H); setH(H0); hist = []; put(k, null); O.reset(); put(fk, null); firstView(false); el._fixBtns(); };
+    el._clear = function(){ ctx.clearRect(0, 0, W, H); setH(H0); hist = []; put(k, null); put(fk, null); firstView(false); el._fixBtns(); };
     /* ✏️ 訂正這一題（2027-01-01 使用者要求）：第一次的算式（手寫、照片）收進 winnerFirst:<頁面>:<題>，換一張空白的；「👀 看第一次」可以切回去對照 */
     var fk = K('First', wk), ws = el.closest('.ws'), fbn = el.querySelector('.firstbtn');
     function firstGet(){ try{ return JSON.parse(get(fk) || 'null'); }catch(e){ return null; } }
@@ -412,7 +399,7 @@
       try{ L = JSON.parse(ph || '[]'); }catch(e){}
       put(k, null); put(pk, null);   // 先空出位置再存，免得同一張存兩份把空間用完
       if (!put(fk, JSON.stringify({ ans: ans, pad: P, photos: L }))){ put(fk, old); put(k, P); put(pk, ph); alert('這台裝置的儲存空間滿了，第一次的算式沒辦法另外保留。請先清除舊的手寫或照片，再按「✏️ 訂正這一題」。'); return false; }
-      ctx.clearRect(0, 0, W, H); setH(H0); hist = []; sc.scrollTop = 0; O.reset(); ws._draw(); firstView(false);
+      ctx.clearRect(0, 0, W, H); setH(H0); hist = []; sc.scrollTop = 0; ws._draw(); firstView(false);
       if (el.classList.contains('full')) setFull(true);   // 重新把寫字區填滿畫面
       return true;
     };
@@ -423,8 +410,7 @@
     el._fixBtns();
   }
 
-  /* ---------- 🔎 辨識整理：把手寫算式一行一行切開、請 AI 辨識成文字，孩子逐行確認、手寫訂正 ----------
-     存在 winnerLines:<頁面>:<題> = { sig: 手寫區內容的指紋, items: [{ t: 文字, box: [上, 下, 左, 右] 或 null, fix: 訂正時手寫的小圖 或 null }] } */
+  /* ---------- 呼叫 /api/check-work ---------- */
   function aiPost(body){
     return fetch('/api/check-work', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
       .then(function(r){ return r.json().catch(function(){ return { ok: false }; }).then(function(j){ j.status = r.status; return j; }); }, function(){ throw '連不上（在本機測試時不會有 AI）。'; })
@@ -449,208 +435,6 @@
   function dayCount(kind, max){   // 每台裝置每天的次數
     var dk = 'winner' + kind + ':' + new Date().toISOString().slice(0, 10), n = +(get(dk) || 0);
     return { over: n >= max, add: function(){ put(dk, String(n + 1)); } };
-  }
-  function inkBands(c){   // 依每一列有沒有墨水，切出一行一行（間隔小於 24 的合在一起，分數的上下也算同一行）
-    var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, rows = [];
-    for (var y = 0; y < h; y++){ var n = 0; for (var x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 20) n++; rows.push(n); }
-    var bands = [], cur = null, gap = 0;
-    for (y = 0; y < h; y++){
-      if (rows[y]){ if (cur && gap < 24){ cur.b = y; } else { cur = { t: y, b: y }; bands.push(cur); } gap = 0; }
-      else gap++;
-    }
-    bands = bands.filter(function(B){ var s = 0; for (var y = B.t; y <= B.b; y++) s += rows[y]; return s > 12; });   // 太小的一點點當雜訊
-    bands.forEach(function(B){
-      var l = w, r = -1;
-      for (var y = B.t; y <= B.b; y++) for (var x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 20){ if (x < l) l = x; if (x > r) r = x; }
-      B.l = l; B.r = r;
-    });
-    return bands.map(function(B){ return [Math.max(0, B.t - 8), Math.min(h, B.b + 9), Math.max(0, B.l - 8), Math.min(w, B.r + 9)]; });
-  }
-  var TALL = 130;   // 比這個高＝好幾行黏在一起（行距太近、寫歪），整塊送出請 AI 自己分行，不能縮成一行的高度
-  function tall(B){ return B[1] - B[0] > TALL; }
-  function stackImage(c, boxes, from){   // 把幾行疊成一張圖，每行左邊寫紅色編號（給 AI 對照）
-    // 2026-12-16 加快：每行縮到最高 80px、最寬 760px，JPEG 0.75（圖小，上傳和 AI 看圖都比較快）
-    var LW = 60, maxW = 760, maxH = 80, gap = 20, parts = boxes.map(function(B){
-      var bw = B[3] - B[2], bh = B[1] - B[0], s = Math.min(1, maxW / bw, maxH / bh); return { B: B, w: Math.round(bw * s), h: Math.round(bh * s) };
-    });
-    var cw = LW + Math.max.apply(null, parts.map(function(p){ return p.w; })) + 20, chh = gap;
-    parts.forEach(function(p){ chh += Math.max(p.h, 40) + gap; });
-    var o = document.createElement('canvas'); o.width = cw; o.height = chh;
-    var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, chh);
-    var y = gap;
-    parts.forEach(function(p, i){
-      var hh = Math.max(p.h, 40);
-      x.fillStyle = '#D0021B'; x.font = 'bold 26px sans-serif'; x.textBaseline = 'middle'; x.fillText((from + i + 1) + '.', 8, y + hh / 2);
-      x.drawImage(c, p.B[2], p.B[0], p.B[3] - p.B[2], p.B[1] - p.B[0], LW, y + (hh - p.h) / 2, p.w, p.h);
-      x.strokeStyle = '#ddd'; x.beginPath(); x.moveTo(0, y + hh + gap / 2); x.lineTo(cw, y + hh + gap / 2); x.stroke();
-      y += hh + gap;
-    });
-    return o.toDataURL('image/jpeg', 0.75);
-  }
-  function lineFP(c, B){   // 一行手寫的指紋（墨水位置取樣）：同一行沒改過就不用再辨識
-    var w = B[3] - B[2], h = B[1] - B[0]; if (w <= 0 || h <= 0) return '';
-    var d = c.getContext('2d').getImageData(B[2], B[0], w, h).data, a = 5381, n = 0;
-    for (var y = 0; y < h; y += 3) for (var x = 0; x < w; x += 3) if (d[(y * w + x) * 4 + 3] > 20){ a = ((a * 33) ^ (x * 131 + y)) >>> 0; n++; }
-    return w + 'x' + h + ':' + n + ':' + a.toString(36);
-  }
-  function miniPad(cv){   // 訂正用的小手寫區（只有黑筆）
-    var x = cv.getContext('2d'), down = false, last = null;
-    function pt(e){ var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
-    cv.addEventListener('pointerdown', function(e){ e.preventDefault(); down = true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} last = pt(e);
-      x.fillStyle = '#1E2A24'; x.beginPath(); x.arc(last.x, last.y, 1.8, 0, 7); x.fill(); });
-    cv.addEventListener('pointermove', function(e){ if (!down) return; e.preventDefault(); var p = pt(e);
-      x.lineCap = 'round'; x.lineWidth = 3.6; x.strokeStyle = '#1E2A24'; x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke(); last = p; });
-    ['pointerup', 'pointercancel'].forEach(function(t){ cv.addEventListener(t, function(){ down = false; }); });
-  }
-  function ocrKit(el, c, getH, padKey, LK){
-    var box = document.createElement('div'); box.className = 'ocr'; box.hidden = true;
-    el.querySelector('.pad-area').after(box);
-    var tv = document.createElement('div'); tv.className = 'typed'; el.querySelector('.pad-area').prepend(tv);   // 📝 打字版
-    var tb = el.querySelector('.typedbtn');
-    function setTyped(on){ el.classList.toggle('typedview', on); tb.textContent = on ? '✍️ 回到手寫' : '📝 顯示打字版'; }
-    function sig(){ var v = get(padKey) || ''; return v.length + ':' + getH() + ':' + v.slice(-40); }
-    function load(){ try{ return JSON.parse(get(LK) || 'null'); }catch(e){ return null; } }
-    function store(S){ put(LK, S ? JSON.stringify(S) : null); }
-    function thumb(it){
-      if (it.pg && !it.fix) return '';
-      if (it.fix) return '<img class="thumb" src="' + it.fix + '" alt="">';
-      if (!it.box) return '<span class="thumb none">（打字）</span>';
-      return '<canvas class="thumb" data-box="' + it.box.join(',') + '"></canvas>';
-    }
-    function render(){
-      var S = load();
-      if (!S || !S.items || !S.items.length){ box.hidden = true; box.innerHTML = ''; tb.hidden = true; setTyped(false); return; }
-      tb.hidden = false;
-      box.hidden = false;
-      var stale = S.sig !== sig();
-      box.innerHTML = '<div class="ocr-h">🔎 辨識結果：一行一行檢查，<b>認錯的按「✏️ 訂正」</b>重寫那一行。</div>' +
-        (stale ? '<div class="ocr-stale">⚠️ 手寫區在辨識之後改過了，這份結果可能是舊的。要重新整理就再按一次「🔎 辨識整理」。</div>' : '') +
-        '<ol class="ocr-list">' + S.items.map(function(it, i){
-          return '<li data-i="' + i + '"><span class="no">' + (i + 1) + '</span><div class="ln">' + thumb(it) +
-            '<div class="txt">' + (it.t ? esc(it.t) : '<span class="empty">（還沒有文字）</span>') + '</div></div>' +
-            '<span class="ob"><button type="button" class="ofix">✏️ 訂正</button><button type="button" class="odel" title="刪掉這一行">✕</button></span></li>';
-        }).join('') + '</ol>' +
-        '<div class="ocr-foot"><button type="button" class="oadd">➕ 新增一行</button>' +
-        '<span class="legend">每一行都對了以後，按「🤖 批改我的算式」，AI 會照這 ' + S.items.length + ' 行文字批改，比直接看圖準。</span></div>';
-      tv.innerHTML = '<div class="typed-h">📝 打字版（照「🔎 辨識整理」確認過的結果）</div>' +
-        (stale ? '<div class="ocr-stale">⚠️ 手寫區在辨識之後改過了，打字版可能是舊的。</div>' : '') +
-        '<ol class="typed-list">' + S.items.map(function(it){ return '<li>' + (it.t ? esc(it.t) : '<span class="empty">（還沒有文字）</span>') + '</li>'; }).join('') + '</ol>';
-      box.querySelectorAll('canvas.thumb').forEach(function(t){
-        var B = t.dataset.box.split(',').map(Number), bw = B[3] - B[2], bh = B[1] - B[0];
-        t.width = bw; t.height = bh;
-        var x = t.getContext('2d'); x.fillStyle = '#FBF8EF'; x.fillRect(0, 0, bw, bh); x.drawImage(c, B[2], B[0], bw, bh, 0, 0, bw, bh);
-      });
-    }
-    function msg(t){ var m = box.querySelector('.ocr-msg'); if (!m){ m = document.createElement('div'); m.className = 'ocr-msg'; box.prepend(m); } m.textContent = t; box.hidden = false; }
-    function openFix(li){
-      if (box.querySelector('.ofixbox')) return;
-      var i = +li.dataset.i, S = load(), it = S.items[i];
-      var fb = document.createElement('div'); fb.className = 'ofixbox';
-      fb.innerHTML = '<div class="legend">在下面空白處<b>重寫第 ' + (i + 1) + ' 行</b>，按「✅ 訂正完成」會重新辨識；也可以直接改下面的文字。</div>' +
-        '<canvas class="mini" width="1000" height="300"></canvas>' +
-        '<div class="ofrow"><button type="button" class="omclear">🗑 清除重寫</button><input type="text" class="otxt" value="' + esc(it.t) + '" placeholder="或直接打字，例如 5x²−x−6＝0">' +
-        '<button type="button" class="odone">✅ 訂正完成</button><button type="button" class="ocancel">取消</button></div><div class="ofmsg"></div>';
-      li.after(fb);
-      var mc = fb.querySelector('canvas');
-      if (mc.getBoundingClientRect().width < 500){ mc.height = 450; mc.style.aspectRatio = '1000/450'; }   // 手機比較窄，格子高一點才好寫
-      miniPad(mc);
-      fb.querySelector('.omclear').onclick = function(){ var m = fb.querySelector('canvas'); m.getContext('2d').clearRect(0, 0, m.width, m.height); };
-      fb.querySelector('.ocancel').onclick = function(){ fb.remove(); };
-      fb.querySelector('.odone').onclick = function(){
-        var m = fb.querySelector('canvas'), txt = fb.querySelector('.otxt').value.trim(), out = fb.querySelector('.ofmsg'), btn = this;
-        var B = inkBands(m);
-        if (!B.length){   // 沒有重寫，用打的字
-          if (!txt){ out.textContent = '請重寫這一行，或打字。'; return; }
-          S = load(); S.items[i].t = txt; store(S); render(); return;
-        }
-        var t = B[0][0], b2 = B[B.length - 1][1], l = Math.min.apply(null, B.map(function(x){ return x[2]; })), r = Math.max.apply(null, B.map(function(x){ return x[3]; }));
-        var one = [t, b2, l, r], cap = dayCount('Ocr', 60);
-        if (cap.over){ out.textContent = '今天這台裝置辨識的次數用完了，請直接在框裡打字。'; return; }
-        var sm = document.createElement('canvas'); sm.width = r - l; sm.height = b2 - t; sm.getContext('2d').drawImage(m, l, t, r - l, b2 - t, 0, 0, r - l, b2 - t);
-        var fix = sm.toDataURL('image/png');
-        btn.disabled = true; out.textContent = '🔎 辨識中…';
-        aiPost({ mode: 'ocr1', image: plainImage(m, one) }).then(function(j){
-          cap.add(); S = load(); S.items[i].t = (j.lines && j.lines[0]) || '?'; S.items[i].fix = fix; store(S); render();
-          var li2 = box.querySelector('li[data-i="' + i + '"]'); if (li2) li2.classList.add('just');
-        }).catch(function(e){ out.textContent = '辨識不了：' + (typeof e === 'string' ? e : '發生錯誤。') + ' 可以直接在框裡打字，再按「訂正完成」（不要寫在小格子裡）。'; btn.disabled = false; });
-      };
-    }
-    function plainImage(src, B){   // 一行的圖（白底）
-      var bw = B[3] - B[2], bh = B[1] - B[0], s = Math.min(1, 1400 / Math.max(bw, bh)), o = document.createElement('canvas'); o.width = Math.round(bw * s) + 40; o.height = Math.round(bh * s) + 40;
-      var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(src, B[2], B[0], bw, bh, 20, 20, bw * s, bh * s);
-      return o.toDataURL('image/jpeg', 0.85);
-    }
-    box.addEventListener('click', function(e){
-      var li = e.target.closest('li[data-i]'), S;
-      if (e.target.closest('.ofix')) openFix(li);
-      else if (e.target.closest('.odel')){ if (!confirm('刪掉第 ' + (+li.dataset.i + 1) + ' 行？')) return; S = load(); S.items.splice(+li.dataset.i, 1); store(S.items.length ? S : null); render(); }
-      else if (e.target.closest('.oadd')){ S = load(); S.items.push({ t: '', box: null, fix: null }); store(S); render(); openFix(box.querySelector('li[data-i="' + (S.items.length - 1) + '"]')); }
-    });
-    // 2026-12-16 加快（使用者買了手寫筆，嫌辨識慢）：
-    //   ① 每行記指紋，辨識過、沒改過的行直接用上次的結果（winnerLines:…:cache），按「🔎 辨識整理」時只送新寫或改過的行；
-    //   ② 寫完停 2 秒就先在背景辨識新的行（auto），按按鈕時多半已經好了；③ 每 4 行一組、最多 3 組同時送（原本 8 行一組、一組一組等）。
-    var CK = LK + ':cache', autoT = 0, busy = null, aiOff = false;
-    function cache(){ try{ return JSON.parse(get(CK) || '{}') || {}; }catch(e){ return {}; } }
-    function putCache(m){ var ks = Object.keys(m); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(function(k2){ delete m[k2]; }); put(CK, JSON.stringify(m)); }
-    function recognize(boxes, fps){   // 只送快取裡沒有的行；回傳每行文字
-      var C = cache(), todo = [];
-      boxes.forEach(function(B, i){ if (C[fps[i]] == null) todo.push(i); });
-      if (!todo.length) return Promise.resolve({ texts: fps.map(function(f){ return C[f]; }), sent: 0 });
-      var one = todo.filter(function(i){ return !tall(boxes[i]); }), groups = todo.filter(function(i){ return tall(boxes[i]); }).map(function(i){ return [i]; });
-      for (var i = 0; i < one.length; i += 4) groups.push(one.slice(i, i + 4));
-      var next = 0;
-      function worker(){
-        if (next >= groups.length) return Promise.resolve();
-        var g = groups[next++];
-        if (tall(boxes[g[0]])) return aiPost({ mode: 'page', image: plainImage(c, boxes[g[0]]) }).then(function(j){
-          var C1 = cache(); C1[fps[g[0]]] = (j.lines || []).join('\n') || '?'; putCache(C1);
-        }).then(worker);
-        return aiPost({ mode: 'ocr', n: g.length, image: stackImage(c, g.map(function(i){ return boxes[i]; }), 0) }).then(function(j){
-          var C2 = cache(); g.forEach(function(i, k2){ var t = (j.lines || [])[k2]; C2[fps[i]] = t == null ? '?' : String(t).trim(); }); putCache(C2);
-        }).then(worker);
-      }
-      var ws = []; for (var w = 0; w < Math.min(3, groups.length); w++) ws.push(worker());
-      return Promise.all(ws).then(function(){ var C3 = cache(); return { texts: fps.map(function(f){ return C3[f] == null ? '?' : C3[f]; }), sent: todo.length }; });
-    }
-    function bandFP(B){ return (tall(B) ? 'P' : '') + lineFP(c, B); }
-    function auto(){   // 背景辨識（不顯示錯誤、不改畫面），每台裝置每天最多 200 次
-      if (aiOff || busy || document.hidden) return;
-      var r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-      var boxes = inkBands(c).filter(function(B){ return !tall(B); }); if (!boxes.length) return;   // 整塊的每寫一筆都會變，背景先不送，省 AI 額度
-      var fps = boxes.map(function(B){ return bandFP(B); }), C = cache();
-      if (fps.every(function(f){ return C[f] != null; })) return;
-      var capA = dayCount('OcrAuto', 200); if (capA.over) return;
-      busy = recognize(boxes, fps).then(function(res){ if (res.sent) capA.add(); }, function(e){ if (/還沒設定 AI|登入|連不上/.test(String(e))) aiOff = true; }).then(function(){ busy = null; });
-    }
-    function run(btn){
-      var boxes = inkBands(c);
-      if (!boxes.length){ msg('手寫區還沒有寫字。'); return; }
-      var old = load();
-      if (old && old.items.some(function(it){ return it.fix || (!it.box && !it.pg); }) && !confirm('重新辨識會把你訂正過的行換掉，確定嗎？')) return;
-      var cap = dayCount('Ocr', 60);
-      if (cap.over){ msg('今天這台裝置辨識的次數用完了（60 次），明天再試。'); return; }
-      var fps = boxes.map(bandFP), C = cache(), need = fps.filter(function(f){ return C[f] == null; }).length;
-      btn.disabled = true; msg(need ? '🔎 切出 ' + boxes.length + ' 行，' + (need < boxes.length ? '其中 ' + need + ' 行是新的，' : '') + 'AI 辨識中…' : '🔎 整理中…');
-      Promise.resolve(busy).then(function(){ return recognize(boxes, fps); }).then(function(res){
-        if (res.sent) cap.add();
-        var all = res.texts;
-        var items = [];
-        boxes.forEach(function(B, i){
-          var t = all[i] == null ? '?' : String(all[i]).trim();
-          if (tall(B)) t.split('\n').forEach(function(s){ items.push({ t: s.trim(), box: null, fix: null, pg: 1 }); });
-          else items.push({ t: t, box: B, fix: null });
-        });
-        var kept = items.filter(function(it){ return it.t !== ''; });   // AI 認為是塗鴉、雜點的行（回空字串）拿掉
-        store({ sig: sig(), items: kept.length ? kept : items }); render();
-        if (kept.length < items.length) msg('有 ' + (items.length - kept.length) + ' 處看起來不是算式（例如小點、短線），已經略過；如果其實是算式，按「➕ 新增一行」補上。');
-      }).catch(function(e){
-        msg('辨識不了：' + (typeof e === 'string' ? e : '發生錯誤。') + ' 也可以按「➕ 新增一行」自己打字整理。');
-        if (!load()){ store({ sig: sig(), items: boxes.map(function(B){ return { t: '', box: B, fix: null }; }) }); render(); msg('辨識不了：' + (typeof e === 'string' ? e : '發生錯誤。') + ' 下面已經切好每一行，可以按「✏️ 訂正」自己打字。'); }
-      }).then(function(){ btn.disabled = false; });
-    }
-    render();
-    return { idle: function(){ clearTimeout(autoT); autoT = setTimeout(auto, 2000); }, typed: function(){ setTyped(!el.classList.contains('typedview')); }, run: run, check: function(){ if (load()) render(); }, reset: function(){ store(null); render(); },
-             lines: function(){ var S = load(); if (!S || S.sig !== sig()) return null; var t = S.items.map(function(it){ return it.t; }); return t.every(Boolean) && t.join('').indexOf('?') < 0 ? t : null; } };
   }
 
   /* ---------- 上傳照片 ---------- */

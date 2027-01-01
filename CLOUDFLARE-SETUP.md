@@ -165,11 +165,11 @@
 - 想換 Gemini 模型：Variables 加 `GEMINI_MODEL`（預設 `gemini-flash-latest`，失敗再試 `gemini-3.6-flash`、`gemini-3.5-flash-lite`）。
 - 隱私：Google 免費方案的條款寫明送進去的內容可能被用來改進 Google 產品、可能有人工審查（付費方案不會）。送出的只有手寫算式圖片和題目，沒有姓名。
 
-### 贏家習作練習：辨識整理、請 AI 看算式、問 AI（/api/check-work、/api/ask-math，2026-12-13）
+### 贏家習作練習：請 AI 看算式、問 AI（/api/check-work、/api/ask-math，2026-12-13）
 - 和上面「AI 看過程」同一套：先 Workers AI（綁定 `AI`），沒開或失敗再用 Gemini（`GEMINI_API_KEY`），程式在 `functions/_ai.js`。**不用另外設定**，兩個有一個就能用；兩個都沒有時頁面顯示「網站還沒設定 AI」。
 
 ### 贏家習作的批改、提示、追問：免費 AI 失敗時用 Claude（2027-01-01，付費）
-「🤖 批改我的算式」「給我提示／舉個例子／還是不懂」「💬 追問」先用上面免費的 Workers AI、Gemini，都失敗才用 Claude（扣儲值）。「辨識整理」會在背景自動送，照舊只用免費的。
+「🤖 批改我的算式」「給我提示／舉個例子／還是不懂」「💬 追問」先用上面免費的 Workers AI、Gemini，都失敗才用 Claude（扣儲值）。從手寫讀最後答案只用免費的。
 1. 家長到 https://platform.claude.com 登入 Claude Console（和 claude.ai 是分開的帳務）→ Billing 儲值，並設每月花費上限、關掉自動儲值。
 2. API keys → Create key（名稱例如 bmlearn）→ 複製。
 3. Cloudflare → Workers & Pages → **bmlearn** → **Settings** → **Variables and Secrets** → **Add** → Type 選 **Secret**，名稱 **`ANTHROPIC_API_KEY`**，值貼金鑰 → Save。（金鑰只貼在這裡，不放 repo、不貼在對話裡。）
