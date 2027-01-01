@@ -70,19 +70,23 @@
   /* 2027-01-01 使用者要求：錯題重新練習不用全部做完才批改。某一題按「🤖 批改我的算式」＝確認這一題：
      記下第一次的答案（之後不能改，計分用這個），AI 馬上分析；全部做完按「✅ 確認交卷」才一起計分。 */
   function grade(q, out, b){
-    if (!locked(q)) return gradeAI(q, out, b);
+    var first = locked(q), fix = !first && q._canRefix && q._canRefix();
+    if (!first && !fix) return gradeAI(q, out, b);
     out.hidden = false;
-    if (!q._filled()){ out.textContent = '✍️ 先在「最後答案」填好答案，再按「🤖 批改我的算式」。按了就算確認這一題，答案不能再改。'; return; }
+    if (!q._filled()){ chatStop(out); out.textContent = fix ? '✍️ 先在「最後答案」填好訂正後的答案，再按「🤖 批改我的訂正」。' : '✍️ 先在「最後答案」填好答案，再按「🤖 批改我的算式」。按了就算確認這一題，計分用這個答案。'; return; }
     var pad = q.querySelector('.pad'), lines = pad && pad._ocr ? pad._ocr.lines() : null;
     (lines ? Promise.resolve(1) : workImage(q)).then(function(w){
-      if (!w){ out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。（這一題還沒確認，答案還可以改）'; return; }
-      if (locked(q)) q._confirm();
-      gradeAI(q, out, b);
+      if (!w){ chatStop(out); out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。（這一題還沒' + (fix ? '批改' : '確認') + '，答案還可以改）'; return; }
+      if (first){ if (locked(q)) q._confirm(); gradeAI(q, out, b); }
+      else { gradeAI(q, out, b); q._refix(); }   // 先把答案交給 AI，再判斷對錯（答錯會清空答案格）
     });
   }
   function gradeAI(q, out, b){
     var info = JSON.parse(q.querySelector('.qtext').textContent);
     chatStop(out);
+    var now = [].map.call(q.querySelectorAll('.ansrow input'), function(i){ return i.value; }).filter(Boolean).join('；');
+    var old = [].map.call(q.querySelectorAll('.res s'), function(x){ return x.textContent; }).filter(function(v, i, a){ return v !== now && a.indexOf(v) === i; }).join('；');
+    var mine = now ? now + (old ? '（這是訂正後的答案，之前寫錯的是 ' + old + '）' : '') : old;
     var dk = 'winnerChk:' + new Date().toISOString().slice(0, 10), n = +(get(dk) || 0);
     out.hidden = false;
     if (n >= 40){ out.textContent = '今天在這台裝置已經請 AI 看了 40 次，明天再試。'; return; }
@@ -90,8 +94,6 @@
     var hasOcr = pad && pad.querySelector('.ocr:not([hidden]) .ocr-list');
     (lines ? Promise.resolve(null) : workImage(q)).then(function(img){
       if (!lines && !img){ out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。'; return; }
-      var mine = [].map.call(q.querySelectorAll('.res s'), function(s){ return s.textContent; })
-        .concat([].map.call(q.querySelectorAll('.ansrow input'), function(i){ return i.value; }).filter(Boolean)).filter(function(v, i, a){ return a.indexOf(v) === i; }).join('；');
       var body = { q: info.q, ans: info.ans, work: info.work, mine: mine };
       if (lines) body.lines = lines; else body.image = img;
       b.disabled = true;
@@ -159,7 +161,9 @@
     body.className = 'tw-body'; row.after(fuForm(out, 'bar tw-fu'));
     function lock(){ var L = locked(q); row.classList.toggle('locked', L); 
       var st = q._state ? q._state() : '', k = side.querySelector('.tw-lock'); k.innerHTML = st; k.hidden = !st;
-      el.querySelector('[data-a="submit"]').hidden = !(q._allConf && q._allConf()); return L; }
+      var sb = el.querySelector('[data-a="submit"]'), sl = q._submitLabel ? q._submitLabel() : ''; sb.hidden = !sl; if (sl) sb.textContent = sl;
+      row.querySelector('[data-tw="grade"]').textContent = q._fixing && q._fixing() ? '🤖 批改我的訂正' : '🤖 批改我的算式';
+      return L; }
     if (q.classList.contains('rq')) q._lock = lock;
     function say(t){ chatStop(out); idle.hidden = true; out.hidden = false; out.textContent = t; }
     function act(kind, b){
@@ -218,12 +222,13 @@
       '<button type="button" data-t="eraser">🧽 橡皮擦</button><button type="button" data-a="undo">↩ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
       '<button type="button" data-a="longer">➕ 加長</button><button type="button" data-a="ocr" class="ocrbtn">🔎 辨識整理</button><button type="button" data-a="typed" class="typedbtn" hidden>📝 顯示打字版</button>' +
       '<button type="button" data-a="ocrhide" class="ochide">✕ 收起辨識結果</button>' +
+      '<button type="button" data-a="fix" class="fixbtn" hidden>✏️ 訂正這一題</button><button type="button" data-a="first" class="firstbtn" hidden>👀 看第一次</button>' +
       '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕＋AI 老師</button></div>' +
       /* 要按的全部放在黃框裡：數位板只對應黃框，筆點不到右邊欄（2027-01-01） */
       '<div class="bar tw-row"><div class="tw-ans"></div><button type="button" data-tw="hint">💡 給我提示</button><button type="button" data-tw="example">🧩 舉個例子</button>' +
       '<button type="button" data-tw="stuck">🤔 還是不懂</button><button type="button" data-tw="full">📖 完整解答</button><button type="button" data-tw="grade" class="main">🤖 批改我的算式</button>' +
       '<span class="tw-nav"><button type="button" data-a="submit" class="main" hidden>✅ 全部做完，計分</button><button type="button" data-a="prev">◀ 上一題</button><button type="button" data-a="next">下一題 ▶</button></span></div>' +
-      '<div class="pad-area"><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
+      '<div class="pad-area"><div class="pad-first"></div><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
       '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div></div>' +
       '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動；寫完按「🔎 辨識整理」，算式會一行一行變成文字給你檢查。</div></div>' +
       '<div class="tw-side"><div class="tw-h">🤖 AI 老師</div>' +
@@ -339,9 +344,35 @@
       else if (b.dataset.a === 'submit'){ fb.click(); document.getElementById('submitBtn').click(); }
       else if (b.dataset.a === 'ocrhide') el.classList.remove('ocropen');
       else if (b.dataset.a === 'typed') O.typed();
+      else if (b.dataset.a === 'fix') qEl._fix();
+      else if (b.dataset.a === 'first') firstView(!el.classList.contains('firstview'));
     });
     O = el._ocr = ocrKit(el, c, function(){ return H; }, k, K('Lines', wk));
-    el._clear = function(){ ctx.clearRect(0, 0, W, H); setH(H0); hist = []; put(k, null); O.reset(); };
+    el._clear = function(){ ctx.clearRect(0, 0, W, H); setH(H0); hist = []; put(k, null); O.reset(); put(fk, null); firstView(false); el._fixBtns(); };
+    /* ✏️ 訂正這一題（2027-01-01 使用者要求）：第一次的算式（手寫、照片）收進 winnerFirst:<頁面>:<題>，換一張空白的；「👀 看第一次」可以切回去對照 */
+    var fk = K('First', wk), ws = el.closest('.ws'), fbn = el.querySelector('.firstbtn');
+    function firstGet(){ try{ return JSON.parse(get(fk) || 'null'); }catch(e){ return null; } }
+    function firstView(on){
+      var F = on && firstGet(), v = el.querySelector('.pad-first');
+      el.classList.toggle('firstview', !!F); fbn.textContent = F ? '✍️ 回到訂正' : '👀 看第一次';
+      v.innerHTML = F ? '<div class="typed-h">👀 第一次的算式（只能看）　答案寫：<b>' + esc(F.ans) + '</b></div>' + (F.pad ? '<img src="' + F.pad + '" alt="第一次的算式">' : '') +
+        (F.photos || []).map(function(p){ return '<img src="' + p + '" alt="第一次的照片">'; }).join('') : '';
+      if (!on) requestAnimationFrame(upd);
+    }
+    el._archive = function(ans){
+      var pk = K('Photo', wk), P = get(k), ph = get(pk), old = get(fk), L = [];
+      try{ L = JSON.parse(ph || '[]'); }catch(e){}
+      put(k, null); put(pk, null);   // 先空出位置再存，免得同一張存兩份把空間用完
+      if (!put(fk, JSON.stringify({ ans: ans, pad: P, photos: L }))){ put(fk, old); put(k, P); put(pk, ph); alert('這台裝置的儲存空間滿了，第一次的算式沒辦法另外保留。請先清除舊的手寫或照片，再按「✏️ 訂正這一題」。'); return false; }
+      ctx.clearRect(0, 0, W, H); setH(H0); hist = []; sc.scrollTop = 0; O.reset(); ws._draw(); firstView(false);
+      if (el.classList.contains('full')) setFull(true);   // 重新把寫字區填滿畫面
+      return true;
+    };
+    el._fixBtns = function(){   // 由 redoInit 的 render 呼叫
+      el.querySelector('.fixbtn').hidden = !(qEl._canFix && qEl._canFix());
+      fbn.hidden = !(qEl._judged && qEl._judged() && get(fk)); if (fbn.hidden && el.classList.contains('firstview')) firstView(false);
+    };
+    el._fixBtns();
   }
 
   /* ---------- 🔎 辨識整理：把手寫算式一行一行切開、請 AI 辨識成文字，孩子逐行確認、手寫訂正 ----------
@@ -606,6 +637,7 @@
       if (img){ var z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = '<img src="' + img.src + '" alt="">'; z.onclick = function(){ z.remove(); }; document.body.appendChild(z); }
     });
     ws._clear = function(){ put(k, null); draw(); };
+    ws._draw = function(){ draw(); };
     draw();
   }
   document.querySelectorAll('.ws').forEach(photos);
@@ -693,6 +725,8 @@
     var SK = 'winnerRedo:' + PAGE + ':' + (who || 'guest');
     var S = (function(){ try{ return JSON.parse(get(SK) || 'null'); }catch(e){ return null; } })() || { phase: 'first', ans: {}, ok: {}, hist: {} };
     S.conf = S.conf || {};   // 已經按「批改我的算式」確認過的題
+    S.one = S.one || {};     // 第一次的答案（計分只用這個）
+    S.fixing = S.fixing || {};   // 按過「✏️ 訂正這一題」的題
     var qs = Array.prototype.slice.call(document.querySelectorAll('#redoQs .rq'));
     var btn = document.getElementById('submitBtn'), rbtn = document.getElementById('restartBtn'), msg = document.querySelector('#score .sc-msg');
     function save(){ put(SK, JSON.stringify(S)); }
@@ -707,23 +741,51 @@
       });
     });
 
-    function grade(q){
-      var id = q.dataset.id, k = KEY[id];
-      return inputs(q).map(function(inp, i){ return same(inp.value, k.parts[i]); });
+    function vals(q){ return inputs(q).map(function(x){ return x.value; }); }
+    function allOk(id){ return !!S.ok[id] && S.ok[id].every(Boolean); }
+    function judged(id){ return S.phase !== 'first' || !!S.conf[id]; }
+    function judge(q, V, prev){   // 對答案；prev＝之前已經對的格。錯的格記進 hist（第 1 筆是第一次，後面是訂正）
+      var id = q.dataset.id, rec = [];
+      S.ok[id] = KEY[id].parts.map(function(p, i){
+        if ((prev && prev[i]) || same(V[i], p)) return true;
+        rec.push({ v: V[i], m: trapMsg(id, i, V[i]) }); return false;
+      });
+      if (!prev) S.hist[id] = [];
+      if (rec.length) (S.hist[id] = S.hist[id] || []).push(rec);
     }
+    function confirmQ(q){ var id = q.dataset.id, V = vals(q); S.ans[id] = V; S.one[id] = V.slice(); S.conf[id] = true; judge(q, V); }
+    function clearWrong(q){ var id = q.dataset.id; inputs(q).forEach(function(x, i){ if (!S.ok[id][i]){ x.value = ''; S.ans[id][i] = ''; } }); }
+    function refix(q){ var id = q.dataset.id; judge(q, vals(q), S.ok[id]); clearWrong(q); if (S.phase === 'fix' && qs.every(function(x){ return allOk(x.dataset.id); })) S.phase = 'ready'; }
+    qs.forEach(function(q){   // 2027-01-01 以前確認過的題：補上第一次的答案和對錯
+      var id = q.dataset.id;
+      if (S.phase === 'first' && S.conf[id] && !S.one[id]){ S.one[id] = (S.ans[id] || []).slice(); judge(q, S.one[id]); }
+    });
     qs.forEach(function(q){
       var id = q.dataset.id;
       q._filled = function(){ return inputs(q).every(function(x){ return x.value.trim(); }); };
-      q._confirm = function(){ S.ans[id] = inputs(q).map(function(x){ return x.value; }); S.conf[id] = true; save(); render(); };
-      q._allConf = function(){ return S.phase === 'first' && qs.every(function(x){ return S.conf[x.dataset.id]; }); };
-      q._state = function(){
-        if (S.phase !== 'first') return '';
-        if (!S.conf[id]) return '🔒 填好最後答案後按「🤖 批改我的算式」＝確認這一題，答案就不能再改';
-        var left = qs.filter(function(x){ return !S.conf[x.dataset.id]; }).length;
-        return (grade(q).every(Boolean) ? '<span class="g">✔ 這一題答對</span>' : '<span class="r">✘ 這一題答錯，全部交卷後再訂正</span>') + '（已記下第一次的答案）<br>' +
-          (left ? '還有 ' + left + ' 題沒確認' : '全部確認完了，按「✅ 全部做完，計分」');
+      q._confirm = function(){ confirmQ(q); save(); render(); };
+      q._judged = function(){ return judged(id); };
+      q._fixing = function(){ return judged(id) && !allOk(id) && !!S.fixing[id]; };
+      q._canFix = function(){ return judged(id) && !allOk(id) && !S.fixing[id]; };
+      q._canRefix = function(){ return q._fixing() || (S.phase === 'fix' && !allOk(id) && q._filled()); };
+      q._fix = function(){
+        var pad = q.querySelector('.pad');
+        if (!q._canFix() || !pad._archive((S.one[id] || (S.hist[id] && S.hist[id][0] || []).map(function(r){ return r.v; })).join('；'))) return;
+        S.fixing[id] = true; clearWrong(q); save(); render();
+        var x = inputs(q).filter(function(i){ return !i.disabled; })[0];
+        if (x && !pad.classList.contains('full')) pad.scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
-      q.querySelector('.chkbtn').textContent = '🤖 批改我的算式';
+      q._refix = function(){ refix(q); save(); render(); tick(); };
+      q._submitLabel = function(){ return S.phase === 'first' ? (qs.every(function(x){ return S.conf[x.dataset.id]; }) ? '✅ 全部做完，計分' : '') : S.phase === 'ready' ? '📤 送出成績' : ''; };
+      q._state = function(){
+        if (!judged(id)) return '🔒 填好最後答案後按「🤖 批改我的算式」＝確認這一題，計分用這個答案';
+        var n = (S.hist[id] || []).length, left = qs.filter(function(x){ return !S.conf[x.dataset.id]; }).length, bad = qs.filter(function(x){ return judged(x.dataset.id) && !allOk(x.dataset.id); }).length;
+        return (allOk(id) ? '<span class="g">✔ ' + (n ? '訂正完成！' : '這一題答對') + '</span>' :
+            S.fixing[id] ? (n > 1 ? '<span class="r">✘ 第 ' + (n - 1) + ' 次訂正還是不對，再試一次。</span>' : '') + '<b>✏️ 訂正中</b>：重寫算式、填新的答案，再按「🤖 批改我的訂正」' :
+            '<span class="r">✘ 這一題答錯</span>，按「✏️ 訂正這一題」換一張空白的重算') + '<br>' +
+          (S.phase === 'first' ? (left ? '還有 ' + left + ' 題沒做' : '全部做完了，按「✅ 全部做完，計分」') + (bad ? '；' + bad + ' 題還沒訂正好' : '') :
+            S.phase === 'fix' ? '還有 ' + bad + ' 題要訂正' : S.phase === 'ready' ? '全部訂正完了，按「📤 送出成績」才記點' : '');
+      };
     });
     function trapMsg(id, i, val){
       var k = KEY[id], v = k.parts[i], L = isLetter(v), c = canon(val, L);
@@ -734,42 +796,37 @@
     function render(){
       var started = S.phase !== 'first';
       qs.forEach(function(q){
-        var id = q.dataset.id, ok = S.ok[id], allOk = ok && ok.every(Boolean), res = q.querySelector('.res'), mk = q.querySelector('.mk');
+        var id = q.dataset.id, ok = S.ok[id], right = allOk(id), res = q.querySelector('.res'), mk = q.querySelector('.mk'), jud = judged(id), fx = q._fixing();
         q.classList.remove('ok', 'bad');
-        var conf = !started && S.conf[id];
-        q.querySelector('.chkbox').hidden = false; q.classList.toggle('opened', !!(started || conf));
-        if (!started && !conf) inputs(q).forEach(function(x){ x.classList.remove('good', 'wrong'); });
-        if (conf){   // 單題已確認：對答案、看得到正確算式，但還沒計分
-          var cg = grade(q), cOk = cg.every(Boolean);
-          q.classList.add(cOk ? 'ok' : 'bad'); mk.textContent = cOk ? '✔ 答對（已確認）' : '✘ 答錯（已確認，交卷後訂正）';
-          inputs(q).forEach(function(x, i){ x.disabled = true; x.classList.toggle('good', cg[i]); x.classList.toggle('wrong', !cg[i]); });
-          res.innerHTML = cOk ? '<div class="rg">✔ 答對了！</div>' : inputs(q).map(function(x, i){ return cg[i] ? '' : '<div class="rw"><span class="x">✘ 第一次寫：<s>' + esc(x.value) + '</s></span>' + esc(trapMsg(id, i, x.value)) + '</div>'; }).join('');
-          res.hidden = false; q.querySelector('.sol').hidden = false; q.querySelector('.ask').hidden = true; return;
+        q.querySelector('.chkbox').hidden = false; q.classList.toggle('opened', jud);
+        q.querySelector('.chkbtn').textContent = fx ? '🤖 批改我的訂正' : '🤖 批改我的算式';
+        if (!jud){
+          res.hidden = true; q.querySelector('.sol').hidden = true; q.querySelector('.ask').hidden = true; mk.textContent = '';
+          inputs(q).forEach(function(x){ x.classList.remove('good', 'wrong'); x.disabled = false; }); return;
         }
-        if (!started){ res.hidden = true; q.querySelector('.sol').hidden = true; q.querySelector('.ask').hidden = true; mk.textContent = ''; inputs(q).forEach(function(x){ x.disabled = false; }); return; }
-        q.classList.add(allOk ? 'ok' : 'bad');
+        q.classList.add(right ? 'ok' : 'bad');
         var everWrong = (S.hist[id] || []).length > 0;
-        mk.textContent = allOk ? (everWrong ? '✔ 訂正完成' : '✔ 答對') : '✘ 答錯，請訂正';
-        inputs(q).forEach(function(x, i){ x.disabled = S.phase === 'done' || ok[i]; x.classList.toggle('good', ok[i]); x.classList.toggle('wrong', !ok[i]); });
+        mk.textContent = right ? (everWrong ? '✔ 訂正完成' : '✔ 答對') : fx ? '✏️ 訂正中' : '✘ 答錯，請訂正';
+        inputs(q).forEach(function(x, i){ x.disabled = S.phase === 'done' || ok[i] || (!started && !fx); x.classList.toggle('good', ok[i]); x.classList.toggle('wrong', !ok[i]); });
         var h = '';
         (S.hist[id] || []).forEach(function(rec, n){
           rec.forEach(function(r){ h += '<div class="rw"><span class="x">✘ ' + (n === 0 ? '第一次' : '第 ' + n + ' 次訂正') + '寫：<s>' + esc(r.v) + '</s></span>' + esc(r.m) + '</div>'; });
         });
-        if (allOk) h += '<div class="rg">✔ ' + (everWrong ? '訂正對了！' : '答對了！') + '</div>';
+        if (right) h += '<div class="rg">✔ ' + (everWrong ? '訂正對了！' : '答對了！') + '</div>';
         res.innerHTML = h; res.hidden = !h;
         q.querySelector('.sol').hidden = false;
-        q.querySelector('.ask').hidden = !everWrong;
+        q.querySelector('.ask').hidden = !(started && everWrong);
       });
-      qs.forEach(function(q){ if (q._lock) q._lock(); });
+      qs.forEach(function(q){ var p = q.querySelector('.pad'); if (q._lock) q._lock(); if (p._fixBtns) p._fixBtns(); });
       var T = total();
       // 2026-12-16（使用者要求全站和單字配對一樣）：「✅ 確認交卷」只批改（不記點）→ 訂正到全對 →「📤 送出成績」才記點（第一次的分數）＋有訂正補 1 點
-      if (S.phase === 'first'){ msg.innerHTML = '共 ' + qs.length + ' 題、' + T + ' 格，已確認 ' + qs.filter(function(q){ return S.conf[q.dataset.id]; }).length + ' 題。每題寫完可以先按「🤖 批改我的算式」；全部做完再交卷計分。'; btn.textContent = '✅ 確認交卷'; btn.hidden = false; rbtn.hidden = true; }
+      if (S.phase === 'first'){ msg.innerHTML = '共 ' + qs.length + ' 題、' + T + ' 格，已確認 ' + qs.filter(function(q){ return S.conf[q.dataset.id]; }).length + ' 題。每題寫完可以先按「🤖 批改我的算式」，答錯的按「✏️ 訂正這一題」馬上重算；全部做完再交卷計分（只算第一次的答案）。'; btn.textContent = '✅ 確認交卷'; btn.hidden = false; rbtn.hidden = true; }
       else {
         var f = S.first, pct = Math.round(f.right / f.total * 100);
         var base = '第一次成績：答對 <b>' + f.right + ' / ' + f.total + '</b> 格，<b class="big">' + pct + ' 分</b>' + (f.ms != null ? '　⏱ 作答時間 <b>' + timeText(f.ms) + '</b>' : '');
         if (S.phase === 'fix'){
           var left = qs.filter(function(q){ return !S.ok[q.dataset.id].every(Boolean); }).length;
-          msg.innerHTML = base + '<br><span class="r">還有 ' + left + ' 題要訂正</span>：看紅色的提示和正確算式，在答案格重新寫，再按「送出訂正」。全部訂正完按「📤 送出成績」才記點數（再補送 1 點）。';
+          msg.innerHTML = base + '<br><span class="r">還有 ' + left + ' 題要訂正</span>：按「✏️ 訂正這一題」重算，寫完按「🤖 批改我的訂正」；或直接在答案格重新寫，再按「送出訂正」。全部訂正完按「📤 送出成績」才記點數（再補送 1 點）。';
           btn.textContent = '📤 送出訂正'; btn.hidden = false; rbtn.hidden = true;
         } else if (S.phase === 'ready'){
           msg.innerHTML = base + '<br><span class="g">' + (f.right < f.total ? '🎉 全部訂正完成！' : '🎉 全部答對！') + '</span>按「📤 送出成績」才會記點數' + (f.right < f.total ? '（再補送 1 點）' : '') + '；送出前不要離開這一頁。';
@@ -790,41 +847,35 @@
         document.getElementById('score').scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      var todo = qs.filter(function(q){ return S.phase === 'first' || !S.ok[q.dataset.id].every(Boolean); });
-      var empty = todo.filter(function(q){ return inputs(q).some(function(x, i){ return !x.disabled && !x.value.trim(); }); });
+      var was = S.phase, todo = qs.filter(function(q){ return was === 'first' ? !S.conf[q.dataset.id] : !allOk(q.dataset.id); });
+      var empty = todo.filter(function(q){ return inputs(q).some(function(x){ return !x.disabled && !x.value.trim(); }); });
       if (empty.length){ alert('還有答案格沒寫：' + empty.map(function(q){ return q.querySelector('.no').textContent; }).join('、')); empty[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      var wrongList = [];
-      todo.forEach(function(q){
-        var id = q.dataset.id, g = grade(q), prev = S.ok[id], rec = [];
-        if (prev) g = g.map(function(x, i){ return prev[i] || x; });
-        inputs(q).forEach(function(inp, i){ if (!g[i] && !(prev && prev[i])){ rec.push({ v: inp.value, m: trapMsg(id, i, inp.value) }); } });
-        if (rec.length){ (S.hist[id] = S.hist[id] || []).push(rec); wrongList.push(q.querySelector('.no').textContent); }
-        S.ok[id] = g;
-        if (!g.every(Boolean)) inputs(q).forEach(function(inp, i){ if (!g[i]){ inp.value = ''; S.ans[id][i] = ''; } });
-      });
-      var allDone = qs.every(function(q){ return S.ok[q.dataset.id].every(Boolean); });
-      if (S.phase === 'first'){
-        var T = total(), R = qs.reduce(function(a, q){ return a + S.ok[q.dataset.id].filter(Boolean).length; }, 0);
+      if (was === 'first'){
         if (run) addTime();
         run = false;
-        S.first = { right: R, total: T, at: Date.now(), wrong: wrongList, ms: S.ms || 0 };
-        S.phase = allDone ? 'ready' : 'fix';
-      } else if (allDone){
-        S.phase = 'ready';
-      }
+        todo.forEach(confirmQ);
+        var R = 0, wrongList = [];
+        qs.forEach(function(q){   // 分數只看第一次的答案；已經先訂正好的題不用再做
+          var id = q.dataset.id, g = KEY[id].parts.map(function(p, i){ return same(S.one[id][i], p); });
+          R += g.filter(Boolean).length; if (!g.every(Boolean)) wrongList.push(q.querySelector('.no').textContent);
+          if (!S.fixing[id]) clearWrong(q);
+        });
+        S.first = { right: R, total: total(), at: Date.now(), wrong: wrongList, ms: S.ms || 0 };
+        S.phase = qs.every(function(q){ return allOk(q.dataset.id); }) ? 'ready' : 'fix';
+      } else todo.forEach(refix);
       save(); render(); tick();
       document.getElementById('score').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     rbtn.addEventListener('click', function(){
       if (!confirm('清除這次的成績和答案，重新作答？（點數只算第一次）')) return;
-      S = { phase: 'first', ans: {}, ok: {}, hist: {}, conf: {}, ms: 0 }; save();
+      S = { phase: 'first', ans: {}, ok: {}, hist: {}, conf: {}, one: {}, fixing: {}, ms: 0 }; save();
       qs.forEach(function(q){ inputs(q).forEach(function(x){ x.value = ''; x.classList.remove('good', 'wrong'); }); });
       render();
     });
     window.addEventListener('beforeunload', function(e){ if (S.phase === 'fix' || S.phase === 'ready'){ e.preventDefault(); e.returnValue = ''; } });
 
     /* ---------- ⏱ 測驗計時（2026-12-26 使用者要求，規則同段考題庫 exam-bank/sync.js） ----------
-       第一次打開「錯題重新練習」分頁（已登入）開始計時，第一次「確認交卷」成功才停；訂正不計時。
+       第一次打開「錯題重新練習」分頁（已登入）開始計時，第一次「確認交卷」成功才停；看已經批改的題、訂正時暫停（2027-01-01）。
        離開頁面暫停，已經寫了答案或算式的話下次接著算（存在 S.ms）；休眠超過 30 分鐘的空檔不算。 */
     var clk = document.createElement('div'), run = false, lastT = 0, savedT = 0, redoSec = document.getElementById('redo');
     clk.className = 'exam-clock'; clk.hidden = true; clk.setAttribute('role', 'timer'); clk.setAttribute('aria-label', '測驗時間');
@@ -837,7 +888,10 @@
       var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
       return (h ? h + ' 小時 ' : '') + (h || m ? m + ' 分 ' : '') + (s % 60) + ' 秒';
     }
-    function addTime(){ var now = Date.now(), d = now - lastT; if (d > 0 && d < 1800000) S.ms = (S.ms || 0) + d; lastT = now; }
+    var cur = null;   // 正在做哪一題：全螢幕那一題，不然就是最後碰過的那一題
+    ['pointerdown', 'focusin'].forEach(function(n){ document.addEventListener(n, function(e){ var q = e.target.closest && e.target.closest('#redoQs .rq'); if (q){ if (run) addTime(); cur = q; } }, true); });
+    function paused(){ var f = document.querySelector('.pad.full'), q = f ? f.closest('.rq') : cur; return S.phase === 'first' && !!q && !!S.conf[q.dataset.id]; }
+    function addTime(){ var now = Date.now(), d = now - lastT; if (paused()){ lastT = now; return; } if (d > 0 && d < 1800000) S.ms = (S.ms || 0) + d; lastT = now; }
     function placeClock(){   // 固定在右上角：避開上面的分頁列；手寫區全螢幕時移到工具列下面（真的全螢幕只看得到手寫區裡面的東西）
       var full = document.querySelector('.pad.full'), host = full || document.body, bar = full ? full.querySelector('.bar') : document.querySelector('.tabs');
       if (clk.parentNode !== host) host.appendChild(clk);
@@ -854,7 +908,7 @@
       if (clk.hidden) return;
       var s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
       clk.classList.toggle('stop', S.phase !== 'first');
-      clk.textContent = (S.phase !== 'first' ? '✅ 用時 ' : '⏱ ') + (h ? h + ':' : '') + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60);
+      clk.textContent = (S.phase !== 'first' ? '✅ 用時 ' : paused() ? '⏸ ' : '⏱ ') + (h ? h + ':' : '') + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60);
       placeClock();
     }
     setInterval(tick, 500);

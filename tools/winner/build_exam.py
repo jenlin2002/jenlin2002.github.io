@@ -12,7 +12,7 @@ import importlib, io, json, os, re, sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = '20270101e'
+V = '20270101f'
 
 
 def F(a, b):
@@ -224,7 +224,7 @@ TPL = '''<!DOCTYPE html>
   </section>
 
   <section id="redo" data-tab="redo" hidden>
-    <p class="intro">把做錯的題目再做一次：在<b>手寫區</b>用手指或觸控筆寫算式（或寫在紙上<b>拍照上傳</b>），再把<b>最後答案</b>打在答案格。每題寫完就可以按「🤖 批改我的算式」：按了就是<b>確認這一題</b>（答案不能再改，計分用這個答案），AI 馬上分析手寫區（或照片）的算式。全部做完按「✅ 確認交卷」一起計分；錯的題目<b>訂正</b>到全對後按「📤 送出成績」（全部訂正完補送 1 點），訂正時也可以問 AI。<br>
+    <p class="intro">把做錯的題目再做一次：在<b>手寫區</b>用手指或觸控筆寫算式（或寫在紙上<b>拍照上傳</b>），再把<b>最後答案</b>打在答案格。每題寫完就可以按「🤖 批改我的算式」：按了就是<b>確認這一題</b>（答案不能再改，計分用這個答案），AI 馬上分析手寫區（或照片）的算式。答錯的按「✏️ 訂正這一題」馬上重算，第一次的算式會留著（按「👀 看第一次」對照）。全部做完按「✅ 確認交卷」一起計分；錯的題目<b>訂正</b>到全對後按「📤 送出成績」（全部訂正完補送 1 點），訂正時也可以問 AI。<br>
     <span class="legend">答案格：兩個根用逗號隔開，順序不限，分數寫成 6/5、負號寫 -（例如 6/5, -1）；有根號的打 √ 或 r、± 打 +-（例如 -1+-r5、(5+-r41)/2）。手寫和照片只存在這台裝置。</span></p>
     <div class="all"><button type="button" class="clearall">🗑 清除這一頁的所有手寫和照片</button></div>
     <div id="redoQs">

@@ -217,6 +217,17 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .tw-set{ font-size:13px; color:#C9D3CB; }
 .tw-set summary{ cursor:pointer; color:var(--blue); }
 .tw-set b{ color:var(--yellow); }
+/* ✏️ 訂正這一題、👀 看第一次 */
+.pad .bar .fixbtn{ background:var(--yellow); color:#1B3A2F; border-color:var(--yellow); font-weight:900; }
+.pad .bar .firstbtn{ border-color:var(--orange); font-weight:700; }
+.pad .bar .fixbtn[hidden], .pad .bar .firstbtn[hidden]{ display:none; }
+.pad-first{ display:none; }
+.pad.firstview .pad-first{ display:block; flex:1; min-width:0; aspect-ratio:1000/640; max-height:78vh; overflow:auto; border-radius:10px; border:3px dashed var(--orange); padding:10px 14px; background:#F3EDE0; color:#1E2A24; }
+.pad.full.firstview .pad-first{ aspect-ratio:auto; max-height:none; height:100%; }
+.pad-first img{ display:block; width:100%; margin-bottom:8px; }
+.pad-first .typed-h b{ color:#C8372D; }
+.pad.firstview .pad-scroll, .pad.firstview .vbar, .pad.firstview .typed, .pad.firstview .ocr, .pad.firstview .bar .typedbtn, .pad.firstview .bar .ocrbtn,
+.pad.firstview .bar [data-t], .pad.firstview .bar [data-a="undo"], .pad.firstview .bar [data-a="clear"], .pad.firstview .bar [data-a="longer"]{ display:none !important; }
 /* 💬 追問 */
 .fu, .pad.full.tutor .tw-fu{ display:flex; align-items:center; gap:8px; }
 .fu{ flex-basis:100%; }
