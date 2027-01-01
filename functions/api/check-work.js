@@ -8,6 +8,7 @@
 //   { mode:'tutor', kind:'hint'|'example'|'stuck', q, ans, work, lines 或 image（可省略）, prev } → 提示，不給答案 → { answer }
 //   { mode:'ask', open, q, ans, work, lines 或 image（可省略）, log:[{r:'ai'|'me', t}], ask } → 💬 追問，帶前面的對話 → { answer }
 //   { lines:[…], q, ans, work, mine }：孩子確認過的算式文字 → 文字模型逐行批改 → { answer }
+//   { mode:'final', q, slots:['x＝',…], lines 或 image }：從算式抄出最後答案（只用免費 AI）→ { answers:[和 slots 一樣多個字串，沒寫的是空字串] }
 //   沒有 mode、沒有 lines，有 image：直接看圖批改 → { answer }
 // 只有登入（Cloudflare Access＋USER_MAP 裡的人）才能用。
 import { whoAmI, json } from '../_auth.js';
@@ -69,6 +70,20 @@ export async function onRequestPost({ request, env }) {
       '\n前面的對話：\n' + log.join('\n\n') + '\n\n學生現在追問：' + ask + '\n\n' +
       '請直接回答這個問題，說明為什麼，需要時用簡單的數字舉例；不要重複前面整段批改，最多 8 行。如果前面批改說錯了，就更正。和這一題或數學、理化無關的問題，請學生回到題目。' });
     return r.value ? json({ ok: true, aiReady: true, answer: r.value, model: r.model, tried: r.tried }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
+  }
+
+  if (b.mode === 'final') {   // 2027-01-01：孩子不用另外填最後答案。不給 AI 正確答案，免得它照抄正解
+    const slots = (Array.isArray(b.slots) ? b.slots : []).slice(0, 4).map((x) => String(x).slice(0, 40));
+    const ls = (Array.isArray(b.lines) ? b.lines : []).slice(0, 30).map((x) => String(x).slice(0, 200));
+    const im = String(b.image || ''), okImg = /^data:image\/(jpeg|png|webp);base64,/.test(im) && im.length <= 4e6;
+    if (!slots.length || (!ls.length && !okImg)) return json({ ok: false, error: 'final' }, 400);
+    const one = (s) => { const v = parseList(s); return v && /\[/.test(s) && v.length === slots.length ? v : null; };
+    r = await runAI(env, { sys: OCR_SYS, image: ls.length ? undefined : im, maxT: 200, jsonOut: true, accept: (s) => one(String(s || '')), timeoutMs: 15000, text:
+      '題目：' + info.q + '\n' + (ls.length ? '學生寫的算式：\n' + ls.join('\n') + '\n' : '圖片是學生手寫的算式。\n') +
+      '請找出學生自己寫的最後答案（通常在最後一行），照他寫的抄下來。就算寫錯也照抄，絕對不要自己計算或改正；沒有寫出最後答案就抄成空字串 ""。\n' +
+      '要抄的答案依序是：' + slots.map((s, i) => (i + 1) + '. 「' + s + '」').join('；') + '\n' +
+      '只輸出一個 JSON 陣列，剛好 ' + slots.length + ' 個字串。只寫答案本身，不要寫「x＝」和單位；兩個答案用逗號隔開，例如 x＝a 或 x＝b 抄成 "a, b"；分數寫 a/b；選擇題只寫選項字母。' });
+    return r.value ? json({ ok: true, aiReady: true, answers: r.value, model: r.model }) : json({ ok: false, aiReady: true, error: 'ai', tried: r.tried }, 502);
   }
 
   if (Array.isArray(b.lines) && b.lines.length) {
