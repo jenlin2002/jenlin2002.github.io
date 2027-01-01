@@ -204,3 +204,19 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .tw-q.long .tw-see{ display:inline; }
 .tw-side .tw-body{ font-size:16px; border-bottom:1px solid var(--line); padding-bottom:10px; }
 .tw-side .tw-body .opts{ grid-template-columns:1fr; }
+/* 附件：原始試卷照片（試卷詳解分頁）＋放大檢視 */
+.orig{ background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.orig .lb{ font-size:13px; color:var(--yellow); margin-bottom:8px; }
+.orig-l{ display:flex; flex-wrap:wrap; gap:12px; }
+.orig-l a{ width:150px; color:var(--paper); text-decoration:none; font-size:12.5px; text-align:center; }
+.orig-l img{ display:block; width:150px; height:200px; object-fit:cover; border-radius:8px; border:1px solid var(--line); background:#0F241B; }
+.orig-l a:hover img, .orig-l a:focus-visible img{ border-color:var(--yellow); }
+.orig-l a.miss img{ visibility:hidden; height:40px; }
+.ov{ position:fixed; inset:0; z-index:10000; background:#0B1712; display:flex; flex-direction:column; }
+.ov-bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 12px; background:var(--bg2); }
+.ov-bar b{ margin-right:auto; font-size:14px; }
+.ov-bar button{ font:inherit; font-size:14px; background:#0F241B; color:var(--paper); border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; }
+.ov-bar button:disabled{ opacity:.35; cursor:default; }
+.ov-bar .ov-x{ border-color:var(--yellow); }
+.ov-v{ flex:1; min-height:0; overflow:auto; text-align:center; }
+.ov-v img{ display:inline-block; vertical-align:top; max-width:none; }

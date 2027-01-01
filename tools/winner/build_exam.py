@@ -12,7 +12,8 @@ import importlib, io, json, os, re, sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = '20270101h'
+V = '20270101i'
+PHOTO = '/textbook-review/img/winner/'
 
 
 def F(a, b):
@@ -170,6 +171,15 @@ def extra(Q):
     return '\n'.join(h)
 
 
+def photos(E):
+    """原始試卷照片（EXAM['photos']＝[(檔名, 說明)…]）。這個 repo 是公開的，照片有姓名、分數，一律放 Private 的 textbook-review/img/winner/。"""
+    L = E.get('photos') or []
+    if not L:
+        return ''
+    a = ''.join('<a href="%s%s" target="_blank" rel="noopener"><img src="%s%s" alt="原始試卷%s" loading="lazy"><span>%s</span></a>' % (PHOTO, f, PHOTO, f, c, c) for f, c in L)
+    return '<div class="orig" id="orig"><div class="lb">📎 附件：原始試卷照片（%d 張，點一下放大）</div><div class="orig-l">%s</div></div>' % (len(L), a)
+
+
 def build(name):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     m = importlib.import_module(name)
@@ -184,7 +194,7 @@ def build(name):
              ('，<b class="o">看不清楚 %d 題</b>（%s）' % (len(unk), '、'.join(unk))) if unk else ''))
     html = TPL.format(V=V, page=E['page'], title=escape(E['title']), kid=E['kid'], eyebrow=E['eyebrow'], sub=E['sub'],
                       back_href=E['back'][0], back_t=E['back'][1], tb=tb, summ=summ, nre=nre, nex=nex,
-                      paper=paper(Q), redo=redo(Q, m.KEYS), extra=extra(Q),
+                      paper=paper(Q), photos=photos(E), redo=redo(Q, m.KEYS), extra=extra(Q),
                       keys=json.dumps({k: {'parts': [v for _, v in p], 'traps': t} for k, (p, t) in m.KEYS.items()}, ensure_ascii=False),
                       label=escape(E['label']))
     out = os.path.join(ROOT, 'school', 'winner', E['out'])
@@ -220,6 +230,7 @@ TPL = '''<!DOCTYPE html>
 
   <section id="paper" data-tab="paper">
     <p class="intro">{summ}<br><span class="legend"><i class="r">紅色</i>＝答錯（附正確算式，請訂正）　<i class="o">橘色</i>＝字跡看不清楚　<i class="g">綠色</i>＝答對（附算式和分析）</span></p>
+    {photos}
     {paper}
   </section>
 

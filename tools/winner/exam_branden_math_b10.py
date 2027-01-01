@@ -6,6 +6,7 @@ from build_exam import F
 EXAM = {
     'out': 'branden-math-b10.html',
     'page': 'bm-b10',
+    'photos': [('bm-b10-1.jpg', '第 1 頁'), ('bm-b10-2.jpg', '第 2 頁')],
     'kid': 'BRANDEN',
     'label': 'Winner 數學 基礎卷10・重新練習',
     'eyebrow': 'BRANDEN · 第三次段考 · 數學 · 2026-12-18',

@@ -5,6 +5,7 @@ from build_exam import G, TBL
 EXAM = {
     'out': 'branden-sci-w10.html',
     'page': 'bs-w10',
+    'photos': [('bs-w10-1.jpg', '第 1 頁')],
     'kid': 'BRANDEN',
     'label': 'Winner 自然 週考10・重新練習',
     'eyebrow': 'BRANDEN · 第三次段考 · 自然 · 2026-12-10',

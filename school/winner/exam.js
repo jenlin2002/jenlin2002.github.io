@@ -798,5 +798,51 @@
     render();
   }
 
+  /* 附件：原始試卷照片，點一下放大看（滾輪／拖曳捲動，＋－ 縮放，Esc 關閉） */
+  (function(){
+    var L = [].slice.call(document.querySelectorAll('#orig .orig-l a')); if (!L.length) return;
+    var ov = null, i = 0, z = 1;
+    function miss(a){ if (a.classList.contains('miss')) return; a.classList.add('miss'); a.querySelector('span').textContent += '：照片讀不到'; }
+    L.forEach(function(a, n){
+      var im = a.querySelector('img');
+      im.addEventListener('error', function(){ miss(a); });
+      if (im.complete && im.src && !im.naturalWidth && im.loading !== 'lazy') miss(a);
+      a.addEventListener('click', function(e){ if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (!a.classList.contains('miss')) open(n); });
+    });
+    function size(keep){
+      var v = ov.querySelector('.ov-v'), im = v.querySelector('img'); if (!im.naturalWidth) return;
+      var cx = (v.scrollLeft + v.clientWidth / 2) / (v.scrollWidth || 1), cy = (v.scrollTop + v.clientHeight / 2) / (v.scrollHeight || 1);
+      im.style.width = Math.round(Math.min(v.clientWidth, v.clientHeight * im.naturalWidth / im.naturalHeight) * z) + 'px';
+      ov.querySelector('[data-o="out"]').disabled = z <= 1; ov.querySelector('[data-o="in"]').disabled = z >= 5;
+      if (keep){ v.scrollLeft = cx * v.scrollWidth - v.clientWidth / 2; v.scrollTop = cy * v.scrollHeight - v.clientHeight / 2; }
+      else v.scrollLeft = v.scrollTop = 0;
+    }
+    function load(){
+      z = 1;
+      ov.querySelector('b').textContent = '📎 原始試卷 ' + L[i].querySelector('span').textContent + '（' + (i + 1) + ' / ' + L.length + '）';
+      ov.querySelector('[data-o="prev"]').disabled = i === 0; ov.querySelector('[data-o="next"]').disabled = i === L.length - 1;
+      ov.querySelector('.ov-v img').src = L[i].href;
+    }
+    function act(o){
+      if (o === 'x') return close();
+      if (o === 'prev' && i > 0){ i--; load(); }
+      if (o === 'next' && i < L.length - 1){ i++; load(); }
+      if (o === 'in' && z < 5){ z = Math.min(5, z * 1.4); size(true); }
+      if (o === 'out' && z > 1){ z = Math.max(1, z / 1.4); size(true); }
+    }
+    function key(e){ var k = { Escape: 'x', ArrowLeft: 'prev', ArrowRight: 'next', '+': 'in', '=': 'in', '-': 'out' }[e.key]; if (k){ e.preventDefault(); act(k); } }
+    function onsize(){ size(true); }
+    function open(n){
+      i = n; ov = document.createElement('div'); ov.className = 'ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '原始試卷照片');
+      ov.innerHTML = '<div class="ov-bar"><b></b><button type="button" data-o="prev">← 上一張</button><button type="button" data-o="next">下一張 →</button><button type="button" data-o="out">－ 縮小</button><button type="button" data-o="in">＋ 放大</button><button type="button" class="ov-x" data-o="x">✕ 關閉</button></div><div class="ov-v"><img alt="原始試卷照片"></div>';
+      document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+      ov.querySelector('img').addEventListener('load', function(){ size(false); });
+      ov.addEventListener('click', function(e){ var b = e.target.closest('[data-o]'); if (b) act(b.dataset.o); });
+      document.addEventListener('keydown', key); window.addEventListener('resize', onsize);
+      load(); ov.querySelector('.ov-x').focus();
+    }
+    function close(){ if (!ov) return; ov.remove(); ov = null; document.body.style.overflow = ''; document.removeEventListener('keydown', key); window.removeEventListener('resize', onsize); L[i].focus(); }
+  })();
+
   show((location.hash || '#paper').slice(1), true);
 })();
