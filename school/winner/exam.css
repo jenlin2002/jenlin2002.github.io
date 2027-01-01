@@ -185,34 +185,39 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .exam-clock[hidden]{ display:none; }
 @media print{ .exam-clock{ display:none; } }
 /* 🤖 全螢幕：左下 16:10 手寫框（對應 Wacom Intuos）、右邊 AI 老師（2026-12-27） */
-.tw-q, .tw-side, .pad .bar .tw{ display:none; }
+.tw-q, .tw-side, .pad .tw-row, .pad .ochide{ display:none; }
 .pad.full:not(.tutor) .tw-zone{ flex:1; min-height:0; display:flex; flex-direction:column; }
 .pad.full.tutor{ display:grid; grid-template-columns:var(--zw) minmax(0,1fr); grid-template-rows:minmax(0,1fr) var(--zh); padding:0; }
 .tutor .tw-q{ grid-column:1 / -1; display:flex; gap:12px; align-items:flex-start; overflow:auto; padding:12px 170px 8px 16px; font-size:19px; }
 .tutor .tw-q .no{ flex:0 0 auto; font-size:17px; line-height:1.9; }
 .tutor .tw-zone{ grid-column:1; grid-row:2; min-width:0; min-height:0; display:flex; flex-direction:column; padding:6px; border:2px solid var(--yellow); }
 .pad.full.tutor .bar{ max-width:none; margin:0 0 6px; gap:5px; }
-.pad.full.tutor .bar .tw{ display:inline-block; }
+.pad.full.tutor .tw-row{ display:flex; align-items:center; }
+.tw-row .tw-ans{ margin-right:6px; }
+.tw-row .ansrow{ margin-top:0; gap:4px 10px; }
+.tw-row .ai-in input{ width:160px; padding:3px 10px; }
+.pad .tw-row [data-tw]{ border-color:var(--blue); font-weight:700; }
+.pad .tw-row [data-tw].main{ background:var(--yellow); color:#1B3A2F; border-color:var(--yellow); }
+.tw-row [data-tw]:disabled{ opacity:.5; cursor:wait; }
+.tw-row.locked [data-tw]{ opacity:.45; }
+.tw-nav{ margin-left:auto; display:flex; gap:5px; }
+.pad.full.tutor.ocropen .ochide{ display:inline-block; border-color:var(--orange); }
 .pad.full.tutor .bar button{ padding:4px 10px; }
 .pad.full.tutor .bar button[hidden]{ display:none; }
 .pad.full.tutor .pad-area{ max-width:none; }
 .tutor .tw-side{ grid-column:2; grid-row:2; min-width:0; overflow:auto; padding:10px 14px 16px; display:flex; flex-direction:column; gap:10px; background:var(--bg2); }
 .tutor .tw-side > *{ flex:0 0 auto; }
-.tutor .tw-side .ansrow{ margin-top:0; }
-.tutor .tw-ans:empty{ display:none; }
 .tw-h{ font-weight:900; color:var(--blue); font-size:16px; }
 .tw-lock{ font-size:13px; color:var(--orange); }
-.tw-lock[hidden], .tw-out[hidden]{ display:none; }
-.tw-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.tw-btns button{ font:inherit; font-size:14px; font-weight:700; background:#0F241B; color:var(--paper); border:1px solid var(--blue); border-radius:10px; padding:9px 6px; cursor:pointer; }
-.tw-btns .main{ grid-column:1 / -1; background:var(--yellow); color:#1B3A2F; border-color:var(--yellow); }
-.tw-btns button:disabled{ opacity:.5; cursor:wait; }
-.tw-side.locked .tw-btns button{ opacity:.45; }
+.tw-idle{ font-size:14px; color:#9AA89C; }
+.tw-lock[hidden], .tw-out[hidden], .tw-idle[hidden]{ display:none; }
 .tw-out{ font-size:15px; background:rgba(143,179,217,.10); border:1px solid rgba(143,179,217,.45); border-radius:10px; padding:10px 12px; }
 .tw-set{ font-size:13px; color:#C9D3CB; }
 .tw-set summary{ cursor:pointer; color:var(--blue); }
 .tw-set b{ color:var(--yellow); }
-.pad.full.tutor .ocr{ max-height:none; margin:0; overflow:visible; }
+/* 辨識結果要用筆逐行訂正，所以也放在黃框裡（手寫區下方），可以收起來 */
+.pad.full.tutor .ocr{ max-height:50%; max-width:none; margin:6px 0 0; }
+.pad.full.tutor:not(.ocropen) .ocr{ display:none; }
 .tw-see{ display:none; color:#9AA89C; font-size:15px; line-height:2; }
 .tw-q.long .tw-see{ display:inline; }
 .tw-side .tw-body{ font-size:16px; border-bottom:1px solid var(--line); padding-bottom:10px; }

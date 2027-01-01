@@ -100,14 +100,15 @@
      錯題重新練習在「確認交卷」之前，提示、批改、完整解答都鎖住（不影響第一次的分數）；額外練習不計分，隨時可以用。 */
   function locked(q){ return q.classList.contains('rq') && q.querySelector('.chkbox').hidden; }
   function tutorKit(el, q){
-    var side = el.querySelector('.tw-side'), out = side.querySelector('.tw-out'), top = el.querySelector('.tw-q'), info = JSON.parse(q.querySelector('.qtext').textContent), prev = '';
+    var side = el.querySelector('.tw-side'), row = el.querySelector('.tw-row'), out = side.querySelector('.tw-out'), top = el.querySelector('.tw-q'), info = JSON.parse(q.querySelector('.qtext').textContent), prev = '';
     var ans = q.querySelector('.ansrow'), mark = document.createComment('ansrow'), body = document.createElement('div');
+    var idle = side.querySelector('.tw-idle');
     body.className = 'tw-body';
-    function lock(){ var L = locked(q); side.classList.toggle('locked', L); side.querySelector('.tw-lock').hidden = !L; return L; }
-    function say(t){ out.hidden = false; out.textContent = t; }
+    function lock(){ var L = locked(q); row.classList.toggle('locked', L); side.querySelector('.tw-lock').hidden = !L; return L; }
+    function say(t){ idle.hidden = true; out.hidden = false; out.textContent = t; }
     function act(kind, b){
       if (lock()){ say('🔒 先自己算完。全部題目按「✅ 確認交卷」之後，這裡就可以要提示、請 AI 批改。'); return; }
-      out.hidden = false;
+      idle.hidden = true; out.hidden = false;
       if (kind === 'grade') return grade(q, out, b);
       if (kind === 'full'){ out.innerHTML = q.querySelector('.sol').innerHTML; return; }
       var cap = dayCount('Tutor', 40);
@@ -123,7 +124,11 @@
         out.innerHTML = '<div class="lb">🤖 AI 老師</div>' + esc(prev).replace(/\n/g, '<br>') + '<div class="legend">AI 也可能說錯，自己再想一想。</div>';
       }).catch(function(m){ say('AI 老師現在用不了：' + (typeof m === 'string' ? m : '發生錯誤。')); }).then(function(){ b.disabled = false; });
     }
-    side.addEventListener('click', function(e){ var b = e.target.closest('[data-tw]'); if (b) act(b.dataset.tw, b); });
+    new MutationObserver(function(){   // 筆捲不到右邊欄：回答超出畫面時自動捲到「AI 老師」
+      side.scrollTop = 0; var h = side.querySelector('.tw-h');
+      if (out.getBoundingClientRect().bottom > side.getBoundingClientRect().bottom) side.scrollTop = h.getBoundingClientRect().top - side.getBoundingClientRect().top - 8;
+    }).observe(out, { childList: true, characterData: true, subtree: true });
+    row.addEventListener('click', function(e){ var b = e.target.closest('[data-tw]'); if (b) act(b.dataset.tw, b); });
     function size(){   // 手寫框 16:10；觸控平板不用配合數位板，直接用滿高度
       var w = innerWidth, h = innerHeight, sw = Math.max(320, w * 0.208), th = Math.max(84, h * 0.12);
       var zw = Math.min(w - sw, (h - th) * 1.6), zh = zw / 1.6;
@@ -138,12 +143,11 @@
       open: function(){
         top.innerHTML = '<b class="no">' + q.querySelector('.no').innerHTML + '</b><span class="tw-see">題目在右邊 ➡</span>';
         body.innerHTML = q.querySelector('.qt').innerHTML + (q.querySelector('.opts') ? q.querySelector('.opts').outerHTML : '');
-        if (ans && ans.parentNode === q){ ans.before(mark); side.querySelector('.tw-ans').appendChild(ans); }
-        side.appendChild(el.querySelector('.ocr')); lock(); size();
+        if (ans && ans.parentNode === q){ ans.before(mark); row.querySelector('.tw-ans').appendChild(ans); }
+        lock(); size();
       },
       close: function(){
         if (mark.parentNode) mark.replaceWith(ans);
-        el.querySelector('.pad-area').after(el.querySelector('.ocr'));
       } };
   }
 
@@ -156,17 +160,18 @@
     el.innerHTML = '<div class="tw-q"></div><div class="tw-zone"><div class="bar"><button type="button" data-t="pen" class="on">✏️ 黑筆</button><button type="button" data-t="red">🖍 紅筆</button>' +
       '<button type="button" data-t="eraser">🧽 橡皮擦</button><button type="button" data-a="undo">↩ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
       '<button type="button" data-a="longer">➕ 加長</button><button type="button" data-a="ocr" class="ocrbtn">🔎 辨識整理</button><button type="button" data-a="typed" class="typedbtn" hidden>📝 顯示打字版</button>' +
-      '<button type="button" data-a="tip" class="tw">💡 提示</button><button type="button" data-a="grade" class="tw">🤖 批改</button>' +
-      '<button type="button" data-a="prev" class="tw">◀ 上一題</button><button type="button" data-a="next" class="tw">下一題 ▶</button>' +
+      '<button type="button" data-a="ocrhide" class="ochide">✕ 收起辨識結果</button>' +
       '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕＋AI 老師</button></div>' +
+      /* 要按的全部放在黃框裡：數位板只對應黃框，筆點不到右邊欄（2027-01-01） */
+      '<div class="bar tw-row"><div class="tw-ans"></div><button type="button" data-tw="hint">💡 給我提示</button><button type="button" data-tw="example">🧩 舉個例子</button>' +
+      '<button type="button" data-tw="stuck">🤔 還是不懂</button><button type="button" data-tw="full">📖 完整解答</button><button type="button" data-tw="grade" class="main">🤖 批改我的算式</button>' +
+      '<span class="tw-nav"><button type="button" data-a="prev">◀ 上一題</button><button type="button" data-a="next">下一題 ▶</button></span></div>' +
       '<div class="pad-area"><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
       '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div></div>' +
       '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動；寫完按「🔎 辨識整理」，算式會一行一行變成文字給你檢查。</div></div>' +
-      '<div class="tw-side"><div class="tw-ans"></div><div class="tw-h">🤖 AI 老師</div>' +
+      '<div class="tw-side"><div class="tw-h">🤖 AI 老師</div>' +
       '<div class="tw-lock">🔒 確認交卷後才能用提示和批改</div>' +
-      '<div class="tw-btns"><button type="button" data-tw="hint">💡 給我提示</button><button type="button" data-tw="example">🧩 舉個例子</button>' +
-      '<button type="button" data-tw="stuck">🤔 還是不懂</button><button type="button" data-tw="full">📖 完整解答</button>' +
-      '<button type="button" data-tw="grade" class="main">🤖 批改我的算式</button></div><div class="tw-out" hidden></div>' +
+      '<div class="tw-idle">按左邊黃框裡的按鈕，提示、解答和批改結果會顯示在這裡。</div><div class="tw-out" hidden></div>' +
       '<details class="tw-set"><summary>🖊 Wacom 數位板怎麼設定</summary>在 Wacom Center 的「鏡射」把螢幕範圍框到<b>左下角的黃色框</b>（數位板那邊維持整塊）。以這個螢幕的左上角為 0，框的位置是：<b class="tw-px"></b>。每一題的框都在同一個位置，設定一次就好。</details></div>';
     var qEl = el.closest('.q'), T = tutorKit(el, qEl);
     var c = el.querySelector('canvas'), ctx = c.getContext('2d'), tool = 'pen', down = false, last = null, hist = [];
@@ -258,8 +263,8 @@
     function blank(){ var d = ctx.getImageData(0, 0, W, H).data; for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
     function save(){ if (!put(k, blank() ? null : c.toDataURL('image/png'))) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); if (O){ O.check(); O.idle(); } }
     var O = null;
-    el.querySelector('.bar').addEventListener('click', function(e){
-      var b = e.target.closest('button'); if (!b) return;
+    el.querySelector('.tw-zone').addEventListener('click', function(e){
+      var b = e.target.closest('.bar button'); if (!b) return;
       if (b.dataset.t){ tool = b.dataset.t; el.querySelectorAll('[data-t]').forEach(function(x){ x.classList.toggle('on', x === b); }); }
       else if (b.dataset.a === 'undo'){ if (hist.length){ ctx.putImageData(hist.pop(), 0, 0); save(); } }
       else if (b.dataset.a === 'clear'){ if (!blank() && (el.classList.contains('full') || confirm('清除這一題的手寫？')))   /* 跳確認框會離開全螢幕；全螢幕時直接清，可按復原 */{ hist.push(ctx.getImageData(0, 0, W, H)); ctx.clearRect(0, 0, W, H); save(); } }
@@ -268,14 +273,13 @@
         var top = sc.scrollTop; setH(Math.min(HMAX, H + STEP)); save();
         requestAnimationFrame(function(){ sc.scrollTop = top + sc.clientHeight * 0.6; upd(); });
       }
-      else if (b.dataset.a === 'tip') T.act('hint', b);
-      else if (b.dataset.a === 'grade') T.act('grade', b);
       else if (b.dataset.a === 'prev' || b.dataset.a === 'next'){
         var ps = [].slice.call(el.closest('section').querySelectorAll('.pad')), to = ps[ps.indexOf(el) + (b.dataset.a === 'next' ? 1 : -1)];
         if (!to) return;
         setFull(false); to._setFull(true); to._wasFs = !!(document.fullscreenElement || document.webkitFullscreenElement); to.closest('.q').scrollIntoView({ block: 'start' });
       }
-      else if (b.dataset.a === 'ocr') O.run(b);
+      else if (b.dataset.a === 'ocr'){ el.classList.add('ocropen'); O.run(b); }
+      else if (b.dataset.a === 'ocrhide') el.classList.remove('ocropen');
       else if (b.dataset.a === 'typed') O.typed();
     });
     O = el._ocr = ocrKit(el, c, function(){ return H; }, k, K('Lines', wk));
