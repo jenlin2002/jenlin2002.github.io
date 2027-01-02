@@ -63,7 +63,7 @@ h3.sec{ font-size:16px; color:var(--yellow); margin:26px 0 8px; }
 .pad .bar button.on{ border-color:var(--yellow); color:var(--yellow); }
 .pad .bar .fullbtn{ margin-left:auto; border-color:var(--yellow); }
 /* 手寫區：外框固定高度（1000:640），canvas 可以加長，右邊自製拉桿（觸控時手指在寫字區不能捲動） */
-.pad-area{ display:flex; gap:6px; align-items:stretch; }
+.pad-area{ position:relative; display:flex; gap:6px; align-items:stretch; }
 .pad-scroll{ flex:1; min-width:0; aspect-ratio:1000/640; max-height:78vh; overflow-y:auto; overflow-x:hidden; border-radius:10px; scrollbar-width:none; }
 .pad-scroll::-webkit-scrollbar{ display:none; }
 .pad canvas{ display:block; width:100%; aspect-ratio:1000/640; touch-action:none; cursor:crosshair;
@@ -189,7 +189,8 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .pad-first img{ display:block; width:100%; margin-bottom:8px; }
 .pad-first .typed-h b{ color:#C8372D; }
 .pad.firstview .pad-scroll, .pad.firstview .vbar,
-.pad.firstview .bar [data-t], .pad.firstview .bar [data-a="undo"], .pad.firstview .bar [data-a="clear"], .pad.firstview .bar [data-a="longer"]{ display:none !important; }
+.pad.firstview .bar [data-t], .pad.firstview .bar [data-a="undo"], .pad.firstview .bar [data-a="clear"], .pad.firstview .bar [data-a="longer"],
+.pad.firstview .bar [data-a="rewrite"], .pad.firstview .bar [data-a="replay"], .pad.firstview .bar [data-a="png"]{ display:none !important; }
 /* 💬 追問 */
 .fu, .pad.full.tutor .tw-fu{ display:flex; align-items:center; gap:8px; }
 .fu{ flex-basis:100%; }
@@ -220,3 +221,7 @@ footer{ text-align:center; padding:24px; font-size:12px; color:#5B6B60; border-t
 .ov-bar .ov-x{ border-color:var(--yellow); }
 .ov-v{ flex:1; min-height:0; overflow:auto; text-align:center; }
 .ov-v img{ display:inline-block; vertical-align:top; max-width:none; }
+/* 草稿筆、塗鴉筆、小提示（2027-01-02，和段考題庫的手寫區同一組工具） */
+.pad .bar [data-t="d"]{ color:#B9C7D8; } .pad .bar [data-t="x"]{ color:#F0A868; } .pad .bar [data-t].on{ color:var(--yellow); }
+.pad-flash{ position:absolute; left:10px; bottom:10px; z-index:4; max-width:80%; font-size:14px; color:#1f3f73; background:#eef4ff; border:1px solid #9db4dc; border-radius:8px; padding:5px 12px; pointer-events:none; }
+.pad-flash[hidden]{ display:none; }

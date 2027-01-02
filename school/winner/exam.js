@@ -1,5 +1,5 @@
 /* 贏家習作練習・試題卷：分頁、手寫區、上傳照片、看答案（2026-12-13）
-   手寫和照片存在這台裝置 localStorage：winnerPad:<頁面>:<題>、winnerPhoto:<頁面>:<題>（照片陣列）。 */
+   手寫和照片存在這台裝置 localStorage：winnerPad:<頁面>:<題>（2027-01-02 起存筆跡 {bg,bd,s,h}；以前存的是 PNG，打開時當底圖 bg）、winnerPhoto:<頁面>:<題>（照片陣列）。 */
 (function(){
   'use strict';
   var PAGE = document.body.dataset.page || location.pathname;
@@ -42,15 +42,14 @@
   function crop(c){   // 只送有寫字的範圍（手寫區加長後，整張縮小字會太小）
     var x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height, t = h, b = -1, l = w, r = -1;
     for (var y = 0; y < h; y += 2) for (var i = 0; i < w; i += 2) if (d[(y * w + i) * 4 + 3]){ if (y < t) t = y; if (y > b) b = y; if (i < l) l = i; if (i > r) r = i; }
-    if (b < 0) return c;
+    if (b < 0) return null;
     t = Math.max(0, t - 30); b = Math.min(h, b + 30); l = Math.max(0, l - 30); r = Math.min(w, r + 30);
     var o = document.createElement('canvas'); o.width = r - l; o.height = b - t;
     o.getContext('2d').drawImage(c, l, t, r - l, b - t, 0, 0, r - l, b - t);
     return o;
   }
   function workImage(q){
-    var ws = q.querySelector('.ws'), c = q.querySelector('.pad canvas'), src = null;
-    if (c && get(K('Pad', ws.dataset.k))) src = crop(c);
+    var ws = q.querySelector('.ws'), pad = q.querySelector('.pad'), src = pad && pad._work ? pad._work() : null;   // 只有正式算式，草稿、塗鴉不送
     var done = function(img){
       var s = Math.min(1, 1024 / Math.max(img.width, img.height)), cv = document.createElement('canvas'), x = cv.getContext('2d');
       cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
@@ -74,7 +73,7 @@
     if (!first && !fix) return gradeAI(q, out, b);
     out.hidden = false;
     workImage(q).then(function(w){
-      if (!w){ chatStop(out); out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。（這一題還沒' + (fix ? '批改' : '確認') + '，答案還可以改）'; return; }
+      if (!w){ chatStop(out); out.textContent = '還沒有算式可以看：先用黑色的 ✏️ 筆在手寫區寫算式，或上傳一張照片（草稿和塗鴉 AI 不看）。（這一題還沒' + (fix ? '批改' : '確認') + '，答案還可以改）'; return; }
       if (!q._filled()) return readAns(q, out, b, fix, w);
       if (first){ if (locked(q)) q._confirm(); gradeAI(q, out, b); }
       else { gradeAI(q, out, b); q._refix(); }   // 先把答案交給 AI，再判斷對錯（答錯會清空答案格）
@@ -108,7 +107,7 @@
     out.hidden = false;
     if (n >= 40){ out.textContent = '今天在這台裝置已經請 AI 看了 40 次，明天再試。'; return; }
     workImage(q).then(function(img){
-      if (!img){ out.textContent = '還沒有算式可以看：先在手寫區寫算式，或上傳一張照片。'; return; }
+      if (!img){ out.textContent = '還沒有算式可以看：先用黑色的 ✏️ 筆在手寫區寫算式，或上傳一張照片（草稿和塗鴉 AI 不看）。'; return; }
       var body = { q: info.q, ans: info.ans, work: info.work, mine: mine, image: img };
       b.disabled = true;
       out.textContent = '🤖 AI 正在看你的算式…（大約 10～20 秒）';
@@ -256,36 +255,102 @@
   /* ---------- 手寫區 ---------- */
   // 手寫區寬 1000、高預設 640（可按「加長」每次 +480，最多 4800）；外框固定高度，右邊有可以拖的捲動條；右上角全螢幕。
   var W = 1000, H0 = 640, HMAX = 4800, STEP = 480;
+  /* 筆跡（2027-01-02 使用者要求和段考題庫一樣有草稿筆等工具；畫法照 exam-bank/scratchpad.js）
+     種類：p＝正式（黑）、r＝紅筆、d＝草稿（灰，AI 不看）、x＝塗鴉（橘，AI 不看）、e＝橡皮擦、v＝「訂正 N」分隔線。
+     存檔：每筆 [種類, 第幾次訂正, "x,y,壓力,毫秒,…"]（和前一點的差，x、y 以 0.5 為單位）；紅筆轉成草稿記成 dr，轉回來還是紅的。 */
+  var RES = 1.5;
+  function setT(s, to){ if (to === 'd'){ if (s.t === 'r') s.r = true; s.t = 'd'; } else s.t = s.r ? 'r' : 'p'; }
+  function drawStroke(x, s, upto){
+    var P = s.pts, n = upto == null ? P.length : upto; if (!n) return;
+    x.save();
+    if (s.t === 'v'){
+      var y = P[0][1], lb = '訂正 ' + (s.k || 1), m = W / 2; x.font = '700 20px "Noto Sans TC",sans-serif'; var w = x.measureText(lb).width / 2 + 12;
+      x.strokeStyle = x.fillStyle = '#c0392b'; x.lineWidth = 2; x.setLineDash([10, 7]); x.beginPath(); x.moveTo(P[0][0], y); x.lineTo(m - w, y); x.moveTo(m + w, y); x.lineTo(P[1][0], y); x.stroke();
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lb, m, y); x.restore(); return;
+    }
+    var fat = s.t === 'e' || s.t === 'x', base = fat ? 28 : 3.2;
+    x.globalCompositeOperation = s.t === 'e' ? 'destination-out' : 'source-over'; x.lineCap = x.lineJoin = 'round';
+    x.strokeStyle = x.fillStyle = { d: '#93a4b8', x: '#f0a868', r: '#C8372D' }[s.t] || '#1E2A24';
+    if (n === 1){ x.beginPath(); x.arc(P[0][0], P[0][1], (fat ? base : base * (0.5 + P[0][2])) / 2, 0, 7); x.fill(); }
+    for (var i = 1; i < n; i++){ x.lineWidth = fat ? base : base * (0.5 + (P[i - 1][2] + P[i][2]) / 2); x.beginPath(); x.moveTo(P[i - 1][0], P[i - 1][1]); x.lineTo(P[i][0], P[i][1]); x.stroke(); }
+    x.restore();
+  }
+  function ink(raw){
+    var I = { s: [], h: [], bg: '', bd: false, im: null, ready: null };   // bg＝以前存的整張圖片；bd＝底圖已經變成草稿
+    function enc(s){
+      if (s.d) return s.d; var a = [0, 0, 0, s.pts[0][3]], o = [];   // 一筆寫完就不會再變，存起來不用每次重算
+      s.pts.forEach(function(q){ o.push(Math.round((q[0] - a[0]) * 2), Math.round((q[1] - a[1]) * 2), Math.round(q[2] * 20), Math.max(0, Math.min(999, q[3] - a[3]))); a = q; });
+      return o.join(',');
+    }
+    function dec(d){ var v = d.split(',').map(Number), x = 0, y = 0, t = 0, P = []; for (var i = 0; i + 3 < v.length; i += 4){ x += v[i] / 2; y += v[i + 1] / 2; t += v[i + 3]; P.push([x, y, v[i + 2] / 20, t]); } return P; }
+    function bgLoad(){ I.im = null; if (!I.bg) return; var im = new Image(); im.onload = function(){ I.im = im; if (I.ready) I.ready(); }; im.src = I.bg; }
+    I.any = function(){ return !!I.bg || I.s.length > 0; };
+    I.copy = function(){ return { s: I.s, h: I.h, bg: I.bg, bd: I.bd }; };
+    I.set = function(o){ var old = I.bg; I.s = o.s || []; I.h = o.h || []; I.bg = o.bg || ''; I.bd = !!o.bd; if (I.bg !== old) bgLoad(); };
+    I.pack = function(){
+      if (!I.any()) return null;
+      return JSON.stringify({ bg: I.bg || undefined, bd: I.bd || undefined, h: I.h, s: I.s.map(function(s){ var d = enc(s); if (s !== I.s[I.s.length - 1]) s.d = d; return [s.t + (s.t === 'd' && s.r ? 'r' : ''), s.k || 0, d]; }) });
+    };
+    I.lowest = function(formal){ var m = I.im && !(formal && I.bd) ? I.bgH() : 0; I.s.forEach(function(s){ if (s.t !== 'e' && !(formal && !/[pr]/.test(s.t))) s.pts.forEach(function(q){ if (q[1] > m) m = q[1]; }); }); return m; };
+    I.bgH = function(){   // 底圖最下面有字的位置
+      if (I._bh && I._bh[0] === I.bg) return I._bh[1];
+      var w = 200, h = Math.round(I.im.naturalHeight * w / I.im.naturalWidth), cv = document.createElement('canvas'), x = cv.getContext('2d'), b = 0; cv.width = w; cv.height = h; x.drawImage(I.im, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data; for (var i = d.length - 1; i > 0; i -= 4) if (d[i] > 20){ b = (i >> 2) / w * W / w; break; }
+      I._bh = [I.bg, b]; return b;
+    };
+    I.draw = function(x, k, formal, upto){   // formal：只畫正式算式（給 AI）；upto＝[第幾筆, 幾點]：重播用
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height); x.setTransform(k, 0, 0, k, 0, 0);
+      if (I.im && !(formal && I.bd)){ x.save(); if (I.bd) x.globalAlpha = 0.4; x.drawImage(I.im, 0, 0, W, W * I.im.naturalHeight / I.im.naturalWidth); x.restore(); }
+      I.s.forEach(function(s, i){ if ((formal && /[dxv]/.test(s.t)) || (upto && i > upto[0])) return; drawStroke(x, s, upto && i === upto[0] ? upto[1] : null); });
+    };
+    I.render = function(k, H, formal){   // 另外畫一張；沒有東西回 null
+      var h = Math.min(H, I.lowest(formal) + 40); if (h <= 40) return null;
+      var cv = document.createElement('canvas'); cv.width = W * k; cv.height = Math.round(h * k); I.draw(cv.getContext('2d'), k, formal);
+      if (!formal){ var x = cv.getContext('2d'); x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#FBF8EF'; x.fillRect(0, 0, W, h); }
+      return cv;
+    };
+    if (/^data:/.test(raw || '')) I.set({ bg: raw });
+    else if (raw) try{ var o = JSON.parse(raw); I.set({ bg: o.bg, bd: o.bd, h: o.h, s: o.s.map(function(a){ return { t: a[0].charAt(0), r: a[0] === 'dr', k: a[1], d: a[2], pts: dec(a[2]) }; }) }); }catch(e){}
+    return I;
+  }
   function initPad(el){
     if (el.dataset.ready) return; el.dataset.ready = '1';
     var wk = el.closest('.ws').dataset.k, k = K('Pad', wk), hk = K('PadH', wk), H = Math.min(HMAX, Math.max(H0, +get(hk) || H0));
-    el.innerHTML = '<div class="tw-q"></div><div class="tw-zone"><div class="bar"><button type="button" data-t="pen" class="on">✏️ 黑筆</button><button type="button" data-t="red">🖍 紅筆</button>' +
-      '<button type="button" data-t="eraser">🧽 橡皮擦</button><button type="button" data-a="undo">↩ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
-      '<button type="button" data-a="longer">➕ 加長</button>' +
+    el.innerHTML = '<div class="tw-q"></div><div class="tw-zone"><div class="bar"><button type="button" data-t="p" class="on" title="正式算式（黑色，AI 會看）">✏️ 筆</button>' +
+      '<button type="button" data-t="d" title="草稿（灰色，AI 不看）">✎ 草稿筆</button><button type="button" data-t="x" title="塗鴉（橘色粗筆，AI 不看，也不能轉正式）">🖍 塗鴉筆</button>' +
+      '<button type="button" data-t="s" title="框住草稿→變成正式算式；框住正式→改回草稿">⬚ 轉正式</button><button type="button" data-t="r" title="紅色，AI 也會看">🔴 紅筆</button>' +
+      '<button type="button" data-t="e">🧽 橡皮擦</button><button type="button" data-a="undo">↶ 復原</button><button type="button" data-a="clear">🗑 清除</button>' +
+      '<button type="button" data-a="longer">＋ 加長</button><button type="button" data-a="rewrite" title="目前的算式變灰色留著對照，在紅線下面重寫">🔁 重寫訂正</button>' +
+      '<button type="button" data-a="replay">▶ 重播</button><button type="button" data-a="png" title="把這一題的手寫內容下載成圖片，存在這台裝置（不會上傳）">⬇ 下載過程</button>' +
       '<button type="button" data-a="fix" class="fixbtn" hidden>✏️ 訂正這一題</button><button type="button" data-a="first" class="firstbtn" hidden>👀 看第一次</button>' +
       '<button type="button" data-a="full" class="fullbtn">⛶ 全螢幕＋AI 老師</button></div>' +
       /* 要按的全部放在黃框裡：數位板只對應黃框，筆點不到右邊欄（2027-01-01） */
       '<div class="bar tw-row"><div class="tw-ans"></div><button type="button" data-tw="hint">💡 給我提示</button><button type="button" data-tw="example">🧩 舉個例子</button>' +
       '<button type="button" data-tw="stuck">🤔 還是不懂</button><button type="button" data-tw="full">📖 完整解答</button><button type="button" data-tw="grade" class="main">🤖 批改我的算式</button>' +
       '<span class="tw-nav"><button type="button" data-a="submit" class="main" hidden>✅ 全部做完，計分</button><button type="button" data-a="prev">◀ 上一題</button><button type="button" data-a="next">下一題 ▶</button></span></div>' +
-      '<div class="pad-area"><div class="pad-first"></div><div class="pad-scroll"><canvas width="' + W + '" height="' + H + '"></canvas></div>' +
-      '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div></div>' +
-      '<div class="hint">空白手寫區：用手指、觸控筆或滑鼠寫算式，會自動存在這台裝置。寫不下按「➕ 加長」，用右邊的拉桿上下移動。</div></div>' +
+      '<div class="pad-area"><div class="pad-first"></div><div class="pad-scroll"><canvas></canvas></div>' +
+      '<div class="vbar" title="上下拉動"><div class="vthumb"></div></div><div class="pad-flash" aria-live="polite" hidden></div></div>' +
+      '<div class="hint">✏️ 黑筆寫正式算式；試算用 ✎ 草稿筆（灰色，AI 不看，想保留就按「⬚ 轉正式」框起來）；亂畫用 🖍 塗鴉筆（AI 不看橘色，但被蓋住的黑字還是看得到，寫錯要改請用 🧽 橡皮擦）。會自動存在這台裝置；寫到底會自動加長，用右邊的拉桿上下移動。</div></div>' +
       '<div class="tw-side"><div class="tw-h">🤖 AI 老師</div>' +
       '<div class="tw-lock" hidden></div>' +
       '<div class="tw-idle">按左邊黃框裡的按鈕，提示、解答和批改結果會顯示在這裡。</div><div class="tw-out" hidden></div>' +
       '<details class="tw-set"><summary>🖊 Wacom 數位板怎麼設定</summary>在 Wacom Center 的「鏡射」把螢幕範圍框到<b>左下角的黃色框</b>（數位板那邊維持整塊）。以這個螢幕的左上角為 0，框的位置是：<b class="tw-px"></b>。每一題的框都在同一個位置，設定一次就好。</details></div>';
     var qEl = el.closest('.q'), T = tutorKit(el, qEl);
-    var c = el.querySelector('canvas'), ctx = c.getContext('2d'), tool = 'pen', down = false, last = null, hist = [];
+    var c = el.querySelector('canvas'), ctx = c.getContext('2d'), I = ink(get(k)), tool = 'p', cur = null, box = null, bak = null, pen = false, playing = 0;
     var sc = el.querySelector('.pad-scroll'), vb = el.querySelector('.vbar'), th = el.querySelector('.vthumb'), fb = el.querySelector('.fullbtn');
-    c.style.aspectRatio = W + '/' + H;
-    var saved = get(k);
-    if (saved){ var im = new Image(); im.onload = function(){ ctx.drawImage(im, 0, 0); }; im.src = saved; }
+    function fitC(){ c.width = W * RES; c.height = H * RES; c.style.aspectRatio = W + '/' + H; redraw(); }
+    function redraw(){
+      I.draw(ctx, RES);
+      if (!box) return;
+      var x = Math.min(box[0], box[2]), y = Math.min(box[1], box[3]), w = Math.abs(box[2] - box[0]), h = Math.abs(box[3] - box[1]);
+      ctx.save(); ctx.setLineDash([8, 5]); ctx.strokeStyle = '#2f5d8a'; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(47,93,138,.08)'; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); ctx.restore();
+    }
+    I.ready = redraw; fitC();
+    var flEl = el.querySelector('.pad-flash'), flT;
+    function flash(m){ flEl.textContent = m; flEl.hidden = false; clearTimeout(flT); flT = setTimeout(function(){ flEl.hidden = true; }, 2800); }
     function setH(h){   // 改高度，保留已經寫的內容
       if (h === H) return;
-      var keep = ctx.getImageData(0, 0, W, Math.min(H, h));
-      H = h; c.height = H; c.style.aspectRatio = W + '/' + H; ctx.putImageData(keep, 0, 0);
-      hist = []; put(hk, H === H0 ? null : String(H)); requestAnimationFrame(upd);
+      H = h; fitC(); put(hk, H === H0 ? null : String(H)); requestAnimationFrame(upd);
     }
     /* 右邊的拉桿：拖動圓塊或點軌道都可以捲動（觸控裝置上手指在寫字區不能捲，所以要有這個） */
     function upd(){
@@ -341,34 +406,97 @@
     document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && el.classList.contains('full')) setFull(false); });
     requestAnimationFrame(upd);
-    function pt(e){ var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-    function style(){
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
-      ctx.strokeStyle = tool === 'red' ? '#C8372D' : '#1E2A24';
-      ctx.lineWidth = tool === 'eraser' ? 28 : 3.2;
+    function pt(e){
+      var r = c.getBoundingClientRect(), pr = e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5;
+      return [Math.round((e.clientX - r.left) * W / r.width * 2) / 2, Math.round((e.clientY - r.top) * H / r.height * 2) / 2, Math.round(pr * 20) / 20, Date.now()];
     }
     c.addEventListener('pointerdown', function(e){
-      e.preventDefault(); down = true; c.setPointerCapture(e.pointerId);
-      hist.push(ctx.getImageData(0, 0, W, H)); if (hist.length > 20) hist.shift();
-      style(); last = pt(e); ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, 7);
-      ctx.fillStyle = ctx.strokeStyle; if (tool !== 'eraser') ctx.fill();
+      if (e.pointerType === 'pen') pen = true;
+      if ((pen && e.pointerType === 'touch') || e.button > 0) return;   // 有用筆時忽略手掌
+      e.preventDefault(); stopPlay(); try{ c.setPointerCapture(e.pointerId); }catch(err){}
+      var q = pt(e);
+      if (tool === 's'){ box = [q[0], q[1], q[0], q[1]]; return; }
+      bak = null; cur = { t: tool, pts: [q] }; I.s.push(cur); I.h.push('s'); drawStroke(ctx, cur);
     });
     c.addEventListener('pointermove', function(e){
-      if (!down) return; e.preventDefault();
+      if (box){ var b = pt(e); box[2] = b[0]; box[3] = b[1]; redraw(); return; }
+      if (!cur) return; e.preventDefault();
       var L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!L.length) L = [e];   // 數位板取樣比畫面更新快，全部的點都畫，寫快時才不會變折線
-      ctx.beginPath(); ctx.moveTo(last.x, last.y);
-      L.forEach(function(ev){ last = pt(ev); ctx.lineTo(last.x, last.y); }); ctx.stroke();
+      L.forEach(function(ev){
+        var q = pt(ev), a = cur.pts[cur.pts.length - 1];
+        if (Math.abs(q[0] - a[0]) + Math.abs(q[1] - a[1]) < 1.5) return;   // 太近的點不存，省空間
+        cur.pts.push(q); drawStroke(ctx, { t: cur.t, pts: [a, q] });
+      });
     });
-    function up(){ if (!down) return; down = false; save(); }
+    function up(){
+      if (box) return convertBox();
+      if (!cur) return; cur = null; save();
+      if (H - I.lowest() < 60 && H < HMAX){ setH(Math.min(HMAX, H + STEP)); save(); }   // 寫到底自動加長
+    }
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
-    function blank(){ var d = ctx.getImageData(0, 0, W, H).data; for (var i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }
-    function save(){ if (!put(k, blank() ? null : c.toDataURL('image/png'))) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); }
+    function save(){ if (!put(k, I.pack())) alert('這台裝置的儲存空間滿了，手寫沒有存起來。可以先清除舊的手寫或照片。'); }
+    function convertBox(){   // 框裡有草稿 → 轉正式；只有正式 → 改回草稿
+      var b = box, x1 = Math.min(b[0], b[2]), x2 = Math.max(b[0], b[2]), y1 = Math.min(b[1], b[3]), y2 = Math.max(b[1], b[3]); box = null;
+      if (x2 - x1 < 6 || y2 - y1 < 6) return redraw();
+      var inside = [], dr, ids, to;
+      I.s.forEach(function(s, i){
+        if (!/[pdr]/.test(s.t)) return;
+        var n = s.pts.filter(function(q){ return q[0] >= x1 && q[0] <= x2 && q[1] >= y1 && q[1] <= y2; }).length;
+        if (n >= s.pts.length * 0.6) inside.push(i);
+      });
+      dr = inside.filter(function(i){ return I.s[i].t === 'd'; }); ids = dr.length ? dr : inside; to = dr.length ? 'p' : 'd';
+      if (ids.length){ bak = null; ids.forEach(function(i){ setT(I.s[i], to); }); I.h.push({ c: ids, to: to }); save(); }
+      redraw(); flash(!ids.length ? '框裡沒有筆跡' : to === 'p' ? '✔ ' + ids.length + ' 筆草稿轉成正式算式' : '↩ ' + ids.length + ' 筆改回草稿');
+    }
+    function pick(v){ tool = v; c.style.cursor = v === 's' ? 'cell' : 'crosshair'; el.querySelectorAll('[data-t]').forEach(function(x){ x.classList.toggle('on', x.dataset.t === v); }); }
+    function undo(){
+      if (!I.h.length && bak){ I.set(bak); bak = null; }   // 拿回剛剛清除的
+      else {
+        var h = I.h.pop(); if (!h) return;
+        if (h === 's') I.s.pop();
+        else { if (h.div) I.s.pop(); if (h.bg) I.bd = false; h.c.forEach(function(i){ if (I.s[i]) setT(I.s[i], h.to === 'p' ? 'd' : 'p'); }); }
+      }
+      redraw(); save();
+    }
+    function rewrite(){   // 🔁 目前的算式變灰色留著對照（AI 不再看），在紅線下面重寫
+      var ids = [], bg = !!I.bg && !I.bd; I.s.forEach(function(s, i){ if (/[pr]/.test(s.t)) ids.push(i); });
+      if (!ids.length && !bg) return flash('目前沒有正式算式可以訂正');
+      if (!el.classList.contains('full') && !confirm('把目前的算式變成灰色（留著對照，AI 不再看），在下面重寫正確的算式？\n按「↶ 復原」可以取消。')) return;
+      var y = Math.min(HMAX - 300, I.lowest() + 28), n = I.s.filter(function(s){ return s.t === 'v'; }).length + 1;
+      bak = null; ids.forEach(function(i){ setT(I.s[i], 'd'); }); if (bg) I.bd = true;
+      I.s.push({ t: 'v', k: n, pts: [[12, y, 0.5, 0], [W - 12, y, 0.5, 0]] }); I.h.push({ c: ids, to: 'd', div: true, bg: bg });
+      pick('p'); if (H < y + 300) setH(Math.min(HMAX, Math.ceil(y + 300))); redraw(); save();
+      requestAnimationFrame(function(){ var to = (y + 290) * sc.clientWidth / W - sc.clientHeight; if (to > sc.scrollTop) sc.scrollTop = to; upd(); });
+      flash('🔁 用黑色 ✏️ 筆在紅線下面重寫，寫完再按「🤖 批改我的算式」');
+    }
+    function stopPlay(){ if (playing){ cancelAnimationFrame(playing); playing = 0; redraw(); } }
+    function play(){   // ▶ 照寫的順序重播：筆畫內照實際速度，筆畫間停 0.3 秒，最長 20 秒
+      stopPlay(); var seq = [], T = 0, i = 0;
+      I.s.forEach(function(s, n){ s.pts.forEach(function(q, m){ T += m ? Math.max(0, Math.min(q[3] - s.pts[m - 1][3], 120)) : 300; seq.push([n, m + 1, T]); }); });
+      if (!seq.length) return flash(I.bg ? '以前寫的只有圖片，不能重播；新寫的才可以' : '還沒有手寫內容');
+      var sp = Math.max(1, T / 20000), t0 = performance.now();
+      sc.scrollTop = 0;
+      playing = requestAnimationFrame(function step(now){
+        while (i < seq.length && seq[i][2] <= (now - t0) * sp) i++;
+        I.draw(ctx, RES, false, i ? seq[i - 1] : [0, 0]);
+        playing = i < seq.length ? requestAnimationFrame(step) : 0;
+      });
+    }
+    function png(){
+      var cv = I.render(1.5, H); if (!cv) return flash('還沒有手寫內容');
+      var a = document.createElement('a'); a.href = cv.toDataURL('image/png');
+      a.download = (document.title + '_' + qEl.querySelector('.no').textContent).replace(/[\\/:*?"<>|\s｜]+/g, '_') + '_算式.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    el._work = function(){ var cv = I.render(1.5, H, true); return cv && crop(cv); };
     el.querySelector('.tw-zone').addEventListener('click', function(e){
       var b = e.target.closest('.bar button'); if (!b) return;
-      if (b.dataset.t){ tool = b.dataset.t; el.querySelectorAll('[data-t]').forEach(function(x){ x.classList.toggle('on', x === b); }); }
-      else if (b.dataset.a === 'undo'){ if (hist.length){ ctx.putImageData(hist.pop(), 0, 0); save(); } }
-      else if (b.dataset.a === 'clear'){ if (!blank() && (el.classList.contains('full') || confirm('清除這一題的手寫？')))   /* 跳確認框會離開全螢幕；全螢幕時直接清，可按復原 */{ hist.push(ctx.getImageData(0, 0, W, H)); ctx.clearRect(0, 0, W, H); save(); } }
+      if (b.dataset.t){ stopPlay(); pick(b.dataset.t); if (tool === 's') flash('拉一個框，把要變成正式算式的草稿框起來'); }
+      else if (b.dataset.a === 'undo'){ stopPlay(); undo(); }
+      else if (b.dataset.a === 'clear'){ if (I.any() && (el.classList.contains('full') || confirm('清除這一題的手寫（草稿也會清掉）？'))){ stopPlay(); bak = I.copy(); I.set({}); redraw(); save(); flash('已清除，按「↶ 復原」可以拿回來'); } }   // 跳確認框會離開全螢幕；全螢幕時直接清
+      else if (b.dataset.a === 'rewrite'){ stopPlay(); rewrite(); }
+      else if (b.dataset.a === 'replay') play();
+      else if (b.dataset.a === 'png') png();
       else if (b.dataset.a === 'longer'){
         if (H >= HMAX){ alert('已經是最長了。'); return; }
         var top = sc.scrollTop; setH(Math.min(HMAX, H + STEP)); save();
@@ -383,7 +511,7 @@
       else if (b.dataset.a === 'fix') qEl._fix();
       else if (b.dataset.a === 'first') firstView(!el.classList.contains('firstview'));
     });
-    el._clear = function(){ ctx.clearRect(0, 0, W, H); setH(H0); hist = []; put(k, null); put(fk, null); firstView(false); el._fixBtns(); };
+    el._clear = function(){ stopPlay(); I.set({}); bak = null; setH(H0); redraw(); put(k, null); put(fk, null); firstView(false); el._fixBtns(); };
     /* ✏️ 訂正這一題（2027-01-01 使用者要求）：第一次的算式（手寫、照片）收進 winnerFirst:<頁面>:<題>，換一張空白的；「👀 看第一次」可以切回去對照 */
     var fk = K('First', wk), ws = el.closest('.ws'), fbn = el.querySelector('.firstbtn');
     function firstGet(){ try{ return JSON.parse(get(fk) || 'null'); }catch(e){ return null; } }
@@ -395,11 +523,11 @@
       if (!on) requestAnimationFrame(upd);
     }
     el._archive = function(ans){
-      var pk = K('Photo', wk), P = get(k), ph = get(pk), old = get(fk), L = [];
+      stopPlay(); var cv = I.render(1, H), png1 = cv ? cv.toDataURL('image/png') : null, pk = K('Photo', wk), P = get(k), ph = get(pk), old = get(fk), L = [];
       try{ L = JSON.parse(ph || '[]'); }catch(e){}
       put(k, null); put(pk, null);   // 先空出位置再存，免得同一張存兩份把空間用完
-      if (!put(fk, JSON.stringify({ ans: ans, pad: P, photos: L }))){ put(fk, old); put(k, P); put(pk, ph); alert('這台裝置的儲存空間滿了，第一次的算式沒辦法另外保留。請先清除舊的手寫或照片，再按「✏️ 訂正這一題」。'); return false; }
-      ctx.clearRect(0, 0, W, H); setH(H0); hist = []; sc.scrollTop = 0; ws._draw(); firstView(false);
+      if (!put(fk, JSON.stringify({ ans: ans, pad: png1, photos: L }))){ put(fk, old); put(k, P); put(pk, ph); alert('這台裝置的儲存空間滿了，第一次的算式沒辦法另外保留。請先清除舊的手寫或照片，再按「✏️ 訂正這一題」。'); return false; }
+      I.set({}); bak = null; setH(H0); redraw(); sc.scrollTop = 0; ws._draw(); firstView(false);
       if (el.classList.contains('full')) setFull(true);   // 重新把寫字區填滿畫面
       return true;
     };

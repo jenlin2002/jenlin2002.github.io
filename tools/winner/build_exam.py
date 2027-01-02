@@ -12,7 +12,7 @@ import importlib, io, json, os, re, sys
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-V = '20270101i'
+V = '20270102a'
 PHOTO = '/textbook-review/img/winner/'
 
 
